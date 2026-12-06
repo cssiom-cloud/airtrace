@@ -1,0 +1,346 @@
+import { useMemo, useState } from 'react';
+import { Search, FileText, ShieldCheck, MapPin } from 'lucide-react';
+import {
+  POLLUTION_CATEGORIES,
+  type IncidentRecord,
+  type PollutionCategory,
+} from '../../types/incident';
+import { CATEGORY_MAP, getSeverityColorVar } from '../../lib/categories';
+import { formatDateGroupLabel, formatNumber, formatTimeShort } from '../../lib/format';
+import { PhotoThumb } from '../../components/ui/PhotoThumb';
+import { CustomSelect } from '../../components/ui/CustomSelect';
+import { MultiFilterBar } from '../../components/ui/MultiFilterBar';
+import { AnimatedCheck } from '../../components/ui/AnimatedCheck';
+import { useI18n } from '../../i18n';
+import type { TranslationKey } from '../../i18n/th';
+import { playTapSound } from '../../lib/sound';
+
+interface TimelineViewProps {
+  logs: IncidentRecord[];
+  initialCategories?: PollutionCategory[];
+  onOpenLog: () => void;
+  onInspect: (record: IncidentRecord) => void;
+  onEdit: (record: IncidentRecord) => void;
+  onGoToReport: () => void;
+}
+
+export function TimelineView({
+  logs,
+  initialCategories = [],
+  onOpenLog,
+  onInspect,
+  onEdit,
+  onGoToReport,
+}: TimelineViewProps) {
+  const { t, lang } = useI18n();
+  const [query, setQuery] = useState('');
+  const [selectedCategories, setSelectedCategories] = useState<PollutionCategory[]>(
+    initialCategories
+  );
+  const [severityFilter, setSeverityFilter] = useState<'all' | 'high'>('all');
+  const [dateRange, setDateRange] = useState<'all' | '7d' | '30d'>('all');
+  const [draftOnly, setDraftOnly] = useState(false);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const now = Date.now();
+    return logs.filter((log) => {
+      if (selectedCategories.length > 0 && !selectedCategories.includes(log.category)) return false;
+      if (severityFilter === 'high' && log.severity < 4) return false;
+      if (draftOnly && !log.isDraft) return false;
+      if (dateRange === '7d' && now - new Date(log.createdAt).getTime() > 7 * 86400 * 1000) {
+        return false;
+      }
+      if (dateRange === '30d' && now - new Date(log.createdAt).getTime() > 30 * 86400 * 1000) {
+        return false;
+      }
+      if (q) {
+        const catLabel = t(CATEGORY_MAP[log.category].labelKey).toLowerCase();
+        const syms = log.symptoms
+          .map((id) => t(`sym_${id}` as TranslationKey).toLowerCase())
+          .join(' ');
+        const hay = `${log.notes} ${log.areaLabel} ${log.shortCode} ${catLabel} ${syms}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [logs, query, selectedCategories, severityFilter, draftOnly, dateRange, t]);
+
+  const grouped = useMemo(() => {
+    const map = new Map<string, IncidentRecord[]>();
+    for (const item of filtered) {
+      const key = formatDateGroupLabel(item.createdAt, lang);
+      const arr = map.get(key) || [];
+      arr.push(item);
+      map.set(key, arr);
+    }
+    return Array.from(map.entries());
+  }, [filtered, lang]);
+
+  const extraFilterCount =
+    (severityFilter === 'high' ? 1 : 0) +
+    (draftOnly ? 1 : 0) +
+    (dateRange !== 'all' ? 1 : 0) +
+    (query.trim() !== '' ? 1 : 0);
+
+  const hasFilters = selectedCategories.length > 0 || extraFilterCount > 0;
+
+  const resetFilters = () => {
+    setQuery('');
+    setSelectedCategories([]);
+    setSeverityFilter('all');
+    setDateRange('all');
+    setDraftOnly(false);
+  };
+
+  const categoryOptions = POLLUTION_CATEGORIES.map((cat) => ({
+    value: cat,
+    label: t(CATEGORY_MAP[cat].labelKey),
+    dotClass: CATEGORY_MAP[cat].barClass,
+  }));
+
+  const dateOptions = [
+    { value: 'all' as const, label: t('filterDateAll') },
+    { value: '7d' as const, label: t('filterDate7') },
+    { value: '30d' as const, label: t('filterDate30') },
+  ];
+
+  return (
+    <section className="panel-enter flex flex-col gap-4">
+      <header className="flex items-start justify-between gap-3 flex-wrap">
+        <div>
+          <h2 className="text-[18px] font-bold text-ink leading-[1.45]">{t('pageTitleTimeline')}</h2>
+          <p className="font-mono text-[12px] text-ink-secondary tabular-nums mt-0.5">
+            {formatNumber(filtered.length, lang)} / {formatNumber(logs.length, lang)}{' '}
+            {t('reportUnitItems')}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onGoToReport}
+          className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[10px] bg-card border border-subtle hover:bg-muted text-[13px] font-semibold text-ink active:scale-[0.98]"
+        >
+          <FileText className="w-4 h-4 text-on-accent-soft" strokeWidth={1.75} />
+          <span>{t('quickPdfTitle')}</span>
+        </button>
+      </header>
+
+      {/* Search + Custom UI Filters */}
+      <div className="surface-card rounded-[16px] border border-subtle p-3.5 flex flex-col gap-3">
+        <div className="flex flex-col sm:flex-row gap-2.5">
+          <div className="relative flex-1">
+            <Search
+              className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              strokeWidth={1.75}
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('searchPlaceholder')}
+              className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-[10px] bg-canvas border border-subtle text-[14px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            {/* Custom Select แทน native <select> */}
+            <CustomSelect
+              ariaLabel={t('reportDateRange')}
+              value={dateRange}
+              options={dateOptions}
+              onChange={setDateRange}
+              className="min-w-[155px]"
+            />
+
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={severityFilter === 'high'}
+              onClick={() => {
+                playTapSound();
+                setSeverityFilter((prev) => (prev === 'high' ? 'all' : 'high'));
+              }}
+              className={`inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 rounded-[10px] border text-[13px] font-semibold active:scale-[0.97] ${
+                severityFilter === 'high'
+                  ? 'bg-accent-soft text-on-accent-soft border-accent/45'
+                  : 'bg-card text-ink border-subtle hover:bg-muted'
+              }`}
+            >
+              <AnimatedCheck checked={severityFilter === 'high'} size="sm" />
+              <span>{t('filterSevHigh')}</span>
+            </button>
+
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={draftOnly}
+              onClick={() => {
+                playTapSound();
+                setDraftOnly((prev) => !prev);
+              }}
+              className={`inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 rounded-[10px] border text-[13px] font-semibold active:scale-[0.97] ${
+                draftOnly
+                  ? 'bg-warn-bg text-warn-fg border-warn-dot/40'
+                  : 'bg-card text-ink border-subtle hover:bg-muted'
+              }`}
+            >
+              <AnimatedCheck checked={draftOnly} size="sm" />
+              <span>{t('filterDraftOnly')}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Multi-select Category Filter Bar + ปุ่มล้างตัวกรอง */}
+        <MultiFilterBar
+          label={t('filterMultiLabel')}
+          options={categoryOptions}
+          selected={selectedCategories}
+          onChange={setSelectedCategories}
+          clearLabel={t('filterClearAll')}
+          allLabel={t('catAll')}
+          extraCount={extraFilterCount}
+          onClearAll={resetFilters}
+        />
+      </div>
+
+      {/* Grouped Timeline List */}
+      {grouped.length === 0 ? (
+        <div className="surface-card rounded-[16px] border border-subtle p-8 text-center flex flex-col items-center gap-3">
+          <p className="text-[14px] text-ink-secondary">{t('timelineEmptyTitle')}</p>
+          <div className="flex items-center gap-2">
+            {hasFilters ? (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="min-h-[44px] px-4 py-2 rounded-[10px] bg-card border border-subtle text-ink text-[14px] font-semibold hover:bg-muted"
+              >
+                {t('timelineClearFilter')}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onOpenLog}
+                className="min-h-[44px] px-4 py-2 rounded-[10px] bg-accent text-on-accent text-[14px] font-semibold"
+              >
+                {t('timelineEmptyAction')}
+              </button>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-5 pt-1">
+          {grouped.map(([dateLabel, items]) => (
+            <div key={dateLabel} className="flex flex-col gap-3">
+              <div className="text-[13px] font-bold text-ink-secondary">{dateLabel}</div>
+              <div className="relative pl-4 border-l border-subtle flex flex-col gap-3">
+                {items.map((item, idx) => {
+                  const syms = item.symptoms
+                    .map((id) => t(`sym_${id}` as TranslationKey))
+                    .join(', ');
+                  return (
+                    <article
+                      key={item.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => onInspect(item)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onInspect(item);
+                        }
+                      }}
+                      style={{ animationDelay: `${Math.min(idx * 35, 210)}ms` }}
+                      className="stagger-card relative surface-card rounded-[16px] border border-subtle p-4 hover:border-strong transition-colors duration-100 cursor-pointer"
+                    >
+                      <span
+                        className="w-2.5 h-2.5 rounded-full bg-accent ring-3 ring-canvas absolute -left-[22px] top-5"
+                        aria-hidden="true"
+                      />
+
+                      <header className="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-muted text-ink text-[12px] font-semibold">
+                            <span
+                              className={`w-2 h-2 rounded-full ${CATEGORY_MAP[item.category].barClass}`}
+                            />
+                            {t(CATEGORY_MAP[item.category].labelKey)}
+                          </span>
+                          <span
+                            className="px-2 py-0.5 rounded-[6px] border border-subtle font-mono text-[12px] font-semibold tabular-nums"
+                            style={{ color: getSeverityColorVar(item.severity) }}
+                          >
+                            {t('sevShort')} {item.severity}/5
+                          </span>
+                          {item.isDraft && (
+                            <span className="px-2 py-0.5 rounded-[6px] bg-warn-bg text-warn-fg text-[12px] font-semibold">
+                              {t('logDraftBadge')}
+                            </span>
+                          )}
+                          <span className="font-mono text-[12px] text-ink-secondary tabular-nums">
+                            {formatTimeShort(item.createdAt, lang)}
+                          </span>
+                        </div>
+                        <span className="font-mono text-[12px] text-ink-muted tabular-nums">
+                          #{item.shortCode}
+                        </span>
+                      </header>
+
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1 flex flex-col gap-1">
+                          <p className="text-[14px] leading-[1.6] text-ink">{item.notes}</p>
+                          <p className="text-[13px] text-ink-secondary">
+                            {t('symptomsTitle')}: {syms || t('noSymptoms')}
+                          </p>
+                          {item.isDraft && !item.isDemo && (
+                            <div className="pt-1">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onEdit(item);
+                                }}
+                                className="text-[12px] font-semibold text-on-accent-soft underline underline-offset-2"
+                              >
+                                {t('logCompleteDraftBtn')}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        {item.photoIds[0] && (
+                          <PhotoThumb
+                            photoId={item.photoIds[0]}
+                            alt={`Evidence #${item.shortCode}`}
+                            className="w-16 h-16"
+                          />
+                        )}
+                      </div>
+
+                      <footer className="border-t border-subtle pt-2.5 mt-3 flex items-center gap-3 flex-wrap text-[12px] text-ink-secondary">
+                        <span className="font-mono tabular-nums">
+                          Air4Thai PM2.5: {item.airSnapshot.pm25 ?? '–'} µg/m³
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="w-3.5 h-3.5" strokeWidth={1.75} />
+                          {item.areaLabel} (~{item.blurRadiusM} {t('meterUnit')})
+                        </span>
+                        {item.photoIds.length > 0 && (
+                          <span className="inline-flex items-center gap-1 text-on-accent-soft">
+                            <ShieldCheck className="w-3.5 h-3.5" strokeWidth={2} />
+                            {item.photoIds.length}{' '}
+                            {lang === 'th' ? 'รูป (ลบพิกัดแล้ว)' : 'photo(s) stripped'}
+                          </span>
+                        )}
+                      </footer>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}

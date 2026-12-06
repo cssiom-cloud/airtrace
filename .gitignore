@@ -1,0 +1,35 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Editor & OS files
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Capacitor native build artifacts (generated locally or in CI)
+android/app/build/
+android/.gradle/
+ios/App/Pods/
+ios/App/build/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# กันไฟล์เอกสาร AI หรือโน้ตช่วยคิดไม่ให้หลุดขึ้น GitHub
+DESIGN.md
+PLAN.md
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+*.ai.md
+.gemini/
+.claude/
+.cursor/
+.agent/
+.agents/

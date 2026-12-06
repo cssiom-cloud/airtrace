@@ -1,0 +1,649 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import L from 'leaflet';
+import {
+  Shield,
+  Plus,
+  Minus,
+  Crosshair,
+  Wind,
+  ArrowRight,
+  MapPin,
+  CloudSun,
+  RotateCcw,
+  Thermometer,
+  Droplets,
+  Compass,
+} from 'lucide-react';
+import {
+  POLLUTION_CATEGORIES,
+  type AirStation,
+  type BlurRadiusM,
+  type IncidentRecord,
+  type LiveWeatherPoint,
+  type PollutionCategory,
+  type ThemeMode,
+} from '../../types/incident';
+import { CATEGORY_MAP, getSeverityColorVar } from '../../lib/categories';
+import { buildUpwindCone, formatBlurredCoords } from '../../lib/geo';
+import { formatNumber, formatRelativeDateTime, formatWindDirection } from '../../lib/format';
+import {
+  describeWeatherCode,
+  fetchRegionalWeatherGrid,
+  fetchWeatherAndAirAtPoint,
+  getAirQualityBadge,
+} from '../../lib/weather';
+import { MultiFilterBar } from '../../components/ui/MultiFilterBar';
+import { AnimatedCheck } from '../../components/ui/AnimatedCheck';
+import { getCurrentCoords } from '../../platform';
+import { useI18n } from '../../i18n';
+import { playTapSound } from '../../lib/sound';
+
+interface PrivacyMapViewProps {
+  logs: IncidentRecord[];
+  stations: AirStation[];
+  station: AirStation;
+  blurRadiusM: BlurRadiusM;
+  theme: ThemeMode;
+  pickMode: boolean;
+  onPickedPoint: (coords: { lat: number; lng: number }) => void;
+  onCancelPick: () => void;
+  onInspectIncident: (record: IncidentRecord) => void;
+  onOpenTimelineCategory: (cats: PollutionCategory[]) => void;
+}
+
+export function PrivacyMapView({
+  logs,
+  stations,
+  station,
+  blurRadiusM,
+  theme,
+  pickMode,
+  onPickedPoint,
+  onCancelPick,
+  onInspectIncident,
+  onOpenTimelineCategory,
+}: PrivacyMapViewProps) {
+  const { t, lang } = useI18n();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const layersRef = useRef<L.LayerGroup | null>(null);
+
+  const [selectedCategories, setSelectedCategories] = useState<PollutionCategory[]>([]);
+  const [showIncidents, setShowIncidents] = useState(true);
+  const [showWeatherLayer, setShowWeatherLayer] = useState(true);
+  const [showWindCone, setShowWindCone] = useState(true);
+
+  const [selectedLog, setSelectedLog] = useState<IncidentRecord | null>(null);
+  const [selectedWeather, setSelectedWeather] = useState<LiveWeatherPoint | null>(null);
+  const [regionalWeather, setRegionalWeather] = useState<LiveWeatherPoint[]>([]);
+  const [tappedWeatherPins, setTappedWeatherPins] = useState<LiveWeatherPoint[]>([]);
+  const [loadingTapPoint, setLoadingTapPoint] = useState(false);
+  const [locating, setLocating] = useState(false);
+
+  const filteredLogs = useMemo(() => {
+    if (selectedCategories.length === 0) return logs;
+    return logs.filter((l) => selectedCategories.includes(l.category));
+  }, [logs, selectedCategories]);
+
+  // ดึงข้อมูลสภาพอากาศ + ค่าฝุ่น + ทิศทางลมจริงรอบพื้นที่จาก Open-Meteo
+  useEffect(() => {
+    let active = true;
+    fetchRegionalWeatherGrid(stations)
+      .then((points) => {
+        if (active) setRegionalWeather(points);
+      })
+      .catch(() => {
+        // กรณีออฟไลน์ยังดูหมุดสถานี Air4Thai และวงเบลอเดิมได้ปกติ
+      });
+    return () => {
+      active = false;
+    };
+  }, [stations]);
+
+  // เริ่มต้น Leaflet Map
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const map = L.map(containerRef.current, {
+      center: [station.lat, station.lng],
+      zoom: 12,
+      zoomControl: false,
+      attributionControl: true,
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; OpenStreetMap',
+    }).addTo(map);
+
+    const group = L.layerGroup().addTo(map);
+    mapRef.current = map;
+    layersRef.current = group;
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+      layersRef.current = null;
+    };
+  }, []);
+
+  // เลื่อนแผนที่ใหญ่ตามสถานีที่ผู้ใช้เลือกไว้
+  useEffect(() => {
+    mapRef.current?.setView([station.lat, station.lng], 12, { animate: true });
+  }, [station.stationId, station.lat, station.lng]);
+
+  // แตะแผนที่: ถ้าอยู่ในโหมดเลือกจุดให้ส่งพิกัดกลับฟอร์ม ถ้าอยู่โหมดปกติให้ดึงค่าฝุ่น+สภาพอากาศ+ทิศลมของจุดนั้นทันที
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const onClick = async (e: L.LeafletMouseEvent) => {
+      playTapSound();
+      if (pickMode) {
+        onPickedPoint({ lat: e.latlng.lat, lng: e.latlng.lng });
+        return;
+      }
+      if (!showWeatherLayer) return;
+
+      setLoadingTapPoint(true);
+      try {
+        const point = await fetchWeatherAndAirAtPoint(e.latlng.lat, e.latlng.lng, {
+          isCustomSpot: true,
+        });
+        setTappedWeatherPins((prev) => [point, ...prev.slice(0, 7)]);
+        setSelectedWeather(point);
+        setSelectedLog(null);
+      } finally {
+        setLoadingTapPoint(false);
+      }
+    };
+
+    map.on('click', onClick);
+    return () => {
+      map.off('click', onClick);
+    };
+  }, [pickMode, onPickedPoint, showWeatherLayer]);
+
+  // วาดทุกชั้นข้อมูลบน Leaflet Map
+  useEffect(() => {
+    const group = layersRef.current;
+    if (!group) return;
+    group.clearLayers();
+
+    const isDark = theme === 'dark';
+
+    // 1) วงเบลอเหตุการณ์ที่บันทึก + กรวยแนวทิศทางลมต้นทาง
+    if (showIncidents) {
+      for (const item of filteredLogs) {
+        const meta = CATEGORY_MAP[item.category];
+        const strokeColor = isDark ? meta.hexDark : meta.hexLight;
+        const isSelected = selectedLog?.id === item.id;
+
+        const windDeg = item.airSnapshot.wind?.directionDeg ?? station.wind?.directionDeg;
+        if (
+          showWindCone &&
+          typeof windDeg === 'number' &&
+          (isSelected || filteredLogs.indexOf(item) < 3)
+        ) {
+          const coneCoords = buildUpwindCone(item.blurredLat, item.blurredLng, windDeg, 1200, 20);
+          L.polygon(coneCoords, {
+            color: strokeColor,
+            weight: 1.3,
+            dashArray: '5 5',
+            fillColor: strokeColor,
+            fillOpacity: isSelected ? 0.16 : 0.07,
+            interactive: false,
+          }).addTo(group);
+        }
+
+        L.circle([item.blurredLat, item.blurredLng], {
+          radius: blurRadiusM,
+          color: strokeColor,
+          weight: isSelected ? 2.5 : 1.5,
+          dashArray: isSelected ? undefined : '5 4',
+          fillColor: strokeColor,
+          fillOpacity: isSelected ? 0.28 : 0.16,
+        })
+          .on('click', (ev) => {
+            L.DomEvent.stopPropagation(ev);
+            playTapSound();
+            setSelectedLog(item);
+            setSelectedWeather(null);
+          })
+          .addTo(group);
+
+        L.circleMarker([item.blurredLat, item.blurredLng], {
+          radius: isSelected ? 6 : 4,
+          color: strokeColor,
+          fillColor: strokeColor,
+          fillOpacity: 0.9,
+          weight: 1,
+        })
+          .on('click', (ev) => {
+            L.DomEvent.stopPropagation(ev);
+            playTapSound();
+            setSelectedLog(item);
+            setSelectedWeather(null);
+          })
+          .addTo(group);
+      }
+    }
+
+    // 2) หมุดค่าฝุ่น + สภาพอากาศ + ลูกศรทิศทางลมสด (Open-Meteo)
+    if (showWeatherLayer) {
+      const allWxPoints = [...regionalWeather, ...tappedWeatherPins];
+      for (const pt of allWxPoints) {
+        const badge = getAirQualityBadge(pt.pm25, lang);
+        const windDeg = pt.wind?.directionDeg ?? 0;
+        // หมุนลูกศรตามทิศที่ลมพัดไป (+180 จากทิศที่พัดมา)
+        const blowDeg = (windDeg + 180) % 360;
+        const selectedRing =
+          selectedWeather?.id === pt.id ? 'box-shadow:0 0 0 3px rgba(20,83,45,0.45);' : '';
+
+        const icon = L.divIcon({
+          className: 'airtrace-wx-pin',
+          html: `<div style="display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;background:${
+            isDark ? '#151E1A' : '#FFFFFF'
+          };color:${
+            isDark ? '#EEF2EF' : '#111A16'
+          };font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;white-space:nowrap;border:1.5px solid ${
+            badge.colorHex
+          };${selectedRing}box-shadow:0 3px 8px rgba(0,0,0,0.18);">
+            <span style="width:7px;height:7px;border-radius:999px;background:${
+              badge.colorHex
+            };display:inline-block;"></span>
+            <span>PM2.5 ${pt.pm25 ?? '-'}</span>
+            ${pt.tempC !== null ? `<span style="opacity:.75;">${pt.tempC}°</span>` : ''}
+            ${
+              pt.wind
+                ? `<span style="display:inline-block;transform:rotate(${blowDeg}deg);font-size:12px;line-height:1;" title="Wind direction">↑</span>`
+                : ''
+            }
+          </div>`,
+          iconSize: [120, 28],
+          iconAnchor: [60, 14],
+        });
+
+        L.marker([pt.lat, pt.lng], { icon })
+          .on('click', (ev) => {
+            L.DomEvent.stopPropagation(ev);
+            playTapSound();
+            setSelectedWeather(pt);
+            setSelectedLog(null);
+          })
+          .addTo(group);
+      }
+    }
+  }, [
+    filteredLogs,
+    regionalWeather,
+    tappedWeatherPins,
+    station,
+    blurRadiusM,
+    theme,
+    showIncidents,
+    showWeatherLayer,
+    showWindCone,
+    selectedLog,
+    selectedWeather,
+    lang,
+  ]);
+
+  const handleLocateMe = async () => {
+    playTapSound();
+    setLocating(true);
+    try {
+      const coords = await getCurrentCoords();
+      mapRef.current?.flyTo([coords.lat, coords.lng], 13, { duration: 0.6 });
+      if (showWeatherLayer) {
+        const pt = await fetchWeatherAndAirAtPoint(coords.lat, coords.lng, {
+          nameTh: 'ตำแหน่งปัจจุบันของคุณ',
+          nameEn: 'Your current area',
+          isCustomSpot: true,
+        });
+        setTappedWeatherPins((prev) => [pt, ...prev.slice(0, 7)]);
+        setSelectedWeather(pt);
+        setSelectedLog(null);
+      }
+    } catch {
+      mapRef.current?.flyTo([station.lat, station.lng], 12, { duration: 0.6 });
+    } finally {
+      setLocating(false);
+    }
+  };
+
+  const handleResetAllMap = () => {
+    playTapSound();
+    setSelectedCategories([]);
+    setTappedWeatherPins([]);
+    setShowIncidents(true);
+    setShowWeatherLayer(true);
+    setShowWindCone(true);
+    setSelectedWeather(null);
+    setSelectedLog(null);
+  };
+
+  const categoryFilterOptions = POLLUTION_CATEGORIES.map((cat) => ({
+    value: cat,
+    label: t(CATEGORY_MAP[cat].shortKey),
+    dotClass: CATEGORY_MAP[cat].barClass,
+  }));
+
+  const activeWeather = selectedWeather || regionalWeather[0] || null;
+  const activeLog = selectedLog || (!selectedWeather ? filteredLogs[0] || null : null);
+
+  return (
+    <section className="panel-enter flex flex-col gap-4">
+      {pickMode && (
+        <div className="rounded-[12px] bg-accent-soft border border-accent/40 px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+          <span className="inline-flex items-center gap-2 text-[14px] font-semibold text-on-accent-soft">
+            <MapPin className="w-4 h-4 shrink-0" strokeWidth={2} />
+            <span>{t('mapPickModeHint')}</span>
+          </span>
+          <button
+            type="button"
+            onClick={onCancelPick}
+            className="min-h-[38px] px-3 py-1 rounded-[8px] bg-card border border-subtle text-[13px] font-semibold text-ink"
+          >
+            {t('cancel')}
+          </button>
+        </div>
+      )}
+
+      {/* แถบชั้นข้อมูล + ตัวกรองหลายหมวด + ปุ่มล้างทั้งหมด */}
+      <div className="relative z-20 surface-card rounded-[16px] border border-subtle p-3.5 flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2 text-[13px] text-ink">
+            <Shield className="w-4 h-4 text-on-accent-soft shrink-0" strokeWidth={2} />
+            <span>
+              {t('mapPrivacyNotice')}{' '}
+              <strong className="font-mono tabular-nums">
+                ~{blurRadiusM} {t('meterUnit')}
+              </strong>
+            </span>
+          </div>
+
+          <span className="font-mono text-[12px] text-ink-secondary tabular-nums">
+            {formatNumber(filteredLogs.length, lang)} {t('mapPointsCount')}
+          </span>
+        </div>
+
+        {/* Multi-Select Filter + Toggleable Map Layers */}
+        <div className="flex flex-wrap items-center gap-2">
+          <MultiFilterBar
+            label={t('mapFilterCategories')}
+            options={categoryFilterOptions}
+            selected={selectedCategories}
+            onChange={setSelectedCategories}
+            clearLabel={t('filterClearAll')}
+            allLabel={t('catAll')}
+            extraCount={tappedWeatherPins.length}
+            onClearAll={handleResetAllMap}
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-subtle">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={showWeatherLayer}
+            onClick={() => {
+              playTapSound();
+              setShowWeatherLayer((prev) => !prev);
+            }}
+            className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] border text-[12px] font-semibold ${
+              showWeatherLayer
+                ? 'bg-accent-soft text-on-accent-soft border-accent/40'
+                : 'bg-canvas text-ink-secondary border-subtle'
+            }`}
+          >
+            <AnimatedCheck checked={showWeatherLayer} size="sm" />
+            <CloudSun className="w-3.5 h-3.5" strokeWidth={2} />
+            <span>{t('mapWeatherLayer')}</span>
+          </button>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={showIncidents}
+            onClick={() => {
+              playTapSound();
+              setShowIncidents((prev) => !prev);
+            }}
+            className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] border text-[12px] font-semibold ${
+              showIncidents
+                ? 'bg-accent-soft text-on-accent-soft border-accent/40'
+                : 'bg-canvas text-ink-secondary border-subtle'
+            }`}
+          >
+            <AnimatedCheck checked={showIncidents} size="sm" />
+            <span>{t('mapIncidentLayer')}</span>
+          </button>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={showWindCone}
+            onClick={() => {
+              playTapSound();
+              setShowWindCone((prev) => !prev);
+            }}
+            className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] border text-[12px] font-semibold ${
+              showWindCone
+                ? 'bg-accent-soft text-on-accent-soft border-accent/40'
+                : 'bg-canvas text-ink-secondary border-subtle'
+            }`}
+          >
+            <AnimatedCheck checked={showWindCone} size="sm" />
+            <Wind className="w-3.5 h-3.5" strokeWidth={2} />
+            <span>{t('mapWindConeToggle')}</span>
+          </button>
+
+          {tappedWeatherPins.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                playTapSound();
+                setTappedWeatherPins([]);
+                if (selectedWeather?.isCustomSpot) setSelectedWeather(null);
+              }}
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] bg-muted text-ink hover:bg-danger-bg hover:text-danger-fg text-[12px] font-semibold"
+            >
+              <RotateCcw className="w-3.5 h-3.5" strokeWidth={2} />
+              <span>
+                {t('mapClearWeatherPins')} ({tappedWeatherPins.length})
+              </span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Map + Live Weather & Zone Inspector */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-8 relative isolate z-0 rounded-[16px] border border-subtle overflow-hidden bg-muted min-h-[430px] lg:min-h-[560px]">
+          <div ref={containerRef} className="w-full h-full min-h-[430px] lg:min-h-[560px]" />
+
+          {/* คำแนะนำแตะจุดไหนก็ได้เพื่อเช็กสภาพอากาศ */}
+          {showWeatherLayer && !pickMode && (
+            <div className="pointer-events-none absolute top-3 left-3 right-14 z-[400]">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full floating-panel border border-subtle text-[12px] font-medium text-ink">
+                <Compass className="w-3.5 h-3.5 text-on-accent-soft shrink-0" strokeWidth={2} />
+                <span className="truncate">
+                  {loadingTapPoint
+                    ? t('airUpdating')
+                    : t('mapTapToInspectWeather')}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* Custom Map Zoom & Locate Controls */}
+          <div className="absolute right-3 bottom-6 z-[400] floating-panel rounded-[12px] border border-subtle flex flex-col divide-y divide-subtle overflow-hidden">
+            <button
+              type="button"
+              onClick={() => mapRef.current?.zoomIn()}
+              aria-label="Zoom in"
+              className="w-11 h-11 flex items-center justify-center text-ink hover:bg-muted"
+            >
+              <Plus className="w-[18px] h-[18px]" strokeWidth={2} />
+            </button>
+            <button
+              type="button"
+              onClick={() => mapRef.current?.zoomOut()}
+              aria-label="Zoom out"
+              className="w-11 h-11 flex items-center justify-center text-ink hover:bg-muted"
+            >
+              <Minus className="w-[18px] h-[18px]" strokeWidth={2} />
+            </button>
+            <button
+              type="button"
+              disabled={locating}
+              onClick={() => void handleLocateMe()}
+              aria-label={t('mapLocateMe')}
+              className="w-11 h-11 flex items-center justify-center text-on-accent-soft hover:bg-muted"
+            >
+              <Crosshair
+                className={`w-[18px] h-[18px] ${locating ? 'animate-pulse' : ''}`}
+                strokeWidth={2}
+              />
+            </button>
+          </div>
+        </div>
+
+        {/* Right Side Inspector: สภาพอากาศสด + รายละเอียดเหตุการณ์ */}
+        <aside className="lg:col-span-4 flex flex-col gap-4">
+          {/* การ์ดสภาพอากาศ & คุณภาพอากาศสด (Open-Meteo) */}
+          {activeWeather && (
+            <div className="surface-card rounded-[16px] border border-subtle p-4 flex flex-col gap-3 stagger-card">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="text-[12px] font-semibold text-ink-secondary inline-flex items-center gap-1">
+                    <CloudSun className="w-3.5 h-3.5 text-on-accent-soft" strokeWidth={2} />
+                    <span>{t('mapWeatherLayer')}</span>
+                  </div>
+                  <h3 className="text-[15px] font-bold text-ink mt-0.5 leading-[1.4]">
+                    {lang === 'th' ? activeWeather.nameTh : activeWeather.nameEn}
+                  </h3>
+                </div>
+                {(() => {
+                  const badge = getAirQualityBadge(activeWeather.pm25, lang);
+                  return (
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[12px] font-semibold shrink-0 ${badge.badgeClass}`}
+                    >
+                      {badge.shortText}
+                    </span>
+                  );
+                })()}
+              </div>
+
+              <p className="text-[13px] leading-[1.55] text-ink">
+                {getAirQualityBadge(activeWeather.pm25, lang).verdict}
+              </p>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="rounded-[10px] bg-canvas border border-subtle p-2.5">
+                  <div className="text-[11px] text-ink-secondary">PM2.5 / PM10</div>
+                  <div className="font-mono text-[15px] font-bold text-ink tabular-nums mt-0.5">
+                    {activeWeather.pm25 ?? '–'} / {activeWeather.pm10 ?? '–'}{' '}
+                    <span className="text-[11px] font-normal text-ink-secondary">µg/m³</span>
+                  </div>
+                </div>
+
+                <div className="rounded-[10px] bg-canvas border border-subtle p-2.5">
+                  <div className="text-[11px] text-ink-secondary">
+                    {describeWeatherCode(activeWeather.weatherCode, lang)}
+                  </div>
+                  <div className="flex items-center gap-2 font-mono text-[14px] font-bold text-ink tabular-nums mt-0.5">
+                    <span className="inline-flex items-center gap-0.5">
+                      <Thermometer className="w-3.5 h-3.5 text-ink-secondary" />
+                      {activeWeather.tempC ?? '–'}°C
+                    </span>
+                    <span className="inline-flex items-center gap-0.5 text-[12px] font-medium text-ink-secondary">
+                      <Droplets className="w-3 h-3" />
+                      {activeWeather.humidityPct ?? '–'}%
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {activeWeather.wind && (
+                <div className="rounded-[10px] bg-accent-soft/65 border border-subtle px-3 py-2 flex items-center justify-between text-[13px]">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-on-accent-soft">
+                    <Wind className="w-4 h-4" strokeWidth={2} />
+                    <span>
+                      {t('airWindLabel')}:{' '}
+                      {formatWindDirection(activeWeather.wind.directionDeg, lang).arrow}{' '}
+                      {formatWindDirection(activeWeather.wind.directionDeg, lang).label}
+                    </span>
+                  </span>
+                  <span className="font-mono text-[12px] font-semibold text-ink tabular-nums">
+                    {activeWeather.wind.speedKmh} {t('kmhUnit')}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* การ์ดรายละเอียดวงเหตุการณ์ที่เลือก */}
+          <div className="surface-card rounded-[16px] border border-subtle p-4 flex-1 flex flex-col justify-between gap-4">
+            {activeLog ? (
+              <div className="flex flex-col gap-3">
+                <div className="text-[12px] font-semibold text-ink-secondary">
+                  {t('mapZoneTitle')}
+                </div>
+
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-muted text-ink text-[13px] font-semibold">
+                    <span
+                      className={`w-2 h-2 rounded-full ${CATEGORY_MAP[activeLog.category].barClass}`}
+                    />
+                    {t(CATEGORY_MAP[activeLog.category].labelKey)}
+                  </span>
+                  <span
+                    className="px-2 py-0.5 rounded-[6px] border border-subtle font-mono text-[12px] font-semibold tabular-nums"
+                    style={{ color: getSeverityColorVar(activeLog.severity) }}
+                  >
+                    {t('sevShort')} {activeLog.severity}/5
+                  </span>
+                </div>
+
+                <div>
+                  <div className="text-[15px] font-bold text-ink">{activeLog.areaLabel}</div>
+                  <div className="font-mono text-[12px] text-ink-secondary tabular-nums mt-0.5">
+                    {formatRelativeDateTime(activeLog.createdAt, lang)} ·{' '}
+                    {formatBlurredCoords(activeLog.blurredLat, activeLog.blurredLng)}
+                  </div>
+                </div>
+
+                <p className="text-[14px] leading-[1.6] text-ink">{activeLog.notes}</p>
+
+                <button
+                  type="button"
+                  onClick={() => onInspectIncident(activeLog)}
+                  className="min-h-[42px] px-3.5 py-2 rounded-[8px] bg-canvas border border-subtle hover:bg-muted text-[13px] font-semibold text-ink text-left flex items-center justify-between"
+                >
+                  <span>
+                    {t('detailTitle')} #{activeLog.shortCode}
+                  </span>
+                  <ArrowRight className="w-4 h-4" strokeWidth={2} />
+                </button>
+              </div>
+            ) : (
+              <p className="text-[14px] text-ink-secondary leading-[1.6]">{t('mapZoneEmpty')}</p>
+            )}
+
+            <button
+              type="button"
+              onClick={() => onOpenTimelineCategory(selectedCategories)}
+              className="w-full min-h-[44px] px-4 py-2 rounded-[10px] bg-ink text-canvas hover:opacity-90 text-[14px] font-semibold flex items-center justify-center gap-1.5"
+            >
+              <span>{t('mapViewInTimeline')}</span>
+              <ArrowRight className="w-4 h-4" strokeWidth={2} />
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  );
+}

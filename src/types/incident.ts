@@ -1,0 +1,148 @@
+export type PollutionCategory = 'burn' | 'factory' | 'dust' | 'odor' | 'pm25';
+
+export type SeverityLevel = 1 | 2 | 3 | 4 | 5;
+
+export type ThemeMode = 'light' | 'dark';
+
+export type Language = 'th' | 'en';
+
+export type BlurRadiusM = 300 | 400 | 500;
+
+export type ThaiFontId = 'ibm' | 'anuphan' | 'noto' | 'ibm-looped' | 'sarabun';
+
+export type NavTab =
+  | 'home'
+  | 'timeline'
+  | 'map'
+  | 'symptoms'
+  | 'agencies'
+  | 'report'
+  | 'download';
+
+export type CaseStatus = 'submitted' | 'inspecting' | 'resolved' | 'stalled';
+
+export interface WindData {
+  speedKmh: number;
+  directionDeg: number; // องศาทิศที่ลมพัดมา (0 = เหนือ, 90 = ตะวันออก, 180 = ใต้, 270 = ตะวันตก)
+}
+
+export interface LiveWeatherPoint {
+  id: string;
+  nameTh: string;
+  nameEn: string;
+  lat: number;
+  lng: number;
+  pm25: number | null;
+  pm10: number | null;
+  usAqi: number | null;
+  tempC: number | null;
+  humidityPct: number | null;
+  weatherCode: number | null;
+  wind: WindData | null;
+  fetchedAt: string;
+  isCustomSpot?: boolean;
+}
+
+export interface AirStation {
+  stationId: string;
+  nameTh: string;
+  nameEn: string;
+  areaTh: string;
+  areaEn: string;
+  lat: number;
+  lng: number;
+  pm25: number | null;
+  pm10: number | null;
+  aqi: number | null;
+  aqiLevel: number | null; // 1=ดีมาก .. 5=มีผลกระทบต่อสุขภาพ
+  updatedAt: string;
+  wind?: WindData;
+}
+
+export interface AirSnapshot {
+  stationId: string;
+  stationNameTh: string;
+  stationNameEn: string;
+  pm25: number | null;
+  pm10: number | null;
+  aqi: number | null;
+  aqiLevel: number | null;
+  wind?: WindData;
+  fetchedAt: string;
+  source: 'live' | 'github-json' | 'cache' | 'fallback';
+}
+
+export interface IncidentRecord {
+  id: string;
+  shortCode: string; // เช่น A9F2 เอาไว้ใช้อ้างอิงสั้นๆ ในรายงาน
+  createdAt: string; // ISO timestamp
+  updatedAt: string;
+  category: PollutionCategory;
+  severity: SeverityLevel;
+  symptoms: string[];
+  notes: string;
+  areaLabel: string;
+  // เก็บเฉพาะพิกัดที่เบลอแล้ว ไม่เก็บบ้านเลขที่หรือพิกัดจริงลงฐานข้อมูล
+  blurredLat: number;
+  blurredLng: number;
+  blurRadiusM: BlurRadiusM;
+  locationSource: 'gps' | 'manual' | 'default';
+  photoIds: string[];
+  airSnapshot: AirSnapshot;
+  isDraft: boolean; // true เมื่อมาจากโหมดบันทึกด่วน 1 แตะ
+  isDemo: boolean;
+}
+
+export interface PhotoRecord {
+  id: string;
+  incidentId: string;
+  blob: Blob;
+  mimeType: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+  sha256: string; // รหัสยืนยันว่ารูปไม่ถูกแก้หลังบันทึก
+  exifStripped: boolean;
+  createdAt: string;
+}
+
+export interface CaseTrackRecord {
+  id: string;
+  agencyId: string;
+  agencyName: string;
+  referenceNo: string; // เลขรับเรื่องจากหน่วยงาน
+  submittedAt: string; // ISO date
+  status: CaseStatus;
+  incidentIds: string[];
+  note: string;
+  updatedAt: string;
+}
+
+export interface AppSettings {
+  theme: ThemeMode;
+  lang: Language;
+  font: ThaiFontId;
+  blurRadiusM: BlurRadiusM;
+  demoMode: boolean;
+  uiSound: boolean;
+  preferredStationId: string | null;
+  pinHash: string | null; // แฮชรหัส PIN 4 หลัก (null = ไม่ได้ล็อกแอป)
+}
+
+export const POLLUTION_CATEGORIES: PollutionCategory[] = [
+  'burn',
+  'factory',
+  'dust',
+  'odor',
+  'pm25',
+];
+
+export const DEFAULT_SYMPTOM_IDS = [
+  'eye_burn',
+  'nose_throat',
+  'cough_breath',
+  'dizzy_nausea',
+  'skin_rash',
+] as const;
+
+export type SymptomId = (typeof DEFAULT_SYMPTOM_IDS)[number];
