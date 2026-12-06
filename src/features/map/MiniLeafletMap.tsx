@@ -1,10 +1,17 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
-import type { AirStation, BlurRadiusM, IncidentRecord, ThemeMode } from '../../types/incident';
+import type {
+  AirStation,
+  BlurRadiusM,
+  IncidentRecord,
+  ThemeMode,
+  UserLocationSetting,
+} from '../../types/incident';
 import { CATEGORY_MAP } from '../../lib/categories';
 
 interface MiniLeafletMapProps {
   station: AirStation;
+  userLocation?: UserLocationSetting | null;
   logs: IncidentRecord[];
   blurRadiusM: BlurRadiusM;
   theme: ThemeMode;
@@ -15,6 +22,7 @@ interface MiniLeafletMapProps {
 // แผนที่ย่อของจริง (Leaflet) บนหน้า Dashboard แทนภาพ SVG เดิม
 export function MiniLeafletMap({
   station,
+  userLocation,
   logs,
   blurRadiusM,
   theme,
@@ -24,12 +32,14 @@ export function MiniLeafletMap({
   const hostRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layersRef = useRef<L.LayerGroup | null>(null);
+  const centerLat = userLocation ? userLocation.lat : station.lat;
+  const centerLng = userLocation ? userLocation.lng : station.lng;
 
   useEffect(() => {
     if (!hostRef.current || mapRef.current) return;
 
     const map = L.map(hostRef.current, {
-      center: [station.lat, station.lng],
+      center: [centerLat, centerLng],
       zoom: 12,
       zoomControl: false,
       attributionControl: false,
@@ -56,10 +66,10 @@ export function MiniLeafletMap({
     };
   }, []);
 
-  // เลื่อนแผนที่ตามสถานีที่ผู้ใช้เลือก
+  // เลื่อนแผนที่ตามตำแหน่งผู้ใช้หรือสถานีที่เลือก
   useEffect(() => {
-    mapRef.current?.setView([station.lat, station.lng], 12, { animate: true });
-  }, [station.lat, station.lng]);
+    mapRef.current?.setView([centerLat, centerLng], 12, { animate: true });
+  }, [centerLat, centerLng]);
 
   // วาดวงกลมเบลอจริง + หมุดสถานี
   useEffect(() => {
@@ -83,7 +93,7 @@ export function MiniLeafletMap({
       }).addTo(group);
     }
 
-    const stationMarker = L.circleMarker([station.lat, station.lng], {
+    const centerMarker = L.circleMarker([centerLat, centerLng], {
       radius: 6,
       color: '#FFFFFF',
       weight: 2,
@@ -91,8 +101,20 @@ export function MiniLeafletMap({
       fillOpacity: 1,
       interactive: false,
     });
-    stationMarker.addTo(group);
-  }, [logs, station, blurRadiusM, theme]);
+    centerMarker.addTo(group);
+
+    if (userLocation) {
+      L.circle([userLocation.lat, userLocation.lng], {
+        radius: blurRadiusM,
+        color: '#14532D',
+        weight: 1.5,
+        dashArray: '4 4',
+        fillColor: '#14532D',
+        fillOpacity: 0.12,
+        interactive: false,
+      }).addTo(group);
+    }
+  }, [logs, centerLat, centerLng, userLocation, blurRadiusM, theme]);
 
   return (
     <div

@@ -14,6 +14,8 @@ import {
   Shield,
   Thermometer,
   Droplets,
+  Crosshair,
+  Settings,
 } from 'lucide-react';
 import {
   POLLUTION_CATEGORIES,
@@ -23,6 +25,7 @@ import {
   type IncidentRecord,
   type LiveWeatherPoint,
   type NavTab,
+  type UserLocationSetting,
 } from '../../types/incident';
 import { CATEGORY_MAP, getAqiStatus, getSeverityColorVar } from '../../lib/categories';
 import { buildPatternSummaryText, computeIncidentStats, type TimeBucket } from '../../lib/analytics';
@@ -49,6 +52,11 @@ interface DashboardViewProps {
   airError: boolean;
   blurRadiusM: BlurRadiusM;
   theme: 'light' | 'dark';
+  userLocation: UserLocationSetting | null;
+  locatingUser: boolean;
+  onDetectLocation: () => void;
+  onPickLocationOnMap: () => void;
+  onOpenSettings: () => void;
   onRefreshAir: () => void;
   onSelectStationId: (stationId: string) => void;
   onNavigate: (tab: NavTab) => void;
@@ -56,7 +64,6 @@ interface DashboardViewProps {
   onOpenQuickCapture: () => void;
   onInspectIncident: (record: IncidentRecord) => void;
   onEditIncident: (record: IncidentRecord) => void;
-  onEnableDemo: () => void;
 }
 
 export function DashboardView({
@@ -68,6 +75,11 @@ export function DashboardView({
   airError,
   blurRadiusM,
   theme,
+  userLocation,
+  locatingUser,
+  onDetectLocation,
+  onPickLocationOnMap,
+  onOpenSettings,
   onRefreshAir,
   onSelectStationId,
   onNavigate,
@@ -75,7 +87,6 @@ export function DashboardView({
   onOpenQuickCapture,
   onInspectIncident,
   onEditIncident,
-  onEnableDemo,
 }: DashboardViewProps) {
   const { t, lang } = useI18n();
   const native = isNativeApp();
@@ -83,10 +94,12 @@ export function DashboardView({
 
   useEffect(() => {
     let active = true;
-    fetchWeatherAndAirAtPoint(selectedStation.lat, selectedStation.lng, {
-      id: selectedStation.stationId,
-      nameTh: selectedStation.nameTh,
-      nameEn: selectedStation.nameEn,
+    const targetLat = userLocation ? userLocation.lat : selectedStation.lat;
+    const targetLng = userLocation ? userLocation.lng : selectedStation.lng;
+    fetchWeatherAndAirAtPoint(targetLat, targetLng, {
+      id: userLocation ? 'user-area' : selectedStation.stationId,
+      nameTh: userLocation ? userLocation.label || selectedStation.nameTh : selectedStation.nameTh,
+      nameEn: userLocation ? userLocation.label || selectedStation.nameEn : selectedStation.nameEn,
     })
       .then((wx) => {
         if (active) setLiveWeather(wx);
@@ -95,7 +108,14 @@ export function DashboardView({
     return () => {
       active = false;
     };
-  }, [selectedStation.stationId, selectedStation.lat, selectedStation.lng, selectedStation.nameTh, selectedStation.nameEn]);
+  }, [
+    userLocation,
+    selectedStation.stationId,
+    selectedStation.lat,
+    selectedStation.lng,
+    selectedStation.nameTh,
+    selectedStation.nameEn,
+  ]);
 
   const stats = computeIncidentStats(logs);
   const patternText = buildPatternSummaryText(logs, lang, t);
@@ -140,6 +160,75 @@ export function DashboardView({
     <section className="panel-enter grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
       {/* Left 7 Columns */}
       <div className="lg:col-span-7 flex flex-col gap-4">
+        {/* แถบตั้งค่าพื้นที่และเริ่มเทสจริงเมื่อยังไม่มีข้อมูล */}
+        {logs.length === 0 && (
+          <section className="surface-card stagger-card rounded-[18px] border border-accent/35 bg-accent-soft/35 p-4 flex flex-col gap-3">
+            <div className="flex items-start justify-between gap-2 flex-wrap">
+              <div>
+                <h2 className="text-[15px] font-bold text-ink leading-[1.4]">
+                  {lang === 'th'
+                    ? 'พร้อมใช้งานจริง — ระบุตำแหน่งและปรับตั้งค่าได้เลย'
+                    : 'Clean workspace ready — set your area & preferences'}
+                </h2>
+                <p className="text-[13px] leading-[1.55] text-ink-secondary mt-0.5">
+                  {userLocation
+                    ? lang === 'th'
+                      ? `พื้นที่ปัจจุบัน: ${userLocation.label} (เบลอ ~${blurRadiusM} ม.) · ยังไม่มีบันทึกเหตุการณ์ในเครื่อง`
+                      : `Current area: ${userLocation.label} (blurred ~${blurRadiusM}m) · 0 records stored`
+                    : lang === 'th'
+                      ? 'ระบบเริ่มต้นแบบไม่มีข้อมูลค้าง กดระบุตำแหน่งเพื่อจับสถานีใกล้ตัวและเช็กค่าฝุ่นจริง หรือปรับตั้งค่าก่อนเริ่มบันทึกได้ทันที'
+                      : 'Starts completely empty for real testing. Set your location to match the nearest station or open settings first.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={locatingUser}
+                onClick={() => {
+                  playTapSound();
+                  onDetectLocation();
+                }}
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[10px] bg-accent text-on-accent hover:bg-accent-hover disabled:opacity-60 active:scale-[0.97] text-[13px] font-semibold"
+              >
+                <Crosshair className={`w-4 h-4 ${locatingUser ? 'animate-spin' : ''}`} strokeWidth={2} />
+                <span>
+                  {locatingUser
+                    ? t('logGpsLoading')
+                    : lang === 'th'
+                      ? 'ระบุตำแหน่งของฉัน (GPS)'
+                      : 'Use My Location (GPS)'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  playTapSound();
+                  onPickLocationOnMap();
+                }}
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[10px] bg-card border border-subtle hover:bg-muted active:scale-[0.97] text-[13px] font-semibold text-ink"
+              >
+                <MapPin className="w-4 h-4 text-on-accent-soft" strokeWidth={2} />
+                <span>{lang === 'th' ? 'เลือกพื้นที่บนแผนที่' : 'Pick area on map'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  playTapSound();
+                  onOpenSettings();
+                }}
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[10px] bg-card border border-subtle hover:bg-muted active:scale-[0.97] text-[13px] font-semibold text-ink"
+              >
+                <Settings className="w-4 h-4 text-ink-secondary" strokeWidth={1.85} />
+                <span>{lang === 'th' ? 'ปรับตั้งค่าแอป' : 'App settings'}</span>
+              </button>
+            </div>
+          </section>
+        )}
+
         {/* Official Air4Thai + Live Open-Meteo Weather Card */}
         <article className="surface-card stagger-card rounded-[18px] border border-subtle p-4 lg:p-5">
           <header className="flex items-start justify-between gap-2 mb-3 flex-wrap">
@@ -214,9 +303,23 @@ export function DashboardView({
 
               <div className="sm:pl-5 sm:border-l border-subtle flex flex-col gap-2.5 min-w-0">
                 <div className="flex flex-col gap-1">
-                  <span className="text-[12px] leading-[1.4] text-ink-secondary">
-                    {t('airStationLabel')}
-                  </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[12px] leading-[1.4] text-ink-secondary">
+                      {t('airStationLabel')}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={locatingUser}
+                      onClick={() => {
+                        playTapSound();
+                        onDetectLocation();
+                      }}
+                      className="inline-flex items-center gap-1 text-[12px] font-semibold text-on-accent-soft hover:underline"
+                    >
+                      <Crosshair className={`w-3.5 h-3.5 ${locatingUser ? 'animate-spin' : ''}`} strokeWidth={2} />
+                      <span>{lang === 'th' ? 'ใช้ตำแหน่งฉัน' : 'My GPS'}</span>
+                    </button>
+                  </div>
                   <CustomSelect
                     ariaLabel={t('airStationLabel')}
                     value={selectedStation.stationId}
@@ -416,21 +519,26 @@ export function DashboardView({
 
           {recentLogs.length === 0 ? (
             <div className="surface-card rounded-[16px] border border-subtle p-6 text-center flex flex-col items-center gap-3">
-              <p className="text-[14px] text-ink-secondary">{t('timelineEmptyTitle')}</p>
+              <p className="text-[14px] text-ink-secondary">
+                {lang === 'th'
+                  ? 'ยังไม่มีบันทึกเหตุการณ์ในเครื่องนี้ กดปุ่มด้านล่างเพื่อเริ่มบันทึกจริงได้เลย'
+                  : 'No incidents recorded on this device yet. Tap below to start logging.'}
+              </p>
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <button
                   type="button"
                   onClick={onOpenLog}
-                  className="min-h-[44px] px-4 py-2 rounded-[8px] bg-accent text-on-accent text-[14px] font-semibold"
+                  className="min-h-[44px] px-4 py-2 rounded-[10px] bg-accent text-on-accent text-[14px] font-semibold"
                 >
                   {t('timelineEmptyAction')}
                 </button>
                 <button
                   type="button"
-                  onClick={onEnableDemo}
-                  className="min-h-[44px] px-4 py-2 rounded-[8px] bg-card border border-subtle text-ink text-[14px] font-semibold hover:bg-muted"
+                  onClick={onOpenQuickCapture}
+                  className="min-h-[44px] px-4 py-2 rounded-[10px] bg-card border border-subtle text-ink text-[14px] font-semibold hover:bg-muted inline-flex items-center gap-1.5"
                 >
-                  {t('showDemo')}
+                  <Zap className="w-4 h-4 text-on-accent-soft" strokeWidth={2} />
+                  <span>{t('quickCaptureBtn')}</span>
                 </button>
               </div>
             </div>
@@ -528,6 +636,7 @@ export function DashboardView({
 
           <MiniLeafletMap
             station={selectedStation}
+            userLocation={userLocation}
             logs={logs}
             blurRadiusM={blurRadiusM}
             theme={theme}

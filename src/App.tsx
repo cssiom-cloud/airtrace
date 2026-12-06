@@ -9,9 +9,16 @@ import type {
   ThemeMode,
   WindData,
 } from './types/incident';
-import { db, loadSettings, saveSettings } from './db/database';
+import { DEFAULT_SETTINGS, db, loadSettings, saveSettings } from './db/database';
 import { createDemoIncidents, FALLBACK_STATIONS } from './db/demoData';
-import { fetchAir4ThaiStations, fetchLiveWind, toAirSnapshot } from './lib/air4thai';
+import {
+  fetchAir4ThaiStations,
+  fetchLiveWind,
+  findNearestStation,
+  toAirSnapshot,
+} from './lib/air4thai';
+import { blurCoordinates, formatBlurredCoords } from './lib/geo';
+import { getCurrentCoords } from './platform';
 import { applyThemeDom } from './lib/theme';
 import { applyThaiFontDom } from './lib/fonts';
 import { setSoundEnabled } from './lib/sound';
@@ -68,8 +75,9 @@ export default function App() {
   const [inspectingIncident, setInspectingIncident] = useState<IncidentRecord | null>(null);
   const [timelineInitCats, setTimelineInitCats] = useState<PollutionCategory[]>([]);
 
-  const [mapPickMode, setMapPickMode] = useState(false);
+  const [mapPickTarget, setMapPickTarget] = useState<'none' | 'log' | 'homeLocation'>('none');
   const [pickedCoords, setPickedCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [locatingUser, setLocatingUser] = useState(false);
 
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const isOnline = useOnlineStatus();
@@ -155,16 +163,95 @@ export default function App() {
     return stations[0] || FALLBACK_STATIONS[0];
   }, [stations, settings.preferredStationId]);
 
+  const effectiveCenter = useMemo(
+    () =>
+      settings.userLocation
+        ? { lat: settings.userLocation.lat, lng: settings.userLocation.lng }
+        : { lat: selectedStation.lat, lng: selectedStation.lng },
+    [settings.userLocation, selectedStation.lat, selectedStation.lng]
+  );
+
   useEffect(() => {
     let active = true;
     if (!isOnline) return;
-    fetchLiveWind(selectedStation.lat, selectedStation.lng).then((w) => {
+    fetchLiveWind(effectiveCenter.lat, effectiveCenter.lng).then((w) => {
       if (active && w) setLiveWind(w);
     });
     return () => {
       active = false;
     };
-  }, [selectedStation.lat, selectedStation.lng, isOnline]);
+  }, [effectiveCenter.lat, effectiveCenter.lng, isOnline]);
+
+  const handleDetectUserLocation = useCallback(async () => {
+    setLocatingUser(true);
+    try {
+      const raw = await getCurrentCoords();
+      const nearest = findNearestStation(stations, raw.lat, raw.lng);
+      const blurred = blurCoordinates(raw.lat, raw.lng, settings.blurRadiusM, 'home-area');
+      const stationLabel = settings.lang === 'th' ? nearest.areaTh || nearest.nameTh : nearest.areaEn || nearest.nameEn;
+
+      updateSettings({
+        preferredStationId: nearest.stationId,
+        userLocation: {
+          lat: blurred.lat,
+          lng: blurred.lng,
+          label: stationLabel,
+          source: 'gps',
+          updatedAt: new Date().toISOString(),
+        },
+      });
+      addToast(
+        settings.lang === 'th'
+          ? `ระบุตำแหน่งเรียบร้อย · ใช้สถานีใกล้ตัว (${nearest.nameTh})`
+          : `Location set · Nearest station: ${nearest.nameEn}`
+      );
+    } catch {
+      addToast(
+        settings.lang === 'th'
+          ? 'เข้าถึง GPS ไม่ได้ — เลือกพื้นที่บนแผนที่หรือเลือกสถานีเองได้'
+          : 'GPS unavailable — pick your area on the map or choose a station',
+        'error'
+      );
+    } finally {
+      setLocatingUser(false);
+    }
+  }, [stations, settings.blurRadiusM, settings.lang, updateSettings, addToast]);
+
+  const handlePickedHomeLocation = useCallback(
+    (coords: { lat: number; lng: number }) => {
+      const nearest = findNearestStation(stations, coords.lat, coords.lng);
+      const blurred = blurCoordinates(coords.lat, coords.lng, settings.blurRadiusM, 'manual-home');
+      updateSettings({
+        preferredStationId: nearest.stationId,
+        userLocation: {
+          lat: blurred.lat,
+          lng: blurred.lng,
+          label: `${formatBlurredCoords(blurred.lat, blurred.lng)} (${
+            settings.lang === 'th' ? nearest.areaTh : nearest.areaEn
+          })`,
+          source: 'manual',
+          updatedAt: new Date().toISOString(),
+        },
+      });
+      setMapPickTarget('none');
+      navigateTab('home');
+      addToast(
+        settings.lang === 'th'
+          ? `ตั้งค่าพื้นที่เรียบร้อย · เชื่อมสถานี ${nearest.nameTh}`
+          : `Area updated · Linked to ${nearest.nameEn}`
+      );
+    },
+    [stations, settings.blurRadiusM, settings.lang, updateSettings, navigateTab, addToast]
+  );
+
+  const handleResetComplete = useCallback(() => {
+    const clean = { ...DEFAULT_SETTINGS, theme: settings.theme, lang: settings.lang };
+    setSettings(clean);
+    saveSettings(clean);
+    setUnlocked(true);
+    setLiveWind(null);
+    setPickedCoords(null);
+  }, [settings.theme, settings.lang]);
 
   const currentAirSnapshot = useMemo(
     () => toAirSnapshot(selectedStation, airSource, liveWind),
@@ -198,7 +285,7 @@ export default function App() {
       <AppShell
         activeTab={activeTab}
         onSelectTab={(tab) => {
-          setMapPickMode(false);
+          setMapPickTarget('none');
           navigateTab(tab);
         }}
         onOpenLog={() => openNewLog()}
@@ -227,6 +314,14 @@ export default function App() {
             airError={airError}
             blurRadiusM={settings.blurRadiusM}
             theme={settings.theme}
+            userLocation={settings.userLocation}
+            locatingUser={locatingUser}
+            onDetectLocation={() => void handleDetectUserLocation()}
+            onPickLocationOnMap={() => {
+              setMapPickTarget('homeLocation');
+              navigateTab('map');
+            }}
+            onOpenSettings={() => setSettingsOpen(true)}
             onRefreshAir={() => void loadAirData()}
             onSelectStationId={(id) => updateSettings({ preferredStationId: id })}
             onNavigate={navigateTab}
@@ -237,7 +332,6 @@ export default function App() {
               setEditingIncident(rec);
               setLogModalOpen(true);
             }}
-            onEnableDemo={() => updateSettings({ demoMode: true })}
           />
         )}
 
@@ -260,17 +354,30 @@ export default function App() {
             logs={displayLogs}
             stations={stations}
             station={selectedStation}
+            userLocation={settings.userLocation}
             blurRadiusM={settings.blurRadiusM}
             theme={settings.theme}
-            pickMode={mapPickMode}
+            pickMode={mapPickTarget !== 'none'}
+            pickModeLabel={
+              mapPickTarget === 'homeLocation'
+                ? settings.lang === 'th'
+                  ? 'แตะพื้นที่ของคุณบนแผนที่เพื่อใช้เป็นตำแหน่งหลัก (จะเบลอพิกัดอัตโนมัติ)'
+                  : 'Tap your general area on the map to set as your location (auto-blurred)'
+                : undefined
+            }
             onPickedPoint={(coords) => {
-              setPickedCoords(coords);
-              setMapPickMode(false);
-              setLogModalOpen(true);
+              if (mapPickTarget === 'homeLocation') {
+                handlePickedHomeLocation(coords);
+              } else {
+                setPickedCoords(coords);
+                setMapPickTarget('none');
+                setLogModalOpen(true);
+              }
             }}
             onCancelPick={() => {
-              setMapPickMode(false);
-              setLogModalOpen(true);
+              const wasLog = mapPickTarget === 'log';
+              setMapPickTarget('none');
+              if (wasLog) setLogModalOpen(true);
             }}
             onInspectIncident={(rec) => setInspectingIncident(rec)}
             onOpenTimelineCategory={(cats) => {
@@ -312,11 +419,11 @@ export default function App() {
         preselectedSymptom={preselectedSymptom}
         blurRadiusM={settings.blurRadiusM}
         currentAirSnapshot={currentAirSnapshot}
-        defaultCenter={{ lat: selectedStation.lat, lng: selectedStation.lng }}
+        defaultCenter={effectiveCenter}
         pickedCoords={pickedCoords}
         onRequestMapPick={() => {
           setLogModalOpen(false);
-          setMapPickMode(true);
+          setMapPickTarget('log');
           navigateTab('map');
         }}
         onSaved={(_rec, isEdit) => {
@@ -337,7 +444,7 @@ export default function App() {
         onClose={() => setQuickModalOpen(false)}
         blurRadiusM={settings.blurRadiusM}
         currentAirSnapshot={currentAirSnapshot}
-        defaultCenter={{ lat: selectedStation.lat, lng: selectedStation.lng }}
+        defaultCenter={effectiveCenter}
         onSaved={() => {
           addToast(
             settings.lang === 'th'
@@ -369,6 +476,14 @@ export default function App() {
         settings={settings}
         onUpdateSettings={updateSettings}
         onChangeTheme={handleChangeTheme}
+        locatingUser={locatingUser}
+        onDetectLocation={() => void handleDetectUserLocation()}
+        onPickLocationOnMap={() => {
+          setSettingsOpen(false);
+          setMapPickTarget('homeLocation');
+          navigateTab('map');
+        }}
+        onResetComplete={handleResetComplete}
         onToast={addToast}
       />
 

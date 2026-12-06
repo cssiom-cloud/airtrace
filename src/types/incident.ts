@@ -118,6 +118,14 @@ export interface CaseTrackRecord {
   updatedAt: string;
 }
 
+export interface UserLocationSetting {
+  lat: number;
+  lng: number;
+  label: string;
+  source: 'gps' | 'manual';
+  updatedAt: string;
+}
+
 export interface AppSettings {
   theme: ThemeMode;
   lang: Language;
@@ -126,6 +134,7 @@ export interface AppSettings {
   demoMode: boolean;
   uiSound: boolean;
   preferredStationId: string | null;
+  userLocation: UserLocationSetting | null;
   pinHash: string | null; // แฮชรหัส PIN 4 หลัก (null = ไม่ได้ล็อกแอป)
 }
 

@@ -33,7 +33,7 @@
             var meta = document.querySelector('meta[name="theme-color"]');
             if (meta) meta.setAttribute('content', '#0F1512');
           }
-          var savedSettings = localStorage.getItem('airtrace_settings_v1');
+          var savedSettings = localStorage.getItem('airtrace_settings_v2');
           if (savedSettings) {
             var parsed = JSON.parse(savedSettings);
             if (parsed && parsed.font) {

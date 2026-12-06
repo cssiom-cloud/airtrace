@@ -1,4 +1,4 @@
-import { db } from '../db/database';
+import { clearSavedSettings, db } from '../db/database';
 import type { CaseTrackRecord, IncidentRecord, PhotoRecord } from '../types/incident';
 import { blobToDataUrl, dataUrlToBlob } from './media';
 
@@ -105,9 +105,11 @@ export async function importLocalBackup(file: File): Promise<{
 }
 
 export async function clearAllLocalData(): Promise<void> {
-  await db.transaction('rw', db.incidents, db.photos, db.cases, async () => {
+  await db.transaction('rw', db.incidents, db.photos, db.cases, db.airCache, async () => {
     await db.incidents.clear();
     await db.photos.clear();
     await db.cases.clear();
+    await db.airCache.clear();
   });
+  clearSavedSettings();
 }

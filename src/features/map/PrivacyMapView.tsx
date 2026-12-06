@@ -22,6 +22,7 @@ import {
   type LiveWeatherPoint,
   type PollutionCategory,
   type ThemeMode,
+  type UserLocationSetting,
 } from '../../types/incident';
 import { CATEGORY_MAP, getSeverityColorVar } from '../../lib/categories';
 import { buildUpwindCone, formatBlurredCoords } from '../../lib/geo';
@@ -42,9 +43,11 @@ interface PrivacyMapViewProps {
   logs: IncidentRecord[];
   stations: AirStation[];
   station: AirStation;
+  userLocation?: UserLocationSetting | null;
   blurRadiusM: BlurRadiusM;
   theme: ThemeMode;
   pickMode: boolean;
+  pickModeLabel?: string;
   onPickedPoint: (coords: { lat: number; lng: number }) => void;
   onCancelPick: () => void;
   onInspectIncident: (record: IncidentRecord) => void;
@@ -55,9 +58,11 @@ export function PrivacyMapView({
   logs,
   stations,
   station,
+  userLocation,
   blurRadiusM,
   theme,
   pickMode,
+  pickModeLabel,
   onPickedPoint,
   onCancelPick,
   onInspectIncident,
@@ -104,8 +109,10 @@ export function PrivacyMapView({
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
+    const centerLat = userLocation ? userLocation.lat : station.lat;
+    const centerLng = userLocation ? userLocation.lng : station.lng;
     const map = L.map(containerRef.current, {
-      center: [station.lat, station.lng],
+      center: [centerLat, centerLng],
       zoom: 12,
       zoomControl: false,
       attributionControl: true,
@@ -127,10 +134,12 @@ export function PrivacyMapView({
     };
   }, []);
 
-  // เลื่อนแผนที่ใหญ่ตามสถานีที่ผู้ใช้เลือกไว้
+  // เลื่อนแผนที่ใหญ่ตามตำแหน่งผู้ใช้หรือสถานีที่เลือกไว้
   useEffect(() => {
-    mapRef.current?.setView([station.lat, station.lng], 12, { animate: true });
-  }, [station.stationId, station.lat, station.lng]);
+    const targetLat = userLocation ? userLocation.lat : station.lat;
+    const targetLng = userLocation ? userLocation.lng : station.lng;
+    mapRef.current?.setView([targetLat, targetLng], 12, { animate: true });
+  }, [userLocation, station.stationId, station.lat, station.lng]);
 
   // แตะแผนที่: ถ้าอยู่ในโหมดเลือกจุดให้ส่งพิกัดกลับฟอร์ม ถ้าอยู่โหมดปกติให้ดึงค่าฝุ่น+สภาพอากาศ+ทิศลมของจุดนั้นทันที
   useEffect(() => {
@@ -338,7 +347,7 @@ export function PrivacyMapView({
         <div className="rounded-[12px] bg-accent-soft border border-accent/40 px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
           <span className="inline-flex items-center gap-2 text-[14px] font-semibold text-on-accent-soft">
             <MapPin className="w-4 h-4 shrink-0" strokeWidth={2} />
-            <span>{t('mapPickModeHint')}</span>
+            <span>{pickModeLabel || t('mapPickModeHint')}</span>
           </span>
           <button
             type="button"

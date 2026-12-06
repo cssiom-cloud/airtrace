@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, Upload, Lock, Trash2, X, Type } from 'lucide-react';
+import { Download, Upload, Lock, Trash2, X, Type, Crosshair, MapPin } from 'lucide-react';
 import type { AppSettings, BlurRadiusM, ThaiFontId, ThemeMode } from '../../types/incident';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { ThemeToggleButton } from '../../components/ui/ThemeToggleButton';
@@ -16,6 +16,10 @@ interface SettingsModalProps {
   settings: AppSettings;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onChangeTheme: (next: ThemeMode) => void;
+  locatingUser: boolean;
+  onDetectLocation: () => void;
+  onPickLocationOnMap: () => void;
+  onResetComplete: () => void;
   onToast: (msg: string, tone?: 'success' | 'error' | 'info') => void;
 }
 
@@ -28,6 +32,10 @@ export function SettingsModal({
   settings,
   onUpdateSettings,
   onChangeTheme,
+  locatingUser,
+  onDetectLocation,
+  onPickLocationOnMap,
+  onResetComplete,
   onToast,
 }: SettingsModalProps) {
   const { t, lang } = useI18n();
@@ -107,8 +115,14 @@ export function SettingsModal({
 
   const handleClearAll = async () => {
     await clearAllLocalData();
+    onResetComplete();
     setConfirmClearOpen(false);
-    onToast(lang === 'th' ? 'ล้างข้อมูลในเครื่องเรียบร้อยแล้ว' : 'All local records deleted', 'info');
+    onToast(
+      lang === 'th'
+        ? 'ล้างข้อมูลและรีเซ็ตค่าทั้งหมดเรียบร้อยแล้ว พร้อมเทสใหม่'
+        : 'All local data and settings cleared for fresh testing',
+      'info'
+    );
     onClose();
   };
 
@@ -168,6 +182,59 @@ export function SettingsModal({
         </header>
 
         <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
+          {/* 0. Location Setup (GPS หรือเลือกจุดบนแผนที่เอง) */}
+          <div className="flex flex-col gap-2 pb-3 border-b border-subtle">
+            <div>
+              <div className="text-[14px] font-semibold text-ink">
+                {lang === 'th' ? 'ตำแหน่งพื้นที่ใช้งาน' : 'Your Area Location'}
+              </div>
+              <div className="text-[12px] text-ink-secondary">
+                {settings.userLocation
+                  ? settings.userLocation.label
+                  : lang === 'th'
+                    ? 'ยังไม่ได้ระบุตำแหน่ง (เก็บเฉพาะพิกัดเบลอเพื่อความปลอดภัย)'
+                    : 'Not set yet (stored blurred only for privacy)'}
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={locatingUser}
+                onClick={() => {
+                  playTapSound();
+                  onDetectLocation();
+                }}
+                className="flex-1 min-h-[40px] px-3 py-1.5 rounded-[8px] bg-accent text-on-accent hover:bg-accent-hover disabled:opacity-60 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5"
+              >
+                <Crosshair className={`w-3.5 h-3.5 ${locatingUser ? 'animate-spin' : ''}`} strokeWidth={2} />
+                <span>{locatingUser ? t('logGpsLoading') : lang === 'th' ? 'ดึง GPS ปัจจุบัน' : 'Use GPS'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playTapSound();
+                  onPickLocationOnMap();
+                }}
+                className="flex-1 min-h-[40px] px-3 py-1.5 rounded-[8px] bg-card border border-subtle hover:bg-muted text-[12px] font-semibold text-ink inline-flex items-center justify-center gap-1.5"
+              >
+                <MapPin className="w-3.5 h-3.5 text-on-accent-soft" strokeWidth={2} />
+                <span>{lang === 'th' ? 'เลือกบนแผนที่' : 'Pick on map'}</span>
+              </button>
+              {settings.userLocation && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playTapSound();
+                    onUpdateSettings({ userLocation: null });
+                  }}
+                  className="min-h-[40px] px-2.5 py-1.5 rounded-[8px] bg-muted text-ink-secondary hover:text-ink text-[12px] font-semibold"
+                >
+                  {lang === 'th' ? 'ล้าง' : 'Clear'}
+                </button>
+              )}
+            </div>
+          </div>
+
           {/* 1. Theme with Circular Reveal */}
           <div className="flex items-center justify-between gap-3">
             <div>
