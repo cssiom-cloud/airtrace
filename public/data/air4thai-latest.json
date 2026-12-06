@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-06T18:19:09.843Z",
+  "fetchedAt": "2026-12-06T18:19:46.407Z",
   "source": "github-json",
   "provider": "open-meteo-fallback",
   "count": 41,
@@ -16,7 +16,7 @@
       "pm10": 13,
       "aqi": 65,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 8,
         "directionDeg": 181
@@ -34,7 +34,7 @@
       "pm10": 10,
       "aqi": 75,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 6,
         "directionDeg": 218
@@ -52,7 +52,7 @@
       "pm10": 10,
       "aqi": 75,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 6,
         "directionDeg": 214
@@ -70,7 +70,7 @@
       "pm10": 20,
       "aqi": 97,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 4,
         "directionDeg": 212
@@ -88,7 +88,7 @@
       "pm10": 20,
       "aqi": 97,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 5,
         "directionDeg": 200
@@ -106,7 +106,7 @@
       "pm10": 10,
       "aqi": 75,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 6,
         "directionDeg": 214
@@ -124,7 +124,7 @@
       "pm10": 10,
       "aqi": 75,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 6,
         "directionDeg": 214
@@ -142,7 +142,7 @@
       "pm10": 20,
       "aqi": 97,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 5,
         "directionDeg": 207
@@ -160,7 +160,7 @@
       "pm10": 36,
       "aqi": 96,
       "aqiLevel": 3,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 5,
         "directionDeg": 212
@@ -178,7 +178,7 @@
       "pm10": 36,
       "aqi": 96,
       "aqiLevel": 3,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 7,
         "directionDeg": 209
@@ -196,7 +196,7 @@
       "pm10": 20,
       "aqi": 97,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 5,
         "directionDeg": 214
@@ -214,7 +214,7 @@
       "pm10": 10,
       "aqi": 75,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 9,
         "directionDeg": 204
@@ -232,7 +232,7 @@
       "pm10": 10,
       "aqi": 75,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 5,
         "directionDeg": 222
@@ -250,7 +250,7 @@
       "pm10": 10,
       "aqi": 75,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 9,
         "directionDeg": 208
@@ -268,7 +268,7 @@
       "pm10": 49,
       "aqi": 124,
       "aqiLevel": 4,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 5,
         "directionDeg": 204
@@ -286,7 +286,7 @@
       "pm10": 19,
       "aqi": 70,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 8,
         "directionDeg": 207
@@ -304,7 +304,7 @@
       "pm10": 39,
       "aqi": 96,
       "aqiLevel": 4,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 9,
         "directionDeg": 210
@@ -322,7 +322,7 @@
       "pm10": 38,
       "aqi": 90,
       "aqiLevel": 3,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 4,
         "directionDeg": 128
@@ -340,7 +340,7 @@
       "pm10": 26,
       "aqi": 80,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 3,
         "directionDeg": 133
@@ -358,7 +358,7 @@
       "pm10": 19,
       "aqi": 64,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 5,
         "directionDeg": 237
@@ -376,7 +376,7 @@
       "pm10": 21,
       "aqi": 72,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 7,
         "directionDeg": 194
@@ -394,7 +394,7 @@
       "pm10": 26,
       "aqi": 80,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 4,
         "directionDeg": 132
@@ -412,7 +412,7 @@
       "pm10": 12,
       "aqi": 136,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 9,
         "directionDeg": 164
@@ -430,7 +430,7 @@
       "pm10": 12,
       "aqi": 136,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 8,
         "directionDeg": 172
@@ -448,7 +448,7 @@
       "pm10": 20,
       "aqi": 73,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 7,
         "directionDeg": 215
@@ -466,7 +466,7 @@
       "pm10": 20,
       "aqi": 73,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 3,
         "directionDeg": 180
@@ -484,7 +484,7 @@
       "pm10": 35,
       "aqi": 109,
       "aqiLevel": 3,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 7,
         "directionDeg": 174
@@ -502,7 +502,7 @@
       "pm10": 29,
       "aqi": 67,
       "aqiLevel": 3,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 5,
         "directionDeg": 195
@@ -520,7 +520,7 @@
       "pm10": 20,
       "aqi": 61,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 2,
         "directionDeg": 360
@@ -538,7 +538,7 @@
       "pm10": 20,
       "aqi": 61,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 2,
         "directionDeg": 360
@@ -556,7 +556,7 @@
       "pm10": 15,
       "aqi": 60,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 2,
         "directionDeg": 311
@@ -574,7 +574,7 @@
       "pm10": 11,
       "aqi": 61,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 0,
         "directionDeg": 270
@@ -592,7 +592,7 @@
       "pm10": 8,
       "aqi": 32,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 1,
         "directionDeg": 360
@@ -610,7 +610,7 @@
       "pm10": 15,
       "aqi": 60,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 1,
         "directionDeg": 34
@@ -628,7 +628,7 @@
       "pm10": 21,
       "aqi": 74,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 2,
         "directionDeg": 122
@@ -646,7 +646,7 @@
       "pm10": 23,
       "aqi": 60,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 5,
         "directionDeg": 211
@@ -664,7 +664,7 @@
       "pm10": 19,
       "aqi": 62,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 7,
         "directionDeg": 234
@@ -682,7 +682,7 @@
       "pm10": 19,
       "aqi": 67,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 4,
         "directionDeg": 297
@@ -700,7 +700,7 @@
       "pm10": 21,
       "aqi": 62,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 3,
         "directionDeg": 173
@@ -718,7 +718,7 @@
       "pm10": 10,
       "aqi": 39,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 4,
         "directionDeg": 128
@@ -736,7 +736,7 @@
       "pm10": 4,
       "aqi": 37,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-06T18:19:09.842Z",
+      "updatedAt": "2026-12-06T18:19:46.407Z",
       "wind": {
         "speedKmh": 4,
         "directionDeg": 52
