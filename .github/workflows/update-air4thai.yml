@@ -1,4 +1,4 @@
-name: Update Air4Thai Snapshot
+name: Update Air4Thai & Fire Hotspots Snapshot
 
 on:
   schedule:
@@ -20,18 +20,22 @@ jobs:
         with:
           node-version: 22
 
-      - name: Fetch latest Air4Thai JSON
-        id: fetch
+      - name: Fetch latest Air4Thai / Open-Meteo JSON
+        id: fetch_air
         continue-on-error: true
         run: node scripts/fetch-air4thai.mjs
 
-      - name: Commit updated JSON when changed
-        if: steps.fetch.outcome == 'success'
+      - name: Fetch latest NASA FIRMS Thailand hotspots
+        id: fetch_hotspots
+        continue-on-error: true
+        run: node scripts/fetch-hotspots.mjs
+
+      - name: Commit updated JSON snapshots when changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/air4thai-latest.json
+          git add public/data/air4thai-latest.json public/data/hotspots-th.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore: อัปเดตข้อมูลค่าฝุ่น Air4Thai ล่าสุด"
+            git commit -m "chore: อัปเดตข้อมูลค่าฝุ่นและจุดความร้อนดาวเทียมล่าสุด"
             git push
           fi

@@ -28,6 +28,7 @@ interface LogIncidentModalProps {
   editingIncident: IncidentRecord | null;
   preselectedSymptom?: string | null;
   blurRadiusM: BlurRadiusM;
+  defaultWatermark: boolean;
   currentAirSnapshot: AirSnapshot;
   defaultCenter: { lat: number; lng: number };
   onSaved: (record: IncidentRecord, isEdit: boolean) => void;
@@ -51,6 +52,7 @@ export function LogIncidentModal({
   editingIncident,
   preselectedSymptom,
   blurRadiusM,
+  defaultWatermark,
   currentAirSnapshot,
   defaultCenter,
   onSaved,
@@ -72,6 +74,8 @@ export function LogIncidentModal({
   const [photos, setPhotos] = useState<PendingPhoto[]>([]);
   const [removedPhotoIds, setRemovedPhotoIds] = useState<string[]>([]);
   const [processingPhotos, setProcessingPhotos] = useState(false);
+  const [watermarkOn, setWatermarkOn] = useState(defaultWatermark);
+  const [shortCodeRef, setShortCodeRef] = useState(makeShortCode);
   const [saving, setSaving] = useState(false);
 
   // ตั้งค่าเริ่มต้นทุกครั้งที่เปิดหน้าต่าง (แยกโหมดเพิ่มใหม่กับแก้ไข)
@@ -84,6 +88,8 @@ export function LogIncidentModal({
       `inc-${crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${makeShortCode()}`}`;
 
     setIncidentId(targetId);
+    setShortCodeRef(editingIncident?.shortCode || makeShortCode());
+    setWatermarkOn(defaultWatermark);
     setCategory(editingIncident?.category || 'factory');
     setSeverity(editingIncident?.severity || 3);
     setSymptoms(
@@ -173,8 +179,19 @@ export function LogIncidentModal({
     try {
       const incoming = Array.from(files).slice(0, 4 - photos.length);
       const processed: PendingPhoto[] = [];
+      const stampTime = `${formatDateShort(new Date().toISOString(), lang)} ${formatTimeShort(
+        new Date().toISOString(),
+        lang
+      )}`;
       for (const file of incoming) {
-        const record = await stripExifAndCompress(file, incidentId);
+        const record = await stripExifAndCompress(file, incidentId, 1440, 0.82, {
+          enabled: watermarkOn,
+          shortCode: shortCodeRef,
+          dateTimeLabel: stampTime,
+          areaLabel: areaLabel.trim() || (lang === 'th' ? 'พื้นที่ที่บันทึก' : 'Recorded zone'),
+          blurRadiusM,
+          pm25: currentAirSnapshot.pm25,
+        });
         processed.push({
           record,
           previewUrl: URL.createObjectURL(record.blob),
@@ -213,7 +230,7 @@ export function LogIncidentModal({
       const catLabel = t(CATEGORY_MAP[category].shortKey);
       const record: IncidentRecord = {
         id: incidentId,
-        shortCode: editingIncident?.shortCode || makeShortCode(),
+        shortCode: editingIncident?.shortCode || shortCodeRef,
         createdAt: editingIncident?.createdAt || nowIso,
         updatedAt: nowIso,
         category,
@@ -391,11 +408,26 @@ export function LogIncidentModal({
 
         {/* 4. รูปภาพหลักฐาน + ล้าง EXIF อัตโนมัติ */}
         <section className="flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <span className="text-[14px] font-semibold text-ink">{t('logPhotoTitle')}</span>
-            <span className="font-mono text-[12px] text-ink-secondary tabular-nums">
-              {photos.length}/4
-            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={watermarkOn}
+                onClick={() => {
+                  playTapSound();
+                  setWatermarkOn((prev) => !prev);
+                }}
+                className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink-secondary hover:text-ink"
+              >
+                <AnimatedCheck checked={watermarkOn} size="sm" />
+                <span>{lang === 'th' ? 'ประทับลายน้ำเวลา/PM2.5' : 'Stamp time/PM2.5'}</span>
+              </button>
+              <span className="font-mono text-[12px] text-ink-secondary tabular-nums">
+                {photos.length}/4
+              </span>
+            </div>
           </div>
 
           <input

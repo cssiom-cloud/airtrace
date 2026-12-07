@@ -39,6 +39,9 @@
             if (parsed && parsed.font) {
               document.documentElement.setAttribute('data-thai-font', parsed.font);
             }
+            if (parsed && parsed.textScale) {
+              document.documentElement.setAttribute('data-text-scale', parsed.textScale);
+            }
           }
         } catch (_) {}
       })();

@@ -1,12 +1,36 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, Upload, Lock, Trash2, X, Type, Crosshair, MapPin } from 'lucide-react';
-import type { AppSettings, BlurRadiusM, ThaiFontId, ThemeMode } from '../../types/incident';
+import {
+  Download,
+  Upload,
+  Lock,
+  Trash2,
+  X,
+  Type,
+  Crosshair,
+  MapPin,
+  HeartPulse,
+  Bell,
+  Stamp,
+  RotateCcw,
+} from 'lucide-react';
+import type {
+  AppSettings,
+  BlurRadiusM,
+  HealthGroup,
+  TextScale,
+  ThaiFontId,
+  ThemeMode,
+} from '../../types/incident';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { ThemeToggleButton } from '../../components/ui/ThemeToggleButton';
 import { AnimatedCheck } from '../../components/ui/AnimatedCheck';
+import { CustomSelect } from '../../components/ui/CustomSelect';
 import { THAI_FONT_OPTIONS, applyThaiFontDom } from '../../lib/fonts';
+import { HEALTH_PROFILES } from '../../lib/healthProfile';
 import { clearAllLocalData, exportLocalBackup, importLocalBackup } from '../../lib/backup';
 import { hashPinCode } from '../../lib/media';
+import { clearAlertCooldown } from '../../lib/alerts';
+import { requestAlertNotificationPermission } from '../../platform';
 import { playSuccessSound, playTapSound, playToggleSound, setSoundEnabled } from '../../lib/sound';
 import { useI18n } from '../../i18n';
 
@@ -19,11 +43,13 @@ interface SettingsModalProps {
   locatingUser: boolean;
   onDetectLocation: () => void;
   onPickLocationOnMap: () => void;
+  onReplayOnboarding: () => void;
   onResetComplete: () => void;
   onToast: (msg: string, tone?: 'success' | 'error' | 'info') => void;
 }
 
 const BLUR_OPTIONS: BlurRadiusM[] = [300, 400, 500];
+const TEXT_SCALES: TextScale[] = ['compact', 'normal', 'large'];
 
 // หน้าตั้งค่าแบบลอย (Floating Panel) เปลี่ยนธีมและฟอนต์แล้วเห็นหน้าเว็บจริงด้านหลังเปลี่ยนทันที
 export function SettingsModal({
@@ -35,6 +61,7 @@ export function SettingsModal({
   locatingUser,
   onDetectLocation,
   onPickLocationOnMap,
+  onReplayOnboarding,
   onResetComplete,
   onToast,
 }: SettingsModalProps) {
@@ -72,6 +99,37 @@ export function SettingsModal({
   }
 
   const blurIdx = BLUR_OPTIONS.indexOf(settings.blurRadiusM);
+  const textScaleIdx = TEXT_SCALES.indexOf(settings.textScale);
+
+  const healthGroupOptions: { value: HealthGroup; label: string; sublabel: string }[] = (
+    ['general', 'sensitive', 'respiratory'] as HealthGroup[]
+  ).map((gid) => ({
+    value: gid,
+    label: lang === 'th' ? HEALTH_PROFILES[gid].labelTh : HEALTH_PROFILES[gid].labelEn,
+    sublabel: lang === 'th' ? HEALTH_PROFILES[gid].descTh : HEALTH_PROFILES[gid].descEn,
+  }));
+
+  const handleToggleAlerts = async () => {
+    const next = !settings.alertsEnabled;
+    playToggleSound(next);
+    if (next) {
+      const granted = await requestAlertNotificationPermission();
+      clearAlertCooldown();
+      onUpdateSettings({ alertsEnabled: true });
+      onToast(
+        granted
+          ? lang === 'th'
+            ? 'เปิดการแจ้งเตือนเมื่อค่าฝุ่นเกินเกณฑ์กลุ่มคุณแล้ว'
+            : 'PM2.5 threshold notifications enabled'
+          : lang === 'th'
+            ? 'เปิดเตือนภายในแอปแล้ว (หากต้องการแจ้งเตือนระดับระบบ ให้อนุญาตในตั้งค่าอุปกรณ์)'
+            : 'In-app alerts enabled (grant notification permission for system alerts)',
+        'info'
+      );
+    } else {
+      onUpdateSettings({ alertsEnabled: false });
+    }
+  };
 
   const handleSelectFont = (font: ThaiFontId) => {
     playTapSound();
@@ -290,6 +348,147 @@ export function SettingsModal({
             </div>
           </div>
 
+          {/* 2.5. Normal Text Size (3 levels — compact / normal / large) */}
+          <div className="flex flex-col gap-2 pt-3 border-t border-subtle">
+            <div>
+              <div className="text-[14px] font-semibold text-ink">
+                {lang === 'th' ? 'ขนาดตัวอักษรปกติ' : 'Text Size'}
+              </div>
+              <div className="text-[12px] text-ink-secondary">
+                {lang === 'th'
+                  ? 'ปรับให้อ่านง่ายขึ้นสำหรับผู้สูงอายุ (ตัวเลขสถิติยังแคบกระชับเท่าเดิม)'
+                  : 'Adjust body readability (condensed metric numbers stay unchanged)'}
+              </div>
+            </div>
+            <div className="relative grid grid-cols-3 p-1 rounded-[10px] bg-muted border border-subtle">
+              <span
+                aria-hidden="true"
+                className="sliding-pill absolute top-1 bottom-1 left-1 w-[calc(33.333%-2.67px)] rounded-[6px] bg-card shadow-xs pointer-events-none"
+                style={{ transform: `translateX(${Math.max(0, textScaleIdx) * 100}%)` }}
+              />
+              {TEXT_SCALES.map((scale) => {
+                const active = settings.textScale === scale;
+                const label =
+                  scale === 'compact'
+                    ? lang === 'th'
+                      ? 'กะทัดรัด'
+                      : 'Compact'
+                    : scale === 'normal'
+                      ? lang === 'th'
+                        ? 'ปกติ'
+                        : 'Normal'
+                      : lang === 'th'
+                        ? 'ใหญ่'
+                        : 'Large';
+                return (
+                  <button
+                    key={scale}
+                    type="button"
+                    onClick={() => {
+                      playTapSound();
+                      onUpdateSettings({ textScale: scale });
+                    }}
+                    className={`relative z-10 min-h-[36px] text-[13px] font-semibold ${
+                      active ? 'text-ink' : 'text-ink-secondary'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 2.6. Health Sensitivity Group */}
+          <div className="flex flex-col gap-2 pt-3 border-t border-subtle">
+            <div className="flex items-center gap-1.5">
+              <HeartPulse className="w-4 h-4 text-on-accent-soft" strokeWidth={2} />
+              <div>
+                <div className="text-[14px] font-semibold text-ink">
+                  {lang === 'th' ? 'กลุ่มความเสี่ยงสุขภาพ' : 'Health Sensitivity Group'}
+                </div>
+                <div className="text-[12px] text-ink-secondary">
+                  {lang === 'th'
+                    ? 'ใช้คำนวณเกณฑ์ปลอดภัย PM2.5 บนกราฟและการแจ้งเตือน'
+                    : 'Sets your personal PM2.5 threshold on charts and alerts'}
+                </div>
+              </div>
+            </div>
+            <CustomSelect
+              ariaLabel={lang === 'th' ? 'กลุ่มความเสี่ยงสุขภาพ' : 'Health Sensitivity Group'}
+              value={settings.healthGroup}
+              options={healthGroupOptions}
+              onChange={(val) => {
+                clearAlertCooldown();
+                onUpdateSettings({ healthGroup: val });
+              }}
+            />
+          </div>
+
+          {/* 2.7. Default Photo Watermark & PM2.5 Alert Toggles */}
+          <div className="flex items-center justify-between gap-3 pt-3 border-t border-subtle">
+            <div className="flex items-start gap-2 min-w-0">
+              <Stamp className="w-4 h-4 text-on-accent-soft shrink-0 mt-0.5" strokeWidth={2} />
+              <div>
+                <div className="text-[14px] font-semibold text-ink">
+                  {lang === 'th' ? 'ประทับลายน้ำหลักฐานบนรูปเริ่มต้น' : 'Default Evidence Watermark'}
+                </div>
+                <div className="text-[12px] text-ink-secondary">
+                  {lang === 'th'
+                    ? 'พิมพ์วันเวลา พื้นที่เบลอ และค่าฝุ่นลงมุมภาพก่อนคำนวณรหัสตรวจภาพ'
+                    : 'Stamp timestamp, blurred area & PM2.5 onto photos before hashing'}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.watermarkEnabled}
+              onClick={() => {
+                playToggleSound(!settings.watermarkEnabled);
+                onUpdateSettings({ watermarkEnabled: !settings.watermarkEnabled });
+              }}
+              className={`min-h-[38px] px-3 py-1.5 rounded-[8px] border text-[13px] font-semibold inline-flex items-center gap-1.5 shrink-0 ${
+                settings.watermarkEnabled
+                  ? 'bg-accent text-on-accent border-accent'
+                  : 'bg-card text-ink border-subtle hover:bg-muted'
+              }`}
+            >
+              <AnimatedCheck checked={settings.watermarkEnabled} size="sm" />
+              <span>{settings.watermarkEnabled ? t('settingsOn') : t('settingsOff')}</span>
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 pt-3 border-t border-subtle">
+            <div className="flex items-start gap-2 min-w-0">
+              <Bell className="w-4 h-4 text-on-accent-soft shrink-0 mt-0.5" strokeWidth={2} />
+              <div>
+                <div className="text-[14px] font-semibold text-ink">
+                  {lang === 'th' ? 'แจ้งเตือนเมื่อ PM2.5 เกินเกณฑ์' : 'PM2.5 Exceedance Alerts'}
+                </div>
+                <div className="text-[12px] text-ink-secondary">
+                  {lang === 'th'
+                    ? `เตือนเมื่อเกิน ${HEALTH_PROFILES[settings.healthGroup].warnPm25} µg/m³`
+                    : `Alerts above ${HEALTH_PROFILES[settings.healthGroup].warnPm25} µg/m³`}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.alertsEnabled}
+              onClick={() => void handleToggleAlerts()}
+              className={`min-h-[38px] px-3 py-1.5 rounded-[8px] border text-[13px] font-semibold inline-flex items-center gap-1.5 shrink-0 ${
+                settings.alertsEnabled
+                  ? 'bg-accent text-on-accent border-accent'
+                  : 'bg-card text-ink border-subtle hover:bg-muted'
+              }`}
+            >
+              <AnimatedCheck checked={settings.alertsEnabled} size="sm" />
+              <span>{settings.alertsEnabled ? t('settingsOn') : t('settingsOff')}</span>
+            </button>
+          </div>
+
           {/* 3. Blur Radius */}
           <div className="flex flex-col gap-2 pt-3 border-t border-subtle">
             <div>
@@ -471,6 +670,31 @@ export function SettingsModal({
                 <span>{t('settingsImportBtn')}</span>
               </button>
             </div>
+          </div>
+
+          {/* 7.5. Replay Onboarding */}
+          <div className="pt-3 border-t border-subtle flex items-center justify-between gap-3">
+            <div>
+              <div className="text-[14px] font-semibold text-ink">
+                {lang === 'th' ? 'คู่มือตั้งค่าเริ่มต้น' : 'Setup Walkthrough'}
+              </div>
+              <div className="text-[12px] text-ink-secondary">
+                {lang === 'th'
+                  ? 'เปิดขั้นตอนตั้งพื้นที่และกลุ่มสุขภาพอีกครั้ง'
+                  : 'Reopen the 3-step area & health group setup'}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                playTapSound();
+                onReplayOnboarding();
+              }}
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] bg-card border border-subtle hover:bg-muted text-[13px] font-semibold text-ink shrink-0"
+            >
+              <RotateCcw className="w-3.5 h-3.5" strokeWidth={2} />
+              <span>{lang === 'th' ? 'เปิดอีกครั้ง' : 'Open'}</span>
+            </button>
           </div>
 
           {/* 8. Clear All */}

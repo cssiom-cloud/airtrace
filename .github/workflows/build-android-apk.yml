@@ -48,15 +48,53 @@ jobs:
             if (!xml.includes("ACCESS_FINE_LOCATION")) {
               xml = xml.replace(
                 "<uses-permission android:name=\"android.permission.INTERNET\" />",
-                "<uses-permission android:name=\"android.permission.INTERNET\" />\n    <uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\" />\n    <uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\" />"
+                "<uses-permission android:name=\"android.permission.INTERNET\" />\n    <uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\" />\n    <uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\" />\n    <uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\" />"
               );
             }
             if (!xml.includes("usesCleartextTraffic")) {
               xml = xml.replace("<application", "<application android:usesCleartextTraffic=\"true\"");
             }
             fs.writeFileSync(manifestPath, xml, "utf8");
+
+            // อัปเดต versionCode / versionName ใน build.gradle ให้ตรงกับแท็กเวอร์ชัน
+            const gradlePath = "android/app/build.gradle";
+            let gradle = fs.readFileSync(gradlePath, "utf8");
+            gradle = gradle.replace(/versionCode\s+\d+/, "versionCode 200");
+            gradle = gradle.replace(/versionName\s+"[^"]+"/, "versionName \"2.0.0\"");
+            fs.writeFileSync(gradlePath, gradle, "utf8");
           '
           npx cap sync android
+
+      - name: Generate AIRTRACE Android launcher icons
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin imagemagick
+          cat << 'EOF' > /tmp/airtrace-fg.svg
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+            <g transform="translate(82 82) scale(0.68)">
+              <path d="M128 214h196c30 0 54-24 54-54s-24-54-54-54c-25 0-46 17-52 40" stroke="#F6F7F5" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M128 282h236c24 0 44 20 44 44s-20 44-44 44c-20 0-37-13-42-32" stroke="#8FD4AC" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M128 350h128" stroke="#F6F7F5" stroke-width="32" stroke-linecap="round"/>
+              <circle cx="156" cy="154" r="16" fill="#FCD34D"/>
+            </g>
+          </svg>
+          EOF
+
+          RES_DIR="android/app/src/main/res"
+          for pair in "mdpi:48:108" "hdpi:72:162" "xhdpi:96:216" "xxhdpi:144:324" "xxxhdpi:192:432"; do
+            IFS=":" read -r dpi size fgsize <<< "$pair"
+            mkdir -p "$RES_DIR/mipmap-$dpi"
+            rsvg-convert -w "$size" -h "$size" public/icons/icon.svg -o "$RES_DIR/mipmap-$dpi/ic_launcher.png"
+            cp "$RES_DIR/mipmap-$dpi/ic_launcher.png" "$RES_DIR/mipmap-$dpi/ic_launcher_round.png"
+            rsvg-convert -w "$fgsize" -h "$fgsize" /tmp/airtrace-fg.svg -o "$RES_DIR/mipmap-$dpi/ic_launcher_foreground.png"
+          done
+
+          cat << 'EOF' > "$RES_DIR/values/ic_launcher_background.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_launcher_background">#14532D</color>
+          </resources>
+          EOF
 
       - name: Build Debug APK
         working-directory: android
@@ -78,8 +116,9 @@ jobs:
           body: |
             ไฟล์ติดตั้ง AIRTRACE สำหรับ Android (.apk)
 
-            - เก็บข้อมูลและรูปหลักฐานไว้ในเครื่อง (IndexedDB) ลบพิกัด GPS ในรูปอัตโนมัติ
-            - แผนที่จุดมลพิษพร้อมค่าฝุ่น สภาพอากาศ และทิศทางลมสด
-            - สร้างเอกสารร้องเรียน PDF ภาษาไทย และรูปสรุปส่งเข้า LINE
-            - รองรับการใช้งานตอนออฟไลน์และล็อกแอปด้วยรหัส 4 หลัก
+            - เก็บข้อมูลและรูปหลักฐานไว้ในเครื่อง 100% ลบพิกัด GPS ในรูปอัตโนมัติ พร้อมประทับลายน้ำหลักฐานและรหัส SHA-256
+            - กราฟ PM2.5 ย้อนหลัง 7 วัน + พยากรณ์ 24 ชม. และจุดความร้อนไฟป่าจากดาวเทียม NASA FIRMS บนแผนที่
+            - รวมข้อมูลจุดเกิดเหตุจากไฟล์ชุมชน (ส่งผ่าน LINE โดยไม่มีรูปหรือข้อมูลส่วนตัว)
+            - หนังสือร้องเรียนราชการ PDF พร้อมเครื่องมือตรวจยืนยันความแท้ของภาพถ่าย
+            - โปรไฟล์ความเสี่ยงสุขภาพ 3 กลุ่ม แจ้งเตือนเมื่อฝุ่นเกินเกณฑ์ ปรับขนาดตัวอักษร 3 ระดับ โหมดพรางหน้าจอ และแชร์ไฟล์รูปเข้า LINE ตรงจากแอป
           files: airtrace-android.apk

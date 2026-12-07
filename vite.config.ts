@@ -11,7 +11,12 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/icon.svg', 'icons/maskable.svg', 'data/air4thai-latest.json'],
+      includeAssets: [
+        'icons/icon.svg',
+        'icons/maskable.svg',
+        'data/air4thai-latest.json',
+        'data/hotspots-th.json',
+      ],
       manifest: {
         name: 'AIRTRACE — บันทึกหลักฐานมลพิษทางอากาศ',
         short_name: 'AIRTRACE',

@@ -120,6 +120,31 @@ html[data-thai-font="sarabun"] {
   --font-ui: "Sarabun", "IBM Plex Sans Thai", sans-serif;
 }
 
+/* ปรับขนาดตัวอักษรปกติ 3 ระดับ (กะทัดรัด / ปกติ / ใหญ่) โดยคงความแคบของตัวเลข .font-mono ไว้ */
+html[data-text-scale="compact"] .text-\[12px\]:not(.font-mono) { font-size: 11px; }
+html[data-text-scale="compact"] .text-\[13px\]:not(.font-mono) { font-size: 12px; }
+html[data-text-scale="compact"] .text-\[14px\]:not(.font-mono) { font-size: 13px; }
+html[data-text-scale="compact"] .text-\[15px\]:not(.font-mono) { font-size: 14px; }
+html[data-text-scale="compact"] .text-\[16px\]:not(.font-mono) { font-size: 15px; }
+html[data-text-scale="compact"] .text-\[17px\]:not(.font-mono) { font-size: 16px; }
+html[data-text-scale="compact"] .text-\[18px\]:not(.font-mono) { font-size: 17px; }
+
+html[data-text-scale="large"] .text-\[11px\]:not(.font-mono) { font-size: 12.5px; }
+html[data-text-scale="large"] .text-\[12px\]:not(.font-mono) { font-size: 13.5px; }
+html[data-text-scale="large"] .text-\[13px\]:not(.font-mono) { font-size: 15px; }
+html[data-text-scale="large"] .text-\[14px\]:not(.font-mono) { font-size: 16px; }
+html[data-text-scale="large"] .text-\[15px\]:not(.font-mono) { font-size: 17px; }
+html[data-text-scale="large"] .text-\[16px\]:not(.font-mono) { font-size: 18px; }
+html[data-text-scale="large"] .text-\[17px\]:not(.font-mono) { font-size: 19.5px; }
+html[data-text-scale="large"] .text-\[18px\]:not(.font-mono) { font-size: 20.5px; }
+
+/* โหมดพรางหน้าจอเร็ว (Privacy Veil) สำหรับเปิดแอปในที่สาธารณะ */
+.privacy-veil-blur {
+  filter: blur(7px);
+  user-select: none;
+  transition: filter 180ms ease-out;
+}
+
 @theme inline {
   --font-sans: var(--font-ui);
   --font-mono: "IBM Plex Sans Condensed", "IBM Plex Mono", ui-monospace, sans-serif;
@@ -472,5 +497,9 @@ body {
   .print-break-avoid {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+
+  .privacy-veil-blur {
+    filter: none !important;
   }
 }

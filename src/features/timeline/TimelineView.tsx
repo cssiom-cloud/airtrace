@@ -18,6 +18,7 @@ import { playTapSound } from '../../lib/sound';
 interface TimelineViewProps {
   logs: IncidentRecord[];
   initialCategories?: PollutionCategory[];
+  privacyVeil?: boolean;
   onOpenLog: () => void;
   onInspect: (record: IncidentRecord) => void;
   onEdit: (record: IncidentRecord) => void;
@@ -27,6 +28,7 @@ interface TimelineViewProps {
 export function TimelineView({
   logs,
   initialCategories = [],
+  privacyVeil = false,
   onOpenLog,
   onInspect,
   onEdit,
@@ -288,8 +290,18 @@ export function TimelineView({
 
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1 flex flex-col gap-1">
-                          <p className="text-[14px] leading-[1.6] text-ink">{item.notes}</p>
-                          <p className="text-[13px] text-ink-secondary">
+                          <p
+                            className={`text-[14px] leading-[1.6] text-ink ${
+                              privacyVeil ? 'privacy-veil-blur' : ''
+                            }`}
+                          >
+                            {item.notes}
+                          </p>
+                          <p
+                            className={`text-[13px] text-ink-secondary ${
+                              privacyVeil ? 'privacy-veil-blur' : ''
+                            }`}
+                          >
                             {t('symptomsTitle')}: {syms || t('noSymptoms')}
                           </p>
                           {item.isDraft && !item.isDemo && (
@@ -309,11 +321,13 @@ export function TimelineView({
                         </div>
 
                         {item.photoIds[0] && (
-                          <PhotoThumb
-                            photoId={item.photoIds[0]}
-                            alt={`Evidence #${item.shortCode}`}
-                            className="w-16 h-16"
-                          />
+                          <div className={privacyVeil ? 'privacy-veil-blur shrink-0' : 'shrink-0'}>
+                            <PhotoThumb
+                              photoId={item.photoIds[0]}
+                              alt={`Evidence #${item.shortCode}`}
+                              className="w-16 h-16"
+                            />
+                          </div>
                         )}
                       </div>
 
@@ -323,7 +337,9 @@ export function TimelineView({
                         </span>
                         <span className="inline-flex items-center gap-1">
                           <MapPin className="w-3.5 h-3.5" strokeWidth={1.75} />
-                          {item.areaLabel} (~{item.blurRadiusM} {t('meterUnit')})
+                          <span className={privacyVeil ? 'privacy-veil-blur' : ''}>
+                            {item.areaLabel} (~{item.blurRadiusM} {t('meterUnit')})
+                          </span>
                         </span>
                         {item.photoIds.length > 0 && (
                           <span className="inline-flex items-center gap-1 text-on-accent-soft">

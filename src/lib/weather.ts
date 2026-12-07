@@ -209,3 +209,82 @@ export async function fetchRegionalWeatherGrid(
     };
   });
 }
+
+export interface DailyPm25Point {
+  dateIso: string; // YYYY-MM-DD
+  avgPm25: number;
+  maxPm25: number;
+}
+
+export interface ForecastPm25Slot {
+  isoTime: string;
+  hourLabel: string;
+  pm25: number;
+}
+
+export interface Pm25TrendResult {
+  dailyPast7: DailyPm25Point[];
+  next24h: ForecastPm25Slot[];
+}
+
+// ดึงค่า PM2.5 รายชั่วโมงย้อนหลัง 7 วัน + พยากรณ์ล่วงหน้า 24 ชม. จาก Open-Meteo (ฟรี ไม่ติด CORS)
+export async function fetchPm25Trend7dAnd24h(
+  lat: number,
+  lng: number
+): Promise<Pm25TrendResult> {
+  const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat.toFixed(
+    4
+  )}&longitude=${lng.toFixed(4)}&hourly=pm2_5&past_days=7&forecast_days=2&timezone=Asia%2FBangkok`;
+
+  const data = await platformFetchJson<{
+    hourly?: { time?: string[]; pm2_5?: (number | null)[] };
+  }>(url, 8000);
+
+  const times = data.hourly?.time || [];
+  const values = data.hourly?.pm2_5 || [];
+  const nowMs = Date.now();
+  const todayKey = new Date().toISOString().slice(0, 10);
+
+  const byDay = new Map<string, number[]>();
+  const futureSlots: ForecastPm25Slot[] = [];
+
+  for (let i = 0; i < times.length; i++) {
+    const tStr = times[i];
+    const v = values[i];
+    if (!tStr || typeof v !== 'number' || !Number.isFinite(v)) continue;
+
+    const dateKey = tStr.slice(0, 10);
+    const ts = new Date(`${tStr}:00+07:00`).getTime();
+
+    if (dateKey <= todayKey) {
+      const list = byDay.get(dateKey) || [];
+      list.push(v);
+      byDay.set(dateKey, list);
+    }
+
+    if (ts >= nowMs && ts <= nowMs + 24 * 3600 * 1000) {
+      // เก็บทุก 3 ชม. ให้กราฟอ่านสบายตา
+      const hourNum = Number(tStr.slice(11, 13));
+      if (hourNum % 3 === 0 || futureSlots.length === 0) {
+        futureSlots.push({
+          isoTime: tStr,
+          hourLabel: `${tStr.slice(11, 16)}`,
+          pm25: Math.round(v),
+        });
+      }
+    }
+  }
+
+  const dailyPast7: DailyPm25Point[] = Array.from(byDay.entries())
+    .slice(-7)
+    .map(([dateIso, arr]) => ({
+      dateIso,
+      avgPm25: Math.round(arr.reduce((s, n) => s + n, 0) / arr.length),
+      maxPm25: Math.round(Math.max(...arr)),
+    }));
+
+  return {
+    dailyPast7,
+    next24h: futureSlots.slice(0, 8),
+  };
+}

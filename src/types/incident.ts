@@ -10,6 +10,10 @@ export type BlurRadiusM = 300 | 400 | 500;
 
 export type ThaiFontId = 'ibm' | 'anuphan' | 'noto' | 'ibm-looped' | 'sarabun';
 
+export type HealthGroup = 'general' | 'sensitive' | 'respiratory';
+
+export type TextScale = 'compact' | 'normal' | 'large';
+
 export type NavTab =
   | 'home'
   | 'timeline'
@@ -41,6 +45,31 @@ export interface LiveWeatherPoint {
   wind: WindData | null;
   fetchedAt: string;
   isCustomSpot?: boolean;
+}
+
+export interface FireHotspot {
+  id: string;
+  lat: number;
+  lng: number;
+  frp: number; // Fire Radiative Power (MW)
+  confidence: string;
+  acqDate: string;
+  acqTime: string;
+  satellite: string;
+  daynight: 'D' | 'N';
+}
+
+export interface CommunityPointRecord {
+  id: string;
+  batchId: string;
+  batchLabel: string;
+  category: PollutionCategory;
+  severity: SeverityLevel;
+  blurredLat: number;
+  blurredLng: number;
+  blurRadiusM: BlurRadiusM;
+  areaLabel: string;
+  createdAt: string;
 }
 
 export interface AirStation {
@@ -103,6 +132,7 @@ export interface PhotoRecord {
   sizeBytes: number;
   sha256: string; // รหัสยืนยันว่ารูปไม่ถูกแก้หลังบันทึก
   exifStripped: boolean;
+  watermarked?: boolean;
   createdAt: string;
 }
 
@@ -130,9 +160,15 @@ export interface AppSettings {
   theme: ThemeMode;
   lang: Language;
   font: ThaiFontId;
+  textScale: TextScale;
+  healthGroup: HealthGroup;
   blurRadiusM: BlurRadiusM;
   demoMode: boolean;
   uiSound: boolean;
+  watermarkEnabled: boolean;
+  alertsEnabled: boolean;
+  privacyVeil: boolean;
+  onboardingDone: boolean;
   preferredStationId: string | null;
   userLocation: UserLocationSetting | null;
   pinHash: string | null; // แฮชรหัส PIN 4 หลัก (null = ไม่ได้ล็อกแอป)

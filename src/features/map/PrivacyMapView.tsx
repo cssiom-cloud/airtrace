@@ -13,17 +13,22 @@ import {
   Thermometer,
   Droplets,
   Compass,
+  Flame,
+  Users,
 } from 'lucide-react';
 import {
   POLLUTION_CATEGORIES,
   type AirStation,
   type BlurRadiusM,
+  type CommunityPointRecord,
+  type FireHotspot,
   type IncidentRecord,
   type LiveWeatherPoint,
   type PollutionCategory,
   type ThemeMode,
   type UserLocationSetting,
 } from '../../types/incident';
+import { CommunityMergeBar } from './CommunityMergeBar';
 import { CATEGORY_MAP, getSeverityColorVar } from '../../lib/categories';
 import { buildUpwindCone, formatBlurredCoords } from '../../lib/geo';
 import { formatNumber, formatRelativeDateTime, formatWindDirection } from '../../lib/format';
@@ -41,6 +46,9 @@ import { playTapSound } from '../../lib/sound';
 
 interface PrivacyMapViewProps {
   logs: IncidentRecord[];
+  realLogs: IncidentRecord[];
+  communityPoints: CommunityPointRecord[];
+  hotspots: FireHotspot[];
   stations: AirStation[];
   station: AirStation;
   userLocation?: UserLocationSetting | null;
@@ -52,10 +60,14 @@ interface PrivacyMapViewProps {
   onCancelPick: () => void;
   onInspectIncident: (record: IncidentRecord) => void;
   onOpenTimelineCategory: (cats: PollutionCategory[]) => void;
+  onToast: (msg: string, tone?: 'success' | 'error' | 'info') => void;
 }
 
 export function PrivacyMapView({
   logs,
+  realLogs,
+  communityPoints,
+  hotspots,
   stations,
   station,
   userLocation,
@@ -67,6 +79,7 @@ export function PrivacyMapView({
   onCancelPick,
   onInspectIncident,
   onOpenTimelineCategory,
+  onToast,
 }: PrivacyMapViewProps) {
   const { t, lang } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -77,6 +90,8 @@ export function PrivacyMapView({
   const [showIncidents, setShowIncidents] = useState(true);
   const [showWeatherLayer, setShowWeatherLayer] = useState(true);
   const [showWindCone, setShowWindCone] = useState(true);
+  const [showHotspots, setShowHotspots] = useState(true);
+  const [showCommunity, setShowCommunity] = useState(true);
 
   const [selectedLog, setSelectedLog] = useState<IncidentRecord | null>(null);
   const [selectedWeather, setSelectedWeather] = useState<LiveWeatherPoint | null>(null);
@@ -283,8 +298,49 @@ export function PrivacyMapView({
           .addTo(group);
       }
     }
+
+    // 3) จุดความร้อนไฟป่า/การเผาจากดาวเทียม NASA FIRMS (24 ชม. ล่าสุด)
+    if (showHotspots && hotspots.length > 0) {
+      for (const hs of hotspots) {
+        const radius = hs.frp >= 30 ? 7 : hs.frp >= 12 ? 5.5 : 4;
+        L.circleMarker([hs.lat, hs.lng], {
+          radius,
+          color: '#EA580C',
+          weight: 1.2,
+          fillColor: '#F97316',
+          fillOpacity: 0.72,
+        })
+          .bindTooltip(
+            `${lang === 'th' ? 'จุดความร้อนดาวเทียม' : 'Satellite Hotspot'} · ${hs.satellite}<br/>FRP: ${hs.frp} MW · ${hs.acqDate} ${hs.acqTime} UTC`,
+            { direction: 'top', offset: [0, -4] }
+          )
+          .addTo(group);
+      }
+    }
+
+    // 4) จุดรวมจากเพื่อนบ้าน (นำเข้าผ่านไฟล์ชุมชน LINE แบบไม่ระบุตัวตน)
+    if (showCommunity && communityPoints.length > 0) {
+      for (const cp of communityPoints) {
+        if (selectedCategories.length > 0 && !selectedCategories.includes(cp.category)) continue;
+        L.circle([cp.blurredLat, cp.blurredLng], {
+          radius: cp.blurRadiusM || 500,
+          color: '#7C3AED',
+          weight: 1.5,
+          dashArray: '3 5',
+          fillColor: '#7C3AED',
+          fillOpacity: 0.14,
+        })
+          .bindTooltip(
+            `${lang === 'th' ? 'จุดชุมชน' : 'Community'}: ${t(CATEGORY_MAP[cp.category].shortKey)} (${cp.severity}/5) · ${cp.areaLabel}`,
+            { direction: 'top' }
+          )
+          .addTo(group);
+      }
+    }
   }, [
     filteredLogs,
+    communityPoints,
+    hotspots,
     regionalWeather,
     tappedWeatherPins,
     station,
@@ -293,9 +349,13 @@ export function PrivacyMapView({
     showIncidents,
     showWeatherLayer,
     showWindCone,
+    showHotspots,
+    showCommunity,
+    selectedCategories,
     selectedLog,
     selectedWeather,
     lang,
+    t,
   ]);
 
   const handleLocateMe = async () => {
@@ -447,6 +507,52 @@ export function PrivacyMapView({
             <Wind className="w-3.5 h-3.5" strokeWidth={2} />
             <span>{t('mapWindConeToggle')}</span>
           </button>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={showHotspots}
+            onClick={() => {
+              playTapSound();
+              setShowHotspots((prev) => !prev);
+            }}
+            className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] border text-[12px] font-semibold ${
+              showHotspots
+                ? 'bg-warn-bg text-warn-fg border-warn-dot/40'
+                : 'bg-canvas text-ink-secondary border-subtle'
+            }`}
+          >
+            <AnimatedCheck checked={showHotspots} size="sm" />
+            <Flame className="w-3.5 h-3.5" strokeWidth={2} />
+            <span>
+              {lang === 'th' ? `จุดไฟป่าดาวเทียม (${hotspots.length})` : `Fire Hotspots (${hotspots.length})`}
+            </span>
+          </button>
+
+          {communityPoints.length > 0 && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={showCommunity}
+              onClick={() => {
+                playTapSound();
+                setShowCommunity((prev) => !prev);
+              }}
+              className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] border text-[12px] font-semibold ${
+                showCommunity
+                  ? 'bg-accent-soft text-on-accent-soft border-accent/40'
+                  : 'bg-canvas text-ink-secondary border-subtle'
+              }`}
+            >
+              <AnimatedCheck checked={showCommunity} size="sm" />
+              <Users className="w-3.5 h-3.5" strokeWidth={2} />
+              <span>
+                {lang === 'th'
+                  ? `จุดชุมชน (${communityPoints.length})`
+                  : `Community (${communityPoints.length})`}
+              </span>
+            </button>
+          )}
 
           {tappedWeatherPins.length > 0 && (
             <button
@@ -653,6 +759,12 @@ export function PrivacyMapView({
           </div>
         </aside>
       </div>
+      {/* แถบรวมไฟล์หลักฐานจากหลายบ้านโดยไม่ต้องมีเซิร์ฟเวอร์ */}
+      <CommunityMergeBar
+        realLogs={realLogs}
+        communityPoints={communityPoints}
+        onToast={onToast}
+      />
     </section>
   );
 }

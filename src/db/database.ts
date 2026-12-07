@@ -3,8 +3,11 @@ import type {
   AirStation,
   AppSettings,
   CaseTrackRecord,
+  CommunityPointRecord,
+  HealthGroup,
   IncidentRecord,
   PhotoRecord,
+  TextScale,
   UserLocationSetting,
 } from '../types/incident';
 import { readInitialTheme } from '../lib/theme';
@@ -22,6 +25,7 @@ class AirtraceDatabase extends Dexie {
   photos!: EntityTable<PhotoRecord, 'id'>;
   cases!: EntityTable<CaseTrackRecord, 'id'>;
   airCache!: EntityTable<AirCacheRecord, 'key'>;
+  communityPoints!: EntityTable<CommunityPointRecord, 'id'>;
 
   constructor() {
     super('airtrace_local_db');
@@ -31,12 +35,19 @@ class AirtraceDatabase extends Dexie {
       cases: 'id, agencyId, submittedAt, status',
       airCache: 'key',
     });
+    // v2: เพิ่มตารางรวมไฟล์หลักฐานจากเพื่อนบ้านในกลุ่ม LINE (ไม่มีเซิร์ฟเวอร์กลาง)
+    this.version(2).stores({
+      incidents: 'id, createdAt, category, severity, isDraft, isDemo',
+      photos: 'id, incidentId, createdAt',
+      cases: 'id, agencyId, submittedAt, status',
+      airCache: 'key',
+      communityPoints: 'id, batchId, createdAt, category',
+    });
   }
 }
 
 export const db = new AirtraceDatabase();
 
-// ขยับเป็น v2 เพื่อให้เริ่มเทสจริงแบบว่างสนิท (demoMode: false) ไม่มีข้อมูลตัวอย่างค้างจากเวอร์ชันก่อน
 const SETTINGS_KEY = 'airtrace_settings_v2';
 const LEGACY_SETTINGS_KEY = 'airtrace_settings_v1';
 
@@ -44,9 +55,15 @@ export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'light',
   lang: 'th',
   font: 'ibm',
+  textScale: 'normal',
+  healthGroup: 'general',
   blurRadiusM: 400,
   demoMode: false,
   uiSound: false,
+  watermarkEnabled: true,
+  alertsEnabled: false,
+  privacyVeil: false,
+  onboardingDone: false,
   preferredStationId: null,
   userLocation: null,
   pinHash: null,
@@ -65,9 +82,18 @@ function parseUserLocation(raw: unknown): UserLocationSetting | null {
   };
 }
 
+function parseHealthGroup(raw: unknown): HealthGroup {
+  if (raw === 'sensitive' || raw === 'respiratory') return raw;
+  return 'general';
+}
+
+function parseTextScale(raw: unknown): TextScale {
+  if (raw === 'compact' || raw === 'large') return raw;
+  return 'normal';
+}
+
 export function loadSettings(): AppSettings {
   try {
-    // ลบคีย์ตั้งค่าเวอร์ชันเก่าออก เพื่อไม่ให้ค่า demoMode: true เดิมค้างอยู่
     localStorage.removeItem(LEGACY_SETTINGS_KEY);
     const raw = localStorage.getItem(SETTINGS_KEY);
     const parsed = raw ? (JSON.parse(raw) as Partial<AppSettings>) : {};
@@ -76,6 +102,8 @@ export function loadSettings(): AppSettings {
       ...parsed,
       theme: readInitialTheme(),
       font: isValidThaiFont(parsed.font) ? parsed.font : 'ibm',
+      textScale: parseTextScale(parsed.textScale),
+      healthGroup: parseHealthGroup(parsed.healthGroup),
       blurRadiusM:
         parsed.blurRadiusM === 300 || parsed.blurRadiusM === 400 || parsed.blurRadiusM === 500
           ? parsed.blurRadiusM
@@ -83,6 +111,11 @@ export function loadSettings(): AppSettings {
       lang: parsed.lang === 'en' ? 'en' : 'th',
       demoMode: typeof parsed.demoMode === 'boolean' ? parsed.demoMode : false,
       uiSound: typeof parsed.uiSound === 'boolean' ? parsed.uiSound : false,
+      watermarkEnabled:
+        typeof parsed.watermarkEnabled === 'boolean' ? parsed.watermarkEnabled : true,
+      alertsEnabled: typeof parsed.alertsEnabled === 'boolean' ? parsed.alertsEnabled : false,
+      privacyVeil: typeof parsed.privacyVeil === 'boolean' ? parsed.privacyVeil : false,
+      onboardingDone: typeof parsed.onboardingDone === 'boolean' ? parsed.onboardingDone : false,
       pinHash: typeof parsed.pinHash === 'string' ? parsed.pinHash : null,
       preferredStationId:
         typeof parsed.preferredStationId === 'string' ? parsed.preferredStationId : null,

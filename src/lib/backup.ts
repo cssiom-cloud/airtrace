@@ -105,11 +105,21 @@ export async function importLocalBackup(file: File): Promise<{
 }
 
 export async function clearAllLocalData(): Promise<void> {
-  await db.transaction('rw', db.incidents, db.photos, db.cases, db.airCache, async () => {
-    await db.incidents.clear();
-    await db.photos.clear();
-    await db.cases.clear();
-    await db.airCache.clear();
-  });
+  await db.transaction(
+    'rw',
+    [db.incidents, db.photos, db.cases, db.airCache, db.communityPoints],
+    async () => {
+      await db.incidents.clear();
+      await db.photos.clear();
+      await db.cases.clear();
+      await db.airCache.clear();
+      await db.communityPoints.clear();
+    }
+  );
   clearSavedSettings();
+  try {
+    localStorage.removeItem('airtrace_last_alert_v1');
+  } catch {
+    // ignore
+  }
 }

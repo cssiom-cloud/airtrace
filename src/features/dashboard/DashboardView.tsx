@@ -22,6 +22,8 @@ import {
   type AirSnapshot,
   type AirStation,
   type BlurRadiusM,
+  type FireHotspot,
+  type HealthGroup,
   type IncidentRecord,
   type LiveWeatherPoint,
   type NavTab,
@@ -36,9 +38,12 @@ import {
   formatWindDirection,
 } from '../../lib/format';
 import { describeWeatherCode, fetchWeatherAndAirAtPoint, getAirQualityBadge } from '../../lib/weather';
+import { evaluatePersonalRisk, HEALTH_PROFILES } from '../../lib/healthProfile';
+import { getNearbyHotspots } from '../../lib/hotspots';
 import { HealthGuideCard } from '../../components/ui/HealthGuideCard';
 import { CustomSelect } from '../../components/ui/CustomSelect';
 import { MiniLeafletMap } from '../map/MiniLeafletMap';
+import { Pm25TrendChart } from './Pm25TrendChart';
 import { isNativeApp } from '../../platform';
 import { useI18n } from '../../i18n';
 import { playTapSound } from '../../lib/sound';
@@ -53,6 +58,10 @@ interface DashboardViewProps {
   blurRadiusM: BlurRadiusM;
   theme: 'light' | 'dark';
   userLocation: UserLocationSetting | null;
+  healthGroup: HealthGroup;
+  onChangeHealthGroup: (group: HealthGroup) => void;
+  hotspots: FireHotspot[];
+  privacyVeil: boolean;
   locatingUser: boolean;
   onDetectLocation: () => void;
   onPickLocationOnMap: () => void;
@@ -76,6 +85,10 @@ export function DashboardView({
   blurRadiusM,
   theme,
   userLocation,
+  healthGroup,
+  onChangeHealthGroup,
+  hotspots,
+  privacyVeil,
   locatingUser,
   onDetectLocation,
   onPickLocationOnMap,
@@ -126,6 +139,10 @@ export function DashboardView({
   const aqi = getAqiStatus(effectivePm25, airSnapshot.aqiLevel);
   const verdict = getAirQualityBadge(effectivePm25, lang);
   const windInfo = effectiveWind ? formatWindDirection(effectiveWind.directionDeg, lang) : null;
+  const personalRisk = evaluatePersonalRisk(effectivePm25, healthGroup, lang);
+  const centerLat = userLocation ? userLocation.lat : selectedStation.lat;
+  const centerLng = userLocation ? userLocation.lng : selectedStation.lng;
+  const nearbyHotspotCount = getNearbyHotspots(hotspots, centerLat, centerLng, 50).length;
 
   const sourceLabelMap: Record<AirSnapshot['source'], string> = {
     live: t('airSourceLive'),
@@ -364,6 +381,92 @@ export function DashboardView({
           </div>
         </article>
 
+        {/* Personal Health Sensitivity Risk Card */}
+        <section
+          className={`surface-card stagger-card rounded-[16px] border p-4 flex flex-col gap-3 ${
+            personalRisk.status === 'danger'
+              ? 'border-danger-solid/45 bg-danger-bg/45'
+              : personalRisk.status === 'warn'
+                ? 'border-warn-dot/45 bg-warn-bg/45'
+                : 'border-subtle'
+          }`}
+          style={{ animationDelay: '25ms' }}
+        >
+          <div className="flex items-start justify-between gap-2 flex-wrap">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <HeartPulse
+                  className={`w-4 h-4 shrink-0 ${
+                    personalRisk.status === 'danger'
+                      ? 'text-danger-fg'
+                      : personalRisk.status === 'warn'
+                        ? 'text-warn-fg'
+                        : 'text-on-accent-soft'
+                  }`}
+                  strokeWidth={2}
+                />
+                <span className="text-[14px] font-bold text-ink leading-[1.4]">
+                  {personalRisk.headline}
+                </span>
+              </div>
+              <p className="text-[13px] text-ink-secondary leading-[1.55] mt-1">
+                {personalRisk.advice}
+              </p>
+            </div>
+            <span className="px-2 py-0.5 rounded-[6px] bg-card border border-subtle font-mono text-[11px] font-semibold text-ink tabular-nums shrink-0">
+              {lang === 'th' ? 'เกณฑ์' : 'Limit'} {personalRisk.threshold} µg/m³
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {(['general', 'sensitive', 'respiratory'] as HealthGroup[]).map((gid) => {
+              const active = healthGroup === gid;
+              const shortLabel =
+                gid === 'general'
+                  ? lang === 'th'
+                    ? 'บุคคลทั่วไป'
+                    : 'General'
+                  : gid === 'sensitive'
+                    ? lang === 'th'
+                      ? 'เด็ก / ผู้สูงอายุ'
+                      : 'Sensitive'
+                    : lang === 'th'
+                      ? 'หอบหืด / ภูมิแพ้'
+                      : 'Respiratory';
+              return (
+                <button
+                  key={gid}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    playTapSound();
+                    onChangeHealthGroup(gid);
+                  }}
+                  title={lang === 'th' ? HEALTH_PROFILES[gid].descTh : HEALTH_PROFILES[gid].descEn}
+                  className={`min-h-[34px] px-2.5 py-1 rounded-[8px] border text-[12px] font-semibold transition-colors active:scale-[0.97] ${
+                    active
+                      ? 'bg-accent text-on-accent border-accent'
+                      : 'bg-card text-ink-secondary border-subtle hover:text-ink hover:bg-muted'
+                  }`}
+                >
+                  {shortLabel}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 7-Day History + 24h PM2.5 Forecast Chart */}
+        <Pm25TrendChart
+          lat={centerLat}
+          lng={centerLng}
+          logs={logs}
+          healthGroup={healthGroup}
+          nearbyHotspotCount={nearbyHotspotCount}
+          lang={lang}
+          onOpenMap={() => onNavigate('map')}
+        />
+
         {/* Health Protection Notice */}
         <HealthGuideCard symptoms={[]} pm25={effectivePm25} />
 
@@ -588,7 +691,13 @@ export function DashboardView({
                       </div>
                     </div>
 
-                    <p className="text-[14px] leading-[1.6] text-ink line-clamp-2">{log.notes}</p>
+                    <p
+                      className={`text-[14px] leading-[1.6] text-ink line-clamp-2 ${
+                        privacyVeil ? 'privacy-veil-blur' : ''
+                      }`}
+                    >
+                      {log.notes}
+                    </p>
 
                     {log.isDraft && !log.isDemo && (
                       <div className="pt-1">

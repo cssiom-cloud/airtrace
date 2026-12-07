@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import type {
   AirStation,
   AppSettings,
+  FireHotspot,
   IncidentRecord,
   NavTab,
   PollutionCategory,
@@ -17,6 +18,8 @@ import {
   findNearestStation,
   toAirSnapshot,
 } from './lib/air4thai';
+import { fetchThailandHotspots } from './lib/hotspots';
+import { maybeTriggerPm25Alert } from './lib/alerts';
 import { blurCoordinates, formatBlurredCoords } from './lib/geo';
 import { getCurrentCoords } from './platform';
 import { applyThemeDom } from './lib/theme';
@@ -38,6 +41,7 @@ import { LogIncidentModal } from './features/logger/LogIncidentModal';
 import { QuickCaptureModal } from './features/logger/QuickCaptureModal';
 import { SettingsModal } from './features/settings/SettingsModal';
 import { PinLockScreen } from './features/settings/PinLockScreen';
+import { OnboardingModal } from './features/onboarding/OnboardingModal';
 
 const VALID_TABS: NavTab[] = [
   'home',
@@ -60,6 +64,7 @@ export default function App() {
   const [unlocked, setUnlocked] = useState<boolean>(() => !loadSettings().pinHash);
 
   const [stations, setStations] = useState<AirStation[]>(FALLBACK_STATIONS);
+  const [hotspots, setHotspots] = useState<FireHotspot[]>([]);
   const [airSource, setAirSource] = useState<'live' | 'github-json' | 'cache' | 'fallback'>(
     'fallback'
   );
@@ -85,6 +90,8 @@ export default function App() {
   const demoIncidents = useMemo(() => createDemoIncidents(settings.lang), [settings.lang]);
   const realIncidents =
     useLiveQuery(() => db.incidents.orderBy('createdAt').reverse().toArray(), []) || [];
+  const communityPoints =
+    useLiveQuery(() => db.communityPoints.toArray(), []) || [];
 
   const displayLogs = useMemo(() => {
     const cleanReal = realIncidents.filter((i) => !i.isDemo);
@@ -106,7 +113,7 @@ export default function App() {
     setToasts((prev) => [...prev.slice(-2), { id, message, tone }]);
     window.setTimeout(() => {
       setToasts((prev) => prev.filter((item) => item.id !== id));
-    }, 3200);
+    }, 3400);
   }, []);
 
   const updateSettings = useCallback((patch: Partial<AppSettings>) => {
@@ -120,8 +127,9 @@ export default function App() {
   useEffect(() => {
     applyThemeDom(settings.theme);
     applyThaiFontDom(settings.font);
+    document.documentElement.setAttribute('data-text-scale', settings.textScale);
     setSoundEnabled(settings.uiSound);
-  }, [settings.theme, settings.font, settings.uiSound]);
+  }, [settings.theme, settings.font, settings.textScale, settings.uiSound]);
 
   useEffect(() => {
     const onHashChange = () => setActiveTab(readTabFromHash());
@@ -153,6 +161,9 @@ export default function App() {
 
   useEffect(() => {
     void loadAirData();
+    fetchThailandHotspots()
+      .then((res) => setHotspots(res.hotspots))
+      .catch(() => {});
   }, [loadAirData]);
 
   const selectedStation = useMemo(() => {
@@ -182,13 +193,45 @@ export default function App() {
     };
   }, [effectiveCenter.lat, effectiveCenter.lng, isOnline]);
 
+  const currentAirSnapshot = useMemo(
+    () => toAirSnapshot(selectedStation, airSource, liveWind),
+    [selectedStation, airSource, liveWind]
+  );
+
+  // แจ้งเตือนเมื่อค่า PM2.5 เกินเกณฑ์ของกลุ่มสุขภาพที่ผู้ใช้ตั้งไว้
+  useEffect(() => {
+    if (!settings.alertsEnabled || currentAirSnapshot.pm25 === null) return;
+    void maybeTriggerPm25Alert({
+      pm25: currentAirSnapshot.pm25,
+      stationId: selectedStation.stationId,
+      stationName:
+        settings.lang === 'th' ? selectedStation.nameTh : selectedStation.nameEn,
+      healthGroup: settings.healthGroup,
+      lang: settings.lang,
+      enabled: settings.alertsEnabled,
+      onInAppFallback: (msg) => addToast(msg, 'info'),
+    });
+  }, [
+    settings.alertsEnabled,
+    settings.healthGroup,
+    settings.lang,
+    currentAirSnapshot.pm25,
+    selectedStation.stationId,
+    selectedStation.nameTh,
+    selectedStation.nameEn,
+    addToast,
+  ]);
+
   const handleDetectUserLocation = useCallback(async () => {
     setLocatingUser(true);
     try {
       const raw = await getCurrentCoords();
       const nearest = findNearestStation(stations, raw.lat, raw.lng);
       const blurred = blurCoordinates(raw.lat, raw.lng, settings.blurRadiusM, 'home-area');
-      const stationLabel = settings.lang === 'th' ? nearest.areaTh || nearest.nameTh : nearest.areaEn || nearest.nameEn;
+      const stationLabel =
+        settings.lang === 'th'
+          ? nearest.areaTh || nearest.nameTh
+          : nearest.areaEn || nearest.nameEn;
 
       updateSettings({
         preferredStationId: nearest.stationId,
@@ -245,18 +288,18 @@ export default function App() {
   );
 
   const handleResetComplete = useCallback(() => {
-    const clean = { ...DEFAULT_SETTINGS, theme: settings.theme, lang: settings.lang };
+    const clean = {
+      ...DEFAULT_SETTINGS,
+      theme: settings.theme,
+      lang: settings.lang,
+      onboardingDone: true,
+    };
     setSettings(clean);
     saveSettings(clean);
     setUnlocked(true);
     setLiveWind(null);
     setPickedCoords(null);
   }, [settings.theme, settings.lang]);
-
-  const currentAirSnapshot = useMemo(
-    () => toAirSnapshot(selectedStation, airSource, liveWind),
-    [selectedStation, airSource, liveWind]
-  );
 
   const handleChangeTheme = useCallback(
     (next: ThemeMode) => {
@@ -303,6 +346,8 @@ export default function App() {
         isOnline={isOnline}
         hasPinLock={Boolean(settings.pinHash)}
         onLockNow={() => setUnlocked(false)}
+        privacyVeil={settings.privacyVeil}
+        onTogglePrivacyVeil={() => updateSettings({ privacyVeil: !settings.privacyVeil })}
       >
         {activeTab === 'home' && (
           <DashboardView
@@ -315,6 +360,10 @@ export default function App() {
             blurRadiusM={settings.blurRadiusM}
             theme={settings.theme}
             userLocation={settings.userLocation}
+            healthGroup={settings.healthGroup}
+            onChangeHealthGroup={(healthGroup) => updateSettings({ healthGroup })}
+            hotspots={hotspots}
+            privacyVeil={settings.privacyVeil}
             locatingUser={locatingUser}
             onDetectLocation={() => void handleDetectUserLocation()}
             onPickLocationOnMap={() => {
@@ -339,6 +388,7 @@ export default function App() {
           <TimelineView
             logs={displayLogs}
             initialCategories={timelineInitCats}
+            privacyVeil={settings.privacyVeil}
             onOpenLog={() => openNewLog()}
             onInspect={(rec) => setInspectingIncident(rec)}
             onEdit={(rec) => {
@@ -352,6 +402,9 @@ export default function App() {
         {activeTab === 'map' && (
           <PrivacyMapView
             logs={displayLogs}
+            realLogs={realOnlyLogs}
+            communityPoints={communityPoints}
+            hotspots={hotspots}
             stations={stations}
             station={selectedStation}
             userLocation={settings.userLocation}
@@ -384,6 +437,7 @@ export default function App() {
               setTimelineInitCats(cats);
               navigateTab('timeline');
             }}
+            onToast={addToast}
           />
         )}
 
@@ -394,6 +448,7 @@ export default function App() {
         {activeTab === 'report' && (
           <ReportView
             realLogs={realOnlyLogs}
+            communityPoints={communityPoints}
             airSnapshot={currentAirSnapshot}
             blurRadiusM={settings.blurRadiusM}
             onOpenLog={() => openNewLog()}
@@ -408,6 +463,24 @@ export default function App() {
         {activeTab === 'download' && <DownloadView onToast={(msg) => addToast(msg)} />}
       </AppShell>
 
+      <OnboardingModal
+        open={!settings.onboardingDone && mapPickTarget === 'none'}
+        userLocation={settings.userLocation}
+        selectedStation={selectedStation}
+        locatingUser={locatingUser}
+        healthGroup={settings.healthGroup}
+        alertsEnabled={settings.alertsEnabled}
+        onDetectLocation={() => void handleDetectUserLocation()}
+        onPickLocationOnMap={() => {
+          setMapPickTarget('homeLocation');
+          navigateTab('map');
+        }}
+        onChangeHealthGroup={(healthGroup) => updateSettings({ healthGroup })}
+        onChangeAlertsEnabled={(alertsEnabled) => updateSettings({ alertsEnabled })}
+        onComplete={() => updateSettings({ onboardingDone: true })}
+        onToast={addToast}
+      />
+
       <LogIncidentModal
         open={logModalOpen}
         onClose={() => {
@@ -418,6 +491,7 @@ export default function App() {
         editingIncident={editingIncident}
         preselectedSymptom={preselectedSymptom}
         blurRadiusM={settings.blurRadiusM}
+        defaultWatermark={settings.watermarkEnabled}
         currentAirSnapshot={currentAirSnapshot}
         defaultCenter={effectiveCenter}
         pickedCoords={pickedCoords}
@@ -482,6 +556,10 @@ export default function App() {
           setSettingsOpen(false);
           setMapPickTarget('homeLocation');
           navigateTab('map');
+        }}
+        onReplayOnboarding={() => {
+          setSettingsOpen(false);
+          updateSettings({ onboardingDone: false });
         }}
         onResetComplete={handleResetComplete}
         onToast={addToast}

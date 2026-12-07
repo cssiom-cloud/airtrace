@@ -13,6 +13,8 @@ import {
   Settings,
   WifiOff,
   Lock,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import type { Language, NavTab, ThemeMode } from '../../types/incident';
 import { useI18n } from '../../i18n';
@@ -40,6 +42,8 @@ interface AppShellProps {
   isOnline: boolean;
   hasPinLock: boolean;
   onLockNow: () => void;
+  privacyVeil: boolean;
+  onTogglePrivacyVeil: () => void;
   children: ReactNode;
 }
 
@@ -61,6 +65,8 @@ export function AppShell({
   isOnline,
   hasPinLock,
   onLockNow,
+  privacyVeil,
+  onTogglePrivacyVeil,
   children,
 }: AppShellProps) {
   const { t } = useI18n();
@@ -254,6 +260,47 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                playTapSound();
+                onTogglePrivacyVeil();
+              }}
+              aria-pressed={privacyVeil}
+              aria-label={
+                lang === 'th'
+                  ? privacyVeil
+                    ? 'ปิดโหมดพรางหน้าจอ'
+                    : 'เปิดโหมดพรางหน้าจอ'
+                  : privacyVeil
+                    ? 'Disable privacy veil'
+                    : 'Enable privacy veil'
+              }
+              title={
+                lang === 'th'
+                  ? privacyVeil
+                    ? 'ปิดโหมดพรางหน้าจอ'
+                    : 'พรางข้อความและรูปชั่วคราว'
+                  : privacyVeil
+                    ? 'Turn off privacy veil'
+                    : 'Quick privacy blur'
+              }
+              className={`inline-flex items-center gap-1.5 h-[40px] px-2.5 rounded-[8px] border text-[12px] font-semibold active:scale-[0.96] transition-colors ${
+                privacyVeil
+                  ? 'bg-warn-bg border-warn-dot/50 text-warn-fg'
+                  : 'bg-card border-subtle text-ink hover:bg-muted'
+              }`}
+            >
+              {privacyVeil ? (
+                <EyeOff className="w-[16px] h-[16px]" strokeWidth={2} />
+              ) : (
+                <Eye className="w-[16px] h-[16px]" strokeWidth={1.85} />
+              )}
+              <span className="hidden xl:inline">
+                {lang === 'th' ? (privacyVeil ? 'กำลังพราง' : 'พรางจอ') : privacyVeil ? 'Veiled' : 'Privacy'}
+              </span>
+            </button>
+
             <ThemeToggleButton theme={theme} onChangeTheme={onChangeTheme} />
 
             <div
@@ -336,6 +383,41 @@ export function AppShell({
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  playTapSound();
+                  onTogglePrivacyVeil();
+                }}
+                aria-pressed={privacyVeil}
+                aria-label={lang === 'th' ? 'สลับโหมดพรางหน้าจอ' : 'Toggle privacy veil'}
+                className={`inline-flex items-center justify-center min-w-[42px] min-h-[42px] rounded-[10px] border active:scale-[0.96] ${
+                  privacyVeil
+                    ? 'bg-warn-bg border-warn-dot/50 text-warn-fg'
+                    : 'bg-card border-subtle text-ink'
+                }`}
+              >
+                {privacyVeil ? (
+                  <EyeOff className="w-[18px] h-[18px]" strokeWidth={2} />
+                ) : (
+                  <Eye className="w-[18px] h-[18px]" strokeWidth={1.75} />
+                )}
+              </button>
+
+              {hasPinLock && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playTapSound();
+                    onLockNow();
+                  }}
+                  aria-label={lang === 'th' ? 'ล็อกหน้าจอทันที' : 'Lock app now'}
+                  className="inline-flex items-center justify-center min-w-[42px] min-h-[42px] rounded-[10px] bg-card border border-subtle text-ink active:scale-[0.96]"
+                >
+                  <Lock className="w-[17px] h-[17px]" strokeWidth={1.85} />
+                </button>
+              )}
+
               {!native && (
                 <button
                   type="button"
@@ -399,6 +481,30 @@ export function AppShell({
             </div>
           )}
         </header>
+
+        {/* Privacy Veil Active Banner */}
+        {privacyVeil && (
+          <div className="no-print w-full bg-warn-bg border-b border-subtle px-4 py-1.5 flex items-center justify-between gap-2 text-warn-fg text-[12px] font-medium">
+            <span className="inline-flex items-center gap-1.5 min-w-0">
+              <EyeOff className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+              <span className="truncate">
+                {lang === 'th'
+                  ? 'โหมดพรางหน้าจอเปิดอยู่ — ซ่อนรายละเอียด พื้นที่ และรูปหลักฐานชั่วคราว'
+                  : 'Privacy veil active — notes, area labels, and photos are blurred'}
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                playTapSound();
+                onTogglePrivacyVeil();
+              }}
+              className="font-semibold underline underline-offset-2 shrink-0"
+            >
+              {lang === 'th' ? 'ปิดโหมดพราง' : 'Reveal'}
+            </button>
+          </div>
+        )}
 
         {/* Offline Banner */}
         {!isOnline && (
