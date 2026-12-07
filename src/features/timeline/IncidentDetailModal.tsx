@@ -134,7 +134,7 @@ export function IncidentDetailModal({
             <button
               type="button"
               onClick={() => void handleShare()}
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[8px] bg-accent text-on-accent hover:bg-accent-hover text-[12px] font-semibold"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[8px] bg-accent text-on-accent hover:bg-accent-hover text-[13px] font-semibold"
             >
               <Share2 className="w-4 h-4" strokeWidth={2} />
               <span>{t('detailShareLine')}</span>
@@ -148,7 +148,7 @@ export function IncidentDetailModal({
                     onClose();
                     onEdit(incident);
                   }}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[8px] bg-card border border-subtle hover:bg-muted text-[12px] font-semibold text-ink"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[8px] bg-card border border-subtle hover:bg-muted text-[13px] font-semibold text-ink"
                 >
                   <Pencil className="w-4 h-4" strokeWidth={1.75} />
                   <span>{t('detailEdit')}</span>
@@ -157,7 +157,7 @@ export function IncidentDetailModal({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[8px] bg-danger-bg text-danger-fg hover:opacity-90 text-[12px] font-semibold"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-[8px] bg-danger-bg text-danger-fg hover:opacity-90 text-[13px] font-semibold"
                 >
                   <Trash2 className="w-4 h-4" strokeWidth={1.75} />
                   <span>{t('detailDelete')}</span>
@@ -169,12 +169,12 @@ export function IncidentDetailModal({
       >
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-muted text-ink text-[12px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-muted text-ink text-[13px] font-semibold">
               <span className={`w-2 h-2 rounded-full ${CATEGORY_MAP[incident.category].barClass}`} />
               {t(CATEGORY_MAP[incident.category].labelKey)}
             </span>
             <span
-              className="px-2.5 py-1 rounded-[8px] border border-subtle text-[12px] font-semibold"
+              className="px-2.5 py-1 rounded-[8px] border border-subtle text-[13px] font-semibold"
               style={{ color: getSeverityColorVar(incident.severity) }}
             >
               {t(getSeverityLabelKey(incident.severity))}
@@ -182,24 +182,24 @@ export function IncidentDetailModal({
           </div>
 
           <div className="rounded-[12px] bg-card border border-subtle p-3.5">
-            <p className="text-[12.5px] leading-[1.7] text-ink whitespace-pre-wrap">{incident.notes}</p>
+            <p className="text-[14px] leading-[1.7] text-ink whitespace-pre-wrap">{incident.notes}</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="rounded-[10px] bg-card border border-subtle p-3 flex flex-col gap-1">
-              <span className="text-[11px] text-ink-secondary">{t('symptomsTitle')}</span>
-              <span className="text-[12.5px] font-medium text-ink">
+              <span className="text-[12px] text-ink-secondary">{t('symptomsTitle')}</span>
+              <span className="text-[14px] font-medium text-ink">
                 {symptomLabels.length > 0 ? symptomLabels.join(', ') : t('noSymptoms')}
               </span>
             </div>
 
             <div className="rounded-[10px] bg-card border border-subtle p-3 flex flex-col gap-1">
-              <span className="text-[11px] text-ink-secondary inline-flex items-center gap-1">
+              <span className="text-[12px] text-ink-secondary inline-flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5" strokeWidth={1.75} />
                 {t('detailBlurLabel')} ~{incident.blurRadiusM} {t('meterUnit')}
               </span>
-              <span className="text-[12.5px] font-medium text-ink">{incident.areaLabel}</span>
-              <span className="font-mono text-[11px] text-ink-secondary tabular-nums">
+              <span className="text-[14px] font-medium text-ink">{incident.areaLabel}</span>
+              <span className="font-mono text-[12px] text-ink-secondary tabular-nums">
                 {formatBlurredCoords(incident.blurredLat, incident.blurredLng)}
               </span>
             </div>
@@ -207,14 +207,14 @@ export function IncidentDetailModal({
 
           {/* Official Air4Thai Snapshot */}
           <div className="rounded-[10px] bg-muted/70 border border-subtle p-3.5 flex flex-col gap-1">
-            <span className="text-[11px] font-semibold text-ink-secondary">
+            <span className="text-[12px] font-semibold text-ink-secondary">
               {t('airTitle')} ({lang === 'th' ? incident.airSnapshot.stationNameTh : incident.airSnapshot.stationNameEn})
             </span>
-            <div className="flex items-center gap-4 flex-wrap font-mono text-[12px] text-ink tabular-nums">
+            <div className="flex items-center gap-4 flex-wrap font-mono text-[13px] text-ink tabular-nums">
               <span>PM2.5: {incident.airSnapshot.pm25 ?? '–'} µg/m³</span>
               <span>PM10: {incident.airSnapshot.pm10 ?? '–'} µg/m³</span>
               {incident.airSnapshot.wind && wind && (
-                <span className="font-sans text-[12px] inline-flex items-center gap-1">
+                <span className="font-sans text-[13px] inline-flex items-center gap-1">
                   <Wind className="w-3.5 h-3.5" strokeWidth={1.75} />
                   {wind.arrow} {wind.label} ({incident.airSnapshot.wind.speedKmh} {t('kmhUnit')})
                 </span>
@@ -225,7 +225,7 @@ export function IncidentDetailModal({
           {/* Evidence Photos + SHA-256 Tamper Check */}
           {photos.length > 0 && (
             <div className="flex flex-col gap-2">
-              <span className="text-[12px] font-semibold text-ink">{t('logPhotoTitle')}</span>
+              <span className="text-[13px] font-semibold text-ink">{t('logPhotoTitle')}</span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {photos.map(({ record, url }) => (
                   <figure
@@ -238,11 +238,11 @@ export function IncidentDetailModal({
                       className="w-full h-[180px] object-cover rounded-[8px] media-frame"
                     />
                     <figcaption className="flex flex-col gap-0.5 px-0.5">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-on-accent-soft">
+                      <span className="inline-flex items-center gap-1 text-[12px] font-medium text-on-accent-soft">
                         <ShieldCheck className="w-3.5 h-3.5" strokeWidth={2} />
                         {t('detailHashLabel')}
                       </span>
-                      <span className="font-mono text-[10.5px] text-ink-secondary break-all tabular-nums">
+                      <span className="font-mono text-[11px] text-ink-secondary break-all tabular-nums">
                         {record.sha256.slice(0, 24)}… ({formatBytes(record.sizeBytes)})
                       </span>
                     </figcaption>

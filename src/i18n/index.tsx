@@ -78,9 +78,9 @@ export function I18nProvider({
       {badgeVisible && (
         <div
           aria-live="polite"
-          className="no-print lang-badge-pop fixed top-[70px] left-1/2 -translate-x-1/2 z-[9500] pointer-events-none px-3.5 py-1.5 rounded-full bg-ink text-canvas text-[11px] font-semibold shadow-lg flex items-center gap-2"
+          className="no-print lang-badge-pop fixed top-[70px] left-1/2 -translate-x-1/2 z-[9500] pointer-events-none px-3.5 py-1.5 rounded-full bg-ink text-canvas text-[12px] font-semibold shadow-lg flex items-center gap-2"
         >
-          <span className="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-canvas/20">
+          <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-canvas/20">
             {lang.toUpperCase()}
           </span>
           <span>{lang === 'th' ? 'เปลี่ยนเป็นภาษาไทยแล้ว' : 'Switched to English'}</span>

@@ -170,7 +170,7 @@ export function SettingsModal({
         className="no-print popover-enter floating-panel fixed top-[66px] right-4 lg:right-6 z-50 w-[calc(100vw-32px)] max-w-[404px] max-h-[calc(100dvh-156px)] rounded-[20px] border border-subtle flex flex-col overflow-hidden"
       >
         <header className="px-4 py-3.5 border-b border-subtle flex items-center justify-between gap-2 shrink-0">
-          <h2 className="text-[13.5px] font-bold text-ink">{t('settingsTitle')}</h2>
+          <h2 className="text-[15px] font-bold text-ink">{t('settingsTitle')}</h2>
           <button
             type="button"
             onClick={onClose}
@@ -185,10 +185,10 @@ export function SettingsModal({
           {/* 0. Location Setup (GPS หรือเลือกจุดบนแผนที่เอง) */}
           <div className="flex flex-col gap-2 pb-3 border-b border-subtle">
             <div>
-              <div className="text-[12.5px] font-semibold text-ink">
+              <div className="text-[14px] font-semibold text-ink">
                 {lang === 'th' ? 'ตำแหน่งพื้นที่ใช้งาน' : 'Your Area Location'}
               </div>
-              <div className="text-[11px] text-ink-secondary">
+              <div className="text-[12px] text-ink-secondary">
                 {settings.userLocation
                   ? settings.userLocation.label
                   : lang === 'th'
@@ -204,7 +204,7 @@ export function SettingsModal({
                   playTapSound();
                   onDetectLocation();
                 }}
-                className="flex-1 min-h-[40px] px-3 py-1.5 rounded-[8px] bg-accent text-on-accent hover:bg-accent-hover disabled:opacity-60 text-[11px] font-semibold inline-flex items-center justify-center gap-1.5"
+                className="flex-1 min-h-[40px] px-3 py-1.5 rounded-[8px] bg-accent text-on-accent hover:bg-accent-hover disabled:opacity-60 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5"
               >
                 <Crosshair className={`w-3.5 h-3.5 ${locatingUser ? 'animate-spin' : ''}`} strokeWidth={2} />
                 <span>{locatingUser ? t('logGpsLoading') : lang === 'th' ? 'ดึง GPS ปัจจุบัน' : 'Use GPS'}</span>
@@ -215,7 +215,7 @@ export function SettingsModal({
                   playTapSound();
                   onPickLocationOnMap();
                 }}
-                className="flex-1 min-h-[40px] px-3 py-1.5 rounded-[8px] bg-card border border-subtle hover:bg-muted text-[11px] font-semibold text-ink inline-flex items-center justify-center gap-1.5"
+                className="flex-1 min-h-[40px] px-3 py-1.5 rounded-[8px] bg-card border border-subtle hover:bg-muted text-[12px] font-semibold text-ink inline-flex items-center justify-center gap-1.5"
               >
                 <MapPin className="w-3.5 h-3.5 text-on-accent-soft" strokeWidth={2} />
                 <span>{lang === 'th' ? 'เลือกบนแผนที่' : 'Pick on map'}</span>
@@ -227,7 +227,7 @@ export function SettingsModal({
                     playTapSound();
                     onUpdateSettings({ userLocation: null });
                   }}
-                  className="min-h-[40px] px-2.5 py-1.5 rounded-[8px] bg-muted text-ink-secondary hover:text-ink text-[11px] font-semibold"
+                  className="min-h-[40px] px-2.5 py-1.5 rounded-[8px] bg-muted text-ink-secondary hover:text-ink text-[12px] font-semibold"
                 >
                   {lang === 'th' ? 'ล้าง' : 'Clear'}
                 </button>
@@ -238,8 +238,8 @@ export function SettingsModal({
           {/* 1. Theme with Circular Reveal */}
           <div className="flex items-center justify-between gap-3">
             <div>
-              <div className="text-[12.5px] font-semibold text-ink">{t('settingsThemeTitle')}</div>
-              <div className="text-[11px] text-ink-secondary">{t('settingsThemeDesc')}</div>
+              <div className="text-[14px] font-semibold text-ink">{t('settingsThemeTitle')}</div>
+              <div className="text-[12px] text-ink-secondary">{t('settingsThemeDesc')}</div>
             </div>
             <ThemeToggleButton
               theme={settings.theme}
@@ -253,8 +253,8 @@ export function SettingsModal({
             <div className="flex items-center gap-1.5">
               <Type className="w-4 h-4 text-on-accent-soft" strokeWidth={2} />
               <div>
-                <div className="text-[12.5px] font-semibold text-ink">{t('settingsFontTitle')}</div>
-                <div className="text-[11px] text-ink-secondary">{t('settingsFontDesc')}</div>
+                <div className="text-[14px] font-semibold text-ink">{t('settingsFontTitle')}</div>
+                <div className="text-[12px] text-ink-secondary">{t('settingsFontDesc')}</div>
               </div>
             </div>
 
@@ -276,10 +276,10 @@ export function SettingsModal({
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="text-[12px] font-semibold leading-[1.4]">
+                      <div className="text-[13px] font-semibold leading-[1.4]">
                         {lang === 'th' ? font.nameTh : font.nameEn}
                       </div>
-                      <div className="text-[10.5px] text-ink-secondary leading-[1.45] truncate">
+                      <div className="text-[11px] text-ink-secondary leading-[1.45] truncate">
                         {lang === 'th' ? font.descTh : font.descEn}
                       </div>
                     </div>
@@ -293,8 +293,8 @@ export function SettingsModal({
           {/* 3. Blur Radius */}
           <div className="flex flex-col gap-2 pt-3 border-t border-subtle">
             <div>
-              <div className="text-[12.5px] font-semibold text-ink">{t('settingsBlurTitle')}</div>
-              <div className="text-[11px] text-ink-secondary">{t('settingsBlurDesc')}</div>
+              <div className="text-[14px] font-semibold text-ink">{t('settingsBlurTitle')}</div>
+              <div className="text-[12px] text-ink-secondary">{t('settingsBlurDesc')}</div>
             </div>
             <div className="relative grid grid-cols-3 p-1 rounded-[10px] bg-muted border border-subtle">
               <span
@@ -312,7 +312,7 @@ export function SettingsModal({
                       playTapSound();
                       onUpdateSettings({ blurRadiusM: radius });
                     }}
-                    className={`relative z-10 min-h-[36px] font-mono text-[12px] font-semibold tabular-nums ${
+                    className={`relative z-10 min-h-[36px] font-mono text-[13px] font-semibold tabular-nums ${
                       active ? 'text-ink' : 'text-ink-secondary'
                     }`}
                   >
@@ -326,8 +326,8 @@ export function SettingsModal({
           {/* 4. Demo Mode */}
           <div className="flex items-center justify-between gap-3 pt-3 border-t border-subtle">
             <div>
-              <div className="text-[12.5px] font-semibold text-ink">{t('settingsDemoTitle')}</div>
-              <div className="text-[11px] text-ink-secondary">{t('settingsDemoDesc')}</div>
+              <div className="text-[14px] font-semibold text-ink">{t('settingsDemoTitle')}</div>
+              <div className="text-[12px] text-ink-secondary">{t('settingsDemoDesc')}</div>
             </div>
             <button
               type="button"
@@ -337,7 +337,7 @@ export function SettingsModal({
                 playToggleSound(!settings.demoMode);
                 onUpdateSettings({ demoMode: !settings.demoMode });
               }}
-              className={`min-h-[38px] px-3 py-1.5 rounded-[8px] border text-[12px] font-semibold inline-flex items-center gap-1.5 shrink-0 ${
+              className={`min-h-[38px] px-3 py-1.5 rounded-[8px] border text-[13px] font-semibold inline-flex items-center gap-1.5 shrink-0 ${
                 settings.demoMode
                   ? 'bg-accent text-on-accent border-accent'
                   : 'bg-card text-ink border-subtle hover:bg-muted'
@@ -351,15 +351,15 @@ export function SettingsModal({
           {/* 5. Procedural UI Sound */}
           <div className="flex items-center justify-between gap-3 pt-3 border-t border-subtle">
             <div>
-              <div className="text-[12.5px] font-semibold text-ink">{t('settingsSoundTitle')}</div>
-              <div className="text-[11px] text-ink-secondary">{t('settingsSoundDesc')}</div>
+              <div className="text-[14px] font-semibold text-ink">{t('settingsSoundTitle')}</div>
+              <div className="text-[12px] text-ink-secondary">{t('settingsSoundDesc')}</div>
             </div>
             <button
               type="button"
               role="switch"
               aria-checked={settings.uiSound}
               onClick={handleToggleSound}
-              className={`min-h-[38px] px-3 py-1.5 rounded-[8px] border text-[12px] font-semibold inline-flex items-center gap-1.5 shrink-0 ${
+              className={`min-h-[38px] px-3 py-1.5 rounded-[8px] border text-[13px] font-semibold inline-flex items-center gap-1.5 shrink-0 ${
                 settings.uiSound
                   ? 'bg-accent text-on-accent border-accent'
                   : 'bg-card text-ink border-subtle hover:bg-muted'
@@ -374,8 +374,8 @@ export function SettingsModal({
           <div className="flex flex-col gap-2 pt-3 border-t border-subtle">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <div className="text-[12.5px] font-semibold text-ink">{t('settingsPinTitle')}</div>
-                <div className="text-[11px] text-ink-secondary">{t('settingsPinDesc')}</div>
+                <div className="text-[14px] font-semibold text-ink">{t('settingsPinTitle')}</div>
+                <div className="text-[12px] text-ink-secondary">{t('settingsPinDesc')}</div>
               </div>
               {settings.pinHash ? (
                 <button
@@ -384,7 +384,7 @@ export function SettingsModal({
                     onUpdateSettings({ pinHash: null });
                     onToast(lang === 'th' ? 'ยกเลิกรหัสล็อกแอปแล้ว' : 'App lock removed', 'info');
                   }}
-                  className="min-h-[38px] px-3 py-1.5 rounded-[8px] bg-muted text-ink text-[12px] font-semibold shrink-0"
+                  className="min-h-[38px] px-3 py-1.5 rounded-[8px] bg-muted text-ink text-[13px] font-semibold shrink-0"
                 >
                   {t('settingsPinRemove')}
                 </button>
@@ -396,7 +396,7 @@ export function SettingsModal({
                     setPinInput('');
                     setPinError('');
                   }}
-                  className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] bg-card border border-subtle hover:bg-muted text-[12px] font-semibold text-ink shrink-0"
+                  className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] bg-card border border-subtle hover:bg-muted text-[13px] font-semibold text-ink shrink-0"
                 >
                   <Lock className="w-3.5 h-3.5" strokeWidth={2} />
                   <span>{t('settingsPinSet')}</span>
@@ -406,7 +406,7 @@ export function SettingsModal({
 
             {pinStep !== 'idle' && (
               <div className="rounded-[10px] bg-canvas border border-subtle p-3 flex flex-col gap-2">
-                <span className="text-[12px] font-semibold text-ink">
+                <span className="text-[13px] font-semibold text-ink">
                   {pinStep === 'first' ? t('pinSetupTitle') : t('pinSetupConfirm')}
                 </span>
                 <div className="flex items-center gap-2">
@@ -417,25 +417,25 @@ export function SettingsModal({
                     value={pinInput}
                     onChange={(e) => setPinInput(e.target.value.replace(/\D/g, '').slice(0, 4))}
                     placeholder="••••"
-                    className="w-28 min-h-[40px] px-3 py-1 rounded-[8px] bg-card border border-subtle font-mono text-[15px] tracking-widest text-center text-ink"
+                    className="w-28 min-h-[40px] px-3 py-1 rounded-[8px] bg-card border border-subtle font-mono text-[18px] tracking-widest text-center text-ink"
                   />
                   <button
                     type="button"
                     disabled={pinInput.length !== 4}
                     onClick={() => void handlePinSubmit()}
-                    className="min-h-[40px] px-3.5 py-1 rounded-[8px] bg-accent text-on-accent disabled:opacity-45 text-[12px] font-semibold"
+                    className="min-h-[40px] px-3.5 py-1 rounded-[8px] bg-accent text-on-accent disabled:opacity-45 text-[13px] font-semibold"
                   >
                     {t('confirm')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setPinStep('idle')}
-                    className="min-h-[40px] px-3 py-1 rounded-[8px] bg-muted text-ink text-[12px] font-semibold"
+                    className="min-h-[40px] px-3 py-1 rounded-[8px] bg-muted text-ink text-[13px] font-semibold"
                   >
                     {t('cancel')}
                   </button>
                 </div>
-                {pinError && <span className="text-[11px] text-danger-fg">{pinError}</span>}
+                {pinError && <span className="text-[12px] text-danger-fg">{pinError}</span>}
               </div>
             )}
           </div>
@@ -443,8 +443,8 @@ export function SettingsModal({
           {/* 7. Backup & Restore */}
           <div className="flex flex-col gap-2 pt-3 border-t border-subtle">
             <div>
-              <div className="text-[12.5px] font-semibold text-ink">{t('settingsBackupTitle')}</div>
-              <div className="text-[11px] text-ink-secondary">{t('settingsBackupDesc')}</div>
+              <div className="text-[14px] font-semibold text-ink">{t('settingsBackupTitle')}</div>
+              <div className="text-[12px] text-ink-secondary">{t('settingsBackupDesc')}</div>
             </div>
             <input
               ref={importRef}
@@ -457,7 +457,7 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={() => void handleExport()}
-                className="min-h-[40px] px-3 py-1.5 rounded-[8px] bg-card border border-subtle hover:bg-muted text-[12px] font-semibold text-ink inline-flex items-center justify-center gap-1.5"
+                className="min-h-[40px] px-3 py-1.5 rounded-[8px] bg-card border border-subtle hover:bg-muted text-[13px] font-semibold text-ink inline-flex items-center justify-center gap-1.5"
               >
                 <Download className="w-4 h-4 text-on-accent-soft" strokeWidth={2} />
                 <span>{t('settingsExportBtn')}</span>
@@ -465,7 +465,7 @@ export function SettingsModal({
               <button
                 type="button"
                 onClick={() => importRef.current?.click()}
-                className="min-h-[40px] px-3 py-1.5 rounded-[8px] bg-card border border-subtle hover:bg-muted text-[12px] font-semibold text-ink inline-flex items-center justify-center gap-1.5"
+                className="min-h-[40px] px-3 py-1.5 rounded-[8px] bg-card border border-subtle hover:bg-muted text-[13px] font-semibold text-ink inline-flex items-center justify-center gap-1.5"
               >
                 <Upload className="w-4 h-4 text-ink-secondary" strokeWidth={2} />
                 <span>{t('settingsImportBtn')}</span>
@@ -476,15 +476,15 @@ export function SettingsModal({
           {/* 8. Clear All */}
           <div className="pt-3 border-t border-subtle flex items-center justify-between gap-3">
             <div>
-              <div className="text-[12.5px] font-semibold text-danger-fg">
+              <div className="text-[14px] font-semibold text-danger-fg">
                 {t('settingsClearTitle')}
               </div>
-              <div className="text-[11px] text-ink-secondary">{t('settingsClearDesc')}</div>
+              <div className="text-[12px] text-ink-secondary">{t('settingsClearDesc')}</div>
             </div>
             <button
               type="button"
               onClick={() => setConfirmClearOpen(true)}
-              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] bg-danger-solid text-on-danger hover:opacity-90 text-[12px] font-semibold shrink-0"
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] bg-danger-solid text-on-danger hover:opacity-90 text-[13px] font-semibold shrink-0"
             >
               <Trash2 className="w-4 h-4" strokeWidth={2} />
               <span>{t('settingsClearBtn')}</span>

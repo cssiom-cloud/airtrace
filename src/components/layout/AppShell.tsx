@@ -122,12 +122,12 @@ export function AppShell({
               <Wind className="w-5 h-5 text-on-accent-soft" strokeWidth={2} />
             </div>
             <div className="min-w-0">
-              <div className="text-[14px] font-bold leading-[1.35] text-ink">
+              <div className="text-[16px] font-bold leading-[1.35] text-ink">
                 {t('appName')}
               </div>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
-                <span className="text-[11px] leading-[1.4] text-ink-secondary truncate">
+                <span className="text-[12px] leading-[1.4] text-ink-secondary truncate">
                   {t('appSubtitle')}
                 </span>
               </div>
@@ -141,7 +141,7 @@ export function AppShell({
                 playTapSound();
                 onOpenLog();
               }}
-              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[12px] bg-accent text-on-accent hover:bg-accent-hover active:scale-[0.98] transition-transform duration-100 text-[12.5px] font-semibold flex items-center justify-center gap-2 shadow-xs"
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[12px] bg-accent text-on-accent hover:bg-accent-hover active:scale-[0.98] transition-transform duration-100 text-[14px] font-semibold flex items-center justify-center gap-2 shadow-xs"
             >
               <Plus className="w-[18px] h-[18px]" strokeWidth={2.2} />
               <span>{t('logIncidentBtn')}</span>
@@ -153,12 +153,12 @@ export function AppShell({
                 playTapSound();
                 onOpenQuickCapture();
               }}
-              className="w-full min-h-[40px] px-3 py-2 rounded-[10px] bg-muted text-ink border border-subtle hover:border-strong active:scale-[0.98] transition-transform duration-100 text-[12px] font-semibold flex items-center justify-center gap-1.5"
+              className="w-full min-h-[40px] px-3 py-2 rounded-[10px] bg-muted text-ink border border-subtle hover:border-strong active:scale-[0.98] transition-transform duration-100 text-[13px] font-semibold flex items-center justify-center gap-1.5"
             >
               <Zap className="w-4 h-4 text-on-accent-soft" strokeWidth={2} />
               <span>{t('quickCaptureBtn')}</span>
               {draftCount > 0 && (
-                <span className="ml-1 px-1.5 py-0.5 rounded-[6px] bg-warn-bg text-warn-fg font-mono text-[10.5px] tabular-nums">
+                <span className="ml-1 px-1.5 py-0.5 rounded-[6px] bg-warn-bg text-warn-fg font-mono text-[11px] tabular-nums">
                   {draftCount}
                 </span>
               )}
@@ -182,10 +182,10 @@ export function AppShell({
                 >
                   <span className="flex items-center gap-2.5 min-w-0">
                     <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} />
-                    <span className="text-[12.5px] leading-[1.45] truncate">{item.label}</span>
+                    <span className="text-[14px] leading-[1.45] truncate">{item.label}</span>
                   </span>
                   {item.badge && (
-                    <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-[6px] bg-canvas border border-subtle text-ink tabular-nums shrink-0">
+                    <span className="font-mono text-[12px] px-1.5 py-0.5 rounded-[6px] bg-canvas border border-subtle text-ink tabular-nums shrink-0">
                       {item.badge}
                     </span>
                   )}
@@ -200,7 +200,7 @@ export function AppShell({
             <button
               type="button"
               onClick={onLockNow}
-              className="w-full min-h-[40px] px-3 py-2 rounded-[8px] flex items-center gap-2.5 text-ink-secondary hover:bg-muted hover:text-ink text-[12px] font-semibold"
+              className="w-full min-h-[40px] px-3 py-2 rounded-[8px] flex items-center gap-2.5 text-ink-secondary hover:bg-muted hover:text-ink text-[13px] font-semibold"
             >
               <Lock className="w-4 h-4 shrink-0" strokeWidth={1.75} />
               <span>{lang === 'th' ? 'ล็อกหน้าจอทันที' : 'Lock App Now'}</span>
@@ -213,7 +213,7 @@ export function AppShell({
               onOpenSettings();
             }}
             aria-expanded={settingsOpen}
-            className={`w-full min-h-[44px] px-3 py-2 rounded-[10px] flex items-center gap-2.5 text-[12.5px] font-semibold transition-colors ${
+            className={`w-full min-h-[44px] px-3 py-2 rounded-[10px] flex items-center gap-2.5 text-[14px] font-semibold transition-colors ${
               settingsOpen
                 ? 'bg-accent-soft text-on-accent-soft'
                 : 'text-ink hover:bg-muted'
@@ -224,7 +224,7 @@ export function AppShell({
           </button>
           <div className="px-3 flex items-center gap-1.5 text-ink-secondary">
             <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
-            <span className="text-[11px] leading-[1.45]">{t('localOnlyBadge')}</span>
+            <span className="text-[12px] leading-[1.45]">{t('localOnlyBadge')}</span>
           </div>
         </div>
       </aside>
@@ -234,18 +234,18 @@ export function AppShell({
         {/* Desktop Top Utility Bar */}
         <header className="no-print hidden lg:flex min-h-[60px] bg-card/90 backdrop-blur-md border-b border-subtle px-6 py-2 items-center justify-between gap-4 sticky top-0 z-20">
           <div className="flex items-center gap-3 min-w-0">
-            <h1 className="text-[15px] font-bold leading-[1.45] text-ink whitespace-nowrap">
+            <h1 className="text-[17px] font-bold leading-[1.45] text-ink whitespace-nowrap">
               {pageTitleMap[activeTab]}
             </h1>
             {demoMode && (
               <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-[8px] bg-muted border border-subtle">
-                <span className="text-[11px] leading-[1.45] text-ink-secondary">
+                <span className="text-[12px] leading-[1.45] text-ink-secondary">
                   {t('demoBanner')}
                 </span>
                 <button
                   type="button"
                   onClick={onDismissDemo}
-                  className="text-[11px] font-semibold text-ink underline underline-offset-2 hover:opacity-75 whitespace-nowrap"
+                  className="text-[12px] font-semibold text-ink underline underline-offset-2 hover:opacity-75 whitespace-nowrap"
                 >
                   {t('hideDemo')}
                 </button>
@@ -273,7 +273,7 @@ export function AppShell({
                   onChangeLang('th');
                 }}
                 aria-pressed={lang === 'th'}
-                className={`relative z-10 min-h-[34px] px-2.5 font-mono text-[11px] font-semibold ${
+                className={`relative z-10 min-h-[34px] px-2.5 font-mono text-[12px] font-semibold ${
                   lang === 'th' ? 'text-ink' : 'text-ink-secondary'
                 }`}
               >
@@ -286,7 +286,7 @@ export function AppShell({
                   onChangeLang('en');
                 }}
                 aria-pressed={lang === 'en'}
-                className={`relative z-10 min-h-[34px] px-2.5 font-mono text-[11px] font-semibold ${
+                className={`relative z-10 min-h-[34px] px-2.5 font-mono text-[12px] font-semibold ${
                   lang === 'en' ? 'text-ink' : 'text-ink-secondary'
                 }`}
               >
@@ -326,10 +326,10 @@ export function AppShell({
                 <Wind className="w-[18px] h-[18px] text-on-accent-soft" strokeWidth={2} />
               </div>
               <div className="min-w-0">
-                <div className="text-[14px] font-bold leading-[1.35] text-ink">
+                <div className="text-[16px] font-bold leading-[1.35] text-ink">
                   {t('appName')}
                 </div>
-                <div className="text-[11px] leading-[1.4] text-ink-secondary truncate">
+                <div className="text-[12px] leading-[1.4] text-ink-secondary truncate">
                   {mobileTitleMap[activeTab]}
                 </div>
               </div>
@@ -360,7 +360,7 @@ export function AppShell({
                   onChangeLang(lang === 'th' ? 'en' : 'th');
                 }}
                 aria-label="Toggle language"
-                className="inline-flex items-center justify-center min-w-[42px] min-h-[42px] rounded-[10px] bg-card border border-subtle font-mono text-[11px] font-semibold text-ink active:scale-[0.96]"
+                className="inline-flex items-center justify-center min-w-[42px] min-h-[42px] rounded-[10px] bg-card border border-subtle font-mono text-[12px] font-semibold text-ink active:scale-[0.96]"
               >
                 {lang === 'th' ? 'EN' : 'TH'}
               </button>
@@ -386,13 +386,13 @@ export function AppShell({
 
           {demoMode && (
             <div className="px-3 py-1.5 rounded-[8px] bg-muted border border-subtle flex items-center justify-between gap-2">
-              <span className="text-[11px] leading-[1.45] text-ink-secondary">
+              <span className="text-[12px] leading-[1.45] text-ink-secondary">
                 {t('demoBanner')}
               </span>
               <button
                 type="button"
                 onClick={onDismissDemo}
-                className="text-[11px] font-semibold text-ink underline underline-offset-2 shrink-0"
+                className="text-[12px] font-semibold text-ink underline underline-offset-2 shrink-0"
               >
                 {t('hideDemo')}
               </button>
@@ -402,7 +402,7 @@ export function AppShell({
 
         {/* Offline Banner */}
         {!isOnline && (
-          <div className="no-print w-full bg-warn-bg border-b border-subtle px-4 py-2 flex items-center justify-center gap-2 text-warn-fg text-[12px] font-medium">
+          <div className="no-print w-full bg-warn-bg border-b border-subtle px-4 py-2 flex items-center justify-center gap-2 text-warn-fg text-[13px] font-medium">
             <WifiOff className="w-4 h-4 shrink-0" strokeWidth={2} />
             <span>{t('offlineBanner')}</span>
           </div>

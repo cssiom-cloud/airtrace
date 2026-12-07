@@ -54,9 +54,9 @@ export function Modal({
       >
         <header className="px-4 py-3.5 bg-card border-b border-subtle flex items-start justify-between gap-3 shrink-0">
           <div className="min-w-0">
-            <h2 className="text-[14px] font-bold leading-[1.5] text-ink">{title}</h2>
+            <h2 className="text-[16px] font-bold leading-[1.5] text-ink">{title}</h2>
             {subtitle && (
-              <p className="text-[11px] leading-[1.5] text-ink-secondary mt-0.5">{subtitle}</p>
+              <p className="text-[12px] leading-[1.5] text-ink-secondary mt-0.5">{subtitle}</p>
             )}
           </div>
           <button

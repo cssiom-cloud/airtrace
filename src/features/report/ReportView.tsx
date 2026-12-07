@@ -161,12 +161,12 @@ export function ReportView({
     return (
       <section className="panel-enter surface-card rounded-[16px] border border-subtle p-8 text-center flex flex-col items-center gap-3 max-w-xl mx-auto">
         <ShieldCheck className="w-9 h-9 text-accent" strokeWidth={1.75} />
-        <h2 className="text-[14px] font-bold text-ink">{t('reportNoRealLogsTitle')}</h2>
-        <p className="text-[12.5px] leading-[1.65] text-ink-secondary">{t('reportNoRealLogsDesc')}</p>
+        <h2 className="text-[16px] font-bold text-ink">{t('reportNoRealLogsTitle')}</h2>
+        <p className="text-[14px] leading-[1.65] text-ink-secondary">{t('reportNoRealLogsDesc')}</p>
         <button
           type="button"
           onClick={onOpenLog}
-          className="min-h-[46px] px-5 py-2.5 rounded-[10px] bg-accent text-on-accent hover:bg-accent-hover text-[12.5px] font-semibold inline-flex items-center gap-1.5 mt-1"
+          className="min-h-[46px] px-5 py-2.5 rounded-[10px] bg-accent text-on-accent hover:bg-accent-hover text-[14px] font-semibold inline-flex items-center gap-1.5 mt-1"
         >
           <Plus className="w-4 h-4" strokeWidth={2.2} />
           <span>{t('logIncidentBtn')}</span>
@@ -184,8 +184,8 @@ export function ReportView({
       <aside className="no-print lg:col-span-5 flex flex-col gap-4">
         <div className="surface-card rounded-[16px] border border-subtle p-4 flex flex-col gap-3.5">
           <div>
-            <h2 className="text-[14px] font-bold text-ink">{t('reportTitle')}</h2>
-            <p className="text-[12px] leading-[1.6] text-ink-secondary mt-1">{t('reportDesc')}</p>
+            <h2 className="text-[16px] font-bold text-ink">{t('reportTitle')}</h2>
+            <p className="text-[13px] leading-[1.6] text-ink-secondary mt-1">{t('reportDesc')}</p>
           </div>
 
           <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -201,7 +201,7 @@ export function ReportView({
               className="min-w-[155px]"
             />
 
-            <div className="flex items-center gap-2 text-[11px]">
+            <div className="flex items-center gap-2 text-[12px]">
               <button
                 type="button"
                 onClick={() => setSelectedIds(rangeFiltered.map((l) => l.id))}
@@ -233,7 +233,7 @@ export function ReportView({
                 >
                   <AnimatedCheck checked={checked} size="sm" />
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <div className="flex items-center justify-between gap-2 text-[12px]">
                       <span className="font-semibold text-ink truncate">
                         [{t(CATEGORY_MAP[log.category].shortKey)}] #{log.shortCode}
                       </span>
@@ -241,7 +241,7 @@ export function ReportView({
                         {formatDateShort(log.createdAt, lang)}
                       </span>
                     </div>
-                    <p className="text-[11px] text-ink-secondary line-clamp-1 mt-0.5">{log.notes}</p>
+                    <p className="text-[12px] text-ink-secondary line-clamp-1 mt-0.5">{log.notes}</p>
                   </div>
                 </button>
               );
@@ -249,7 +249,7 @@ export function ReportView({
           </div>
 
           {/* Options พร้อมอนิเมชั่นติ๊กถูก */}
-          <div className="flex flex-col gap-2 text-[12px] text-ink">
+          <div className="flex flex-col gap-2 text-[13px] text-ink">
             <button
               type="button"
               role="checkbox"
@@ -278,7 +278,7 @@ export function ReportView({
             </button>
           </div>
 
-          <div className="px-3 py-2 rounded-[8px] bg-muted flex items-center justify-between text-[12px]">
+          <div className="px-3 py-2 rounded-[8px] bg-muted flex items-center justify-between text-[13px]">
             <span className="text-ink-secondary">{t('reportSelectedCount')}</span>
             <span className="font-mono font-bold text-ink tabular-nums">
               {formatNumber(chosenLogs.length, lang)} {t('reportUnitItems')}
@@ -291,7 +291,7 @@ export function ReportView({
               type="button"
               disabled={chosenLogs.length === 0}
               onClick={handlePrintPdf}
-              className="w-full min-h-[46px] px-4 py-2.5 rounded-[10px] bg-accent text-on-accent hover:bg-accent-hover disabled:opacity-45 text-[12.5px] font-semibold inline-flex items-center justify-center gap-2"
+              className="w-full min-h-[46px] px-4 py-2.5 rounded-[10px] bg-accent text-on-accent hover:bg-accent-hover disabled:opacity-45 text-[14px] font-semibold inline-flex items-center justify-center gap-2"
             >
               <Printer className="w-4 h-4" strokeWidth={2} />
               <span>{t('reportPrintBtn')}</span>
@@ -301,7 +301,7 @@ export function ReportView({
               type="button"
               disabled={chosenLogs.length === 0 || creatingCard}
               onClick={() => void handleCreateLineCard()}
-              className="w-full min-h-[44px] px-4 py-2 rounded-[10px] bg-card border border-subtle hover:bg-muted disabled:opacity-45 text-[12px] font-semibold text-ink inline-flex items-center justify-center gap-2"
+              className="w-full min-h-[44px] px-4 py-2 rounded-[10px] bg-card border border-subtle hover:bg-muted disabled:opacity-45 text-[13px] font-semibold text-ink inline-flex items-center justify-center gap-2"
             >
               <Share2 className="w-4 h-4 text-accent" strokeWidth={2} />
               <span>{t('reportLineCardBtn')}</span>
@@ -311,7 +311,7 @@ export function ReportView({
               type="button"
               disabled={chosenLogs.length === 0}
               onClick={() => void handleCopyText()}
-              className="w-full min-h-[42px] px-4 py-2 rounded-[10px] bg-muted text-ink hover:opacity-85 disabled:opacity-45 text-[12px] font-semibold inline-flex items-center justify-center gap-2"
+              className="w-full min-h-[42px] px-4 py-2 rounded-[10px] bg-muted text-ink hover:opacity-85 disabled:opacity-45 text-[13px] font-semibold inline-flex items-center justify-center gap-2"
             >
               <Copy className="w-4 h-4" strokeWidth={1.75} />
               <span>{t('reportCopyTextBtn')}</span>
@@ -324,15 +324,15 @@ export function ReportView({
       <article className="lg:col-span-7 surface-card rounded-[16px] border border-subtle p-5 lg:p-7 flex flex-col gap-5 print:border-0 print:shadow-none print:p-0">
         <header className="border-b border-subtle pb-4 flex items-start justify-between gap-3">
           <div>
-            <div className="font-mono text-[10.5px] font-semibold text-ink-secondary">
+            <div className="font-mono text-[11px] font-semibold text-ink-secondary">
               AIRTRACE · CIVIC EVIDENCE DOSSIER
             </div>
-            <h1 className="text-[16px] font-bold text-ink mt-1 leading-[1.4]">
+            <h1 className="text-[19px] font-bold text-ink mt-1 leading-[1.4]">
               {t('reportDocHeader')}
             </h1>
-            <p className="text-[11px] text-ink-secondary mt-0.5">{t('reportDocSub')}</p>
+            <p className="text-[12px] text-ink-secondary mt-0.5">{t('reportDocSub')}</p>
           </div>
-          <div className="text-right font-mono text-[11px] text-ink-secondary tabular-nums shrink-0">
+          <div className="text-right font-mono text-[12px] text-ink-secondary tabular-nums shrink-0">
             {formatDateShort(new Date().toISOString(), lang)}
           </div>
         </header>
@@ -340,21 +340,21 @@ export function ReportView({
         {/* Reference & Summary Box */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-[10px] bg-canvas border border-subtle print-break-avoid">
           <div>
-            <div className="text-[11px] text-ink-secondary">{t('statsTotalLabel')}</div>
-            <div className="font-mono text-[14px] font-bold text-ink tabular-nums">
+            <div className="text-[12px] text-ink-secondary">{t('statsTotalLabel')}</div>
+            <div className="font-mono text-[16px] font-bold text-ink tabular-nums">
               {formatNumber(chosenLogs.length, lang)} {t('reportUnitItems')} (
               {t('sevShort')} {formatNumber(stats.avgSeverity, lang, 1)}/5)
             </div>
           </div>
           <div>
-            <div className="text-[11px] text-ink-secondary">{t('airTitle')}</div>
-            <div className="font-mono text-[12.5px] font-bold text-ink tabular-nums">
+            <div className="text-[12px] text-ink-secondary">{t('airTitle')}</div>
+            <div className="font-mono text-[14px] font-bold text-ink tabular-nums">
               PM2.5: {airSnapshot.pm25 ?? '–'} · PM10: {airSnapshot.pm10 ?? '–'} µg/m³
             </div>
           </div>
           <div>
-            <div className="text-[11px] text-ink-secondary">{t('detailBlurLabel')}</div>
-            <div className="font-mono text-[12.5px] font-bold text-ink tabular-nums">
+            <div className="text-[12px] text-ink-secondary">{t('detailBlurLabel')}</div>
+            <div className="font-mono text-[14px] font-bold text-ink tabular-nums">
               ~{blurRadiusM} {t('meterUnit')} · EXIF 0%
             </div>
           </div>
@@ -362,8 +362,8 @@ export function ReportView({
 
         {patternText && (
           <div className="p-3.5 rounded-[10px] bg-accent-soft/50 border border-subtle print-break-avoid">
-            <div className="text-[11px] font-bold text-on-accent-soft">{t('patternTitle')}</div>
-            <p className="text-[12px] leading-[1.6] text-ink mt-0.5">{patternText}</p>
+            <div className="text-[12px] font-bold text-on-accent-soft">{t('patternTitle')}</div>
+            <p className="text-[13px] leading-[1.6] text-ink mt-0.5">{patternText}</p>
           </div>
         )}
 
@@ -376,18 +376,18 @@ export function ReportView({
             return (
               <div key={log.id} className="py-3.5 flex flex-col gap-2 print-break-avoid">
                 <div className="flex items-start justify-between gap-2 flex-wrap">
-                  <div className="text-[12.5px] font-bold text-ink">
+                  <div className="text-[14px] font-bold text-ink">
                     {idx + 1}. [{t(CATEGORY_MAP[log.category].labelKey)}] #{log.shortCode}
                   </div>
-                  <div className="font-mono text-[11px] text-ink-secondary tabular-nums">
+                  <div className="font-mono text-[12px] text-ink-secondary tabular-nums">
                     {formatDateShort(log.createdAt, lang)} · {formatTimeShort(log.createdAt, lang)} ·{' '}
                     {t('sevShort')} {log.severity}/5
                   </div>
                 </div>
 
-                <p className="text-[12px] leading-[1.6] text-ink">{log.notes}</p>
+                <p className="text-[13px] leading-[1.6] text-ink">{log.notes}</p>
 
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink-secondary">
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-ink-secondary">
                   <span>
                     {t('symptomsTitle')}: {syms || t('noSymptoms')}
                   </span>

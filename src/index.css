@@ -122,7 +122,7 @@ html[data-thai-font="sarabun"] {
 
 @theme inline {
   --font-sans: var(--font-ui);
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-mono: "IBM Plex Sans Condensed", "IBM Plex Mono", ui-monospace, sans-serif;
 
   --color-canvas: var(--surface-canvas);
   --color-card: var(--surface-card);
@@ -173,7 +173,14 @@ body {
   min-height: 100dvh;
 }
 
+/* บังคับตัวเลขตรงคอลัมน์ แคบกระชับ และไม่กินพื้นที่เกินฟอนต์ปกติ */
 .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono {
+  font-family: "IBM Plex Sans Condensed", "IBM Plex Mono", ui-monospace, sans-serif;
+  letter-spacing: -0.015em;
   font-variant-numeric: tabular-nums;
 }
 

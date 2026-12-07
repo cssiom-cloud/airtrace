@@ -35,29 +35,29 @@ export function HealthGuideCard({ symptoms, pm25 }: HealthGuideCardProps) {
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2">
           <ShieldAlert className="w-[18px] h-[18px] shrink-0" strokeWidth={2} />
-          <span className="text-[12.5px] font-bold leading-[1.45]">{t('healthAlertTitle')}</span>
+          <span className="text-[14px] font-bold leading-[1.45]">{t('healthAlertTitle')}</span>
         </div>
         {breathingSymptom && (
           <a
             href="tel:1669"
-            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-[8px] bg-danger-solid text-on-danger text-[11px] font-semibold shrink-0 hover:opacity-90"
+            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-[8px] bg-danger-solid text-on-danger text-[12px] font-semibold shrink-0 hover:opacity-90"
           >
             <PhoneCall className="w-3.5 h-3.5" strokeWidth={2} />
             <span>{t('healthCall1669')}</span>
           </a>
         )}
       </div>
-      {highPm && <p className="text-[12px] leading-[1.6]">{t('healthAlertHighPm')}</p>}
+      {highPm && <p className="text-[13px] leading-[1.6]">{t('healthAlertHighPm')}</p>}
       {knownSymptoms.map((symptom) => (
-        <p key={symptom} className="text-[12px] leading-[1.6]">
+        <p key={symptom} className="text-[13px] leading-[1.6]">
           {t(symptomAdviceKeys[symptom])}
         </p>
       ))}
       {breathingSymptom && (
-        <p className="text-[12px] font-semibold leading-[1.6]">{t('healthEmergencyWarning')}</p>
+        <p className="text-[13px] font-semibold leading-[1.6]">{t('healthEmergencyWarning')}</p>
       )}
-      <p className="text-[11px] leading-[1.5]">{t('healthAdviceDisclaimer')}</p>
-      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
+      <p className="text-[12px] leading-[1.5]">{t('healthAdviceDisclaimer')}</p>
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[12px]">
         <span>{t('healthSourcesLabel')}</span>
         <a
           href="https://multimedia.anamai.moph.go.th/infographics/info1259_pm2-5_41/"

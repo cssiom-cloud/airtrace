@@ -130,7 +130,7 @@ export function MiniLeafletMap({
       className="relative isolate z-0 w-full h-[216px] bg-muted overflow-hidden cursor-pointer group"
     >
       <div ref={hostRef} className="w-full h-full pointer-events-none" />
-      <div className="pointer-events-none absolute top-3 right-3 z-[400] px-2.5 py-1 rounded-full bg-ink/90 text-canvas font-mono text-[11px] font-semibold tabular-nums inline-flex items-center gap-1.5 shadow-sm">
+      <div className="pointer-events-none absolute top-3 right-3 z-[400] px-2.5 py-1 rounded-full bg-ink/90 text-canvas font-mono text-[12px] font-semibold tabular-nums inline-flex items-center gap-1.5 shadow-sm">
         <span className="w-2 h-2 rounded-full bg-warn-dot" />
         <span>PM2.5 · {pm25 !== null ? pm25 : '–'}</span>
       </div>

@@ -25,7 +25,7 @@ export function ToastStack({ items }: { items: ToastItem[] }) {
         return (
           <div
             key={item.id}
-            className="panel-enter pointer-events-auto max-w-md px-3.5 py-2.5 rounded-[10px] bg-ink text-canvas shadow-lg flex items-center gap-2 text-[12px] leading-[1.5]"
+            className="panel-enter pointer-events-auto max-w-md px-3.5 py-2.5 rounded-[10px] bg-ink text-canvas shadow-lg flex items-center gap-2 text-[13px] leading-[1.5]"
           >
             <Icon className="w-4 h-4 shrink-0" strokeWidth={2} />
             <span>{item.message}</span>

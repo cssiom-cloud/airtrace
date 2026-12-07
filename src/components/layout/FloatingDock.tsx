@@ -100,7 +100,7 @@ export function FloatingDock({ activeTab, onSelectTab, onOpenLog }: FloatingDock
               {isHovered && (
                 <div
                   role="tooltip"
-                  className="dock-tooltip-enter pointer-events-none absolute bottom-[calc(100%+18px)] left-1/2 px-2.5 py-1 rounded-full bg-ink text-canvas text-[11px] font-semibold leading-[1.35] whitespace-nowrap shadow-lg z-20"
+                  className="dock-tooltip-enter pointer-events-none absolute bottom-[calc(100%+18px)] left-1/2 px-2.5 py-1 rounded-full bg-ink text-canvas text-[12px] font-semibold leading-[1.35] whitespace-nowrap shadow-lg z-20"
                 >
                   {item.label}
                   <span

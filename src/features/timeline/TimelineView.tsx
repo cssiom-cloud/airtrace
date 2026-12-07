@@ -109,8 +109,8 @@ export function TimelineView({
     <section className="panel-enter flex flex-col gap-4">
       <header className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h2 className="text-[15px] font-bold text-ink leading-[1.45]">{t('pageTitleTimeline')}</h2>
-          <p className="font-mono text-[11px] text-ink-secondary tabular-nums mt-0.5">
+          <h2 className="text-[18px] font-bold text-ink leading-[1.45]">{t('pageTitleTimeline')}</h2>
+          <p className="font-mono text-[12px] text-ink-secondary tabular-nums mt-0.5">
             {formatNumber(filtered.length, lang)} / {formatNumber(logs.length, lang)}{' '}
             {t('reportUnitItems')}
           </p>
@@ -119,7 +119,7 @@ export function TimelineView({
         <button
           type="button"
           onClick={onGoToReport}
-          className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[10px] bg-card border border-subtle hover:bg-muted text-[12px] font-semibold text-ink active:scale-[0.98]"
+          className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[10px] bg-card border border-subtle hover:bg-muted text-[13px] font-semibold text-ink active:scale-[0.98]"
         >
           <FileText className="w-4 h-4 text-on-accent-soft" strokeWidth={1.75} />
           <span>{t('quickPdfTitle')}</span>
@@ -139,7 +139,7 @@ export function TimelineView({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('searchPlaceholder')}
-              className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-[10px] bg-canvas border border-subtle text-[12.5px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
+              className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-[10px] bg-canvas border border-subtle text-[14px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
             />
           </div>
 
@@ -161,7 +161,7 @@ export function TimelineView({
                 playTapSound();
                 setSeverityFilter((prev) => (prev === 'high' ? 'all' : 'high'));
               }}
-              className={`inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 rounded-[10px] border text-[12px] font-semibold active:scale-[0.97] ${
+              className={`inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 rounded-[10px] border text-[13px] font-semibold active:scale-[0.97] ${
                 severityFilter === 'high'
                   ? 'bg-accent-soft text-on-accent-soft border-accent/45'
                   : 'bg-card text-ink border-subtle hover:bg-muted'
@@ -179,7 +179,7 @@ export function TimelineView({
                 playTapSound();
                 setDraftOnly((prev) => !prev);
               }}
-              className={`inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 rounded-[10px] border text-[12px] font-semibold active:scale-[0.97] ${
+              className={`inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 rounded-[10px] border text-[13px] font-semibold active:scale-[0.97] ${
                 draftOnly
                   ? 'bg-warn-bg text-warn-fg border-warn-dot/40'
                   : 'bg-card text-ink border-subtle hover:bg-muted'
@@ -207,13 +207,13 @@ export function TimelineView({
       {/* Grouped Timeline List */}
       {grouped.length === 0 ? (
         <div className="surface-card rounded-[16px] border border-subtle p-8 text-center flex flex-col items-center gap-3">
-          <p className="text-[12.5px] text-ink-secondary">{t('timelineEmptyTitle')}</p>
+          <p className="text-[14px] text-ink-secondary">{t('timelineEmptyTitle')}</p>
           <div className="flex items-center gap-2">
             {hasFilters ? (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="min-h-[44px] px-4 py-2 rounded-[10px] bg-card border border-subtle text-ink text-[12.5px] font-semibold hover:bg-muted"
+                className="min-h-[44px] px-4 py-2 rounded-[10px] bg-card border border-subtle text-ink text-[14px] font-semibold hover:bg-muted"
               >
                 {t('timelineClearFilter')}
               </button>
@@ -221,7 +221,7 @@ export function TimelineView({
               <button
                 type="button"
                 onClick={onOpenLog}
-                className="min-h-[44px] px-4 py-2 rounded-[10px] bg-accent text-on-accent text-[12.5px] font-semibold"
+                className="min-h-[44px] px-4 py-2 rounded-[10px] bg-accent text-on-accent text-[14px] font-semibold"
               >
                 {t('timelineEmptyAction')}
               </button>
@@ -232,7 +232,7 @@ export function TimelineView({
         <div className="flex flex-col gap-5 pt-1">
           {grouped.map(([dateLabel, items]) => (
             <div key={dateLabel} className="flex flex-col gap-3">
-              <div className="text-[12px] font-bold text-ink-secondary">{dateLabel}</div>
+              <div className="text-[13px] font-bold text-ink-secondary">{dateLabel}</div>
               <div className="relative pl-4 border-l border-subtle flex flex-col gap-3">
                 {items.map((item, idx) => {
                   const syms = item.symptoms
@@ -260,36 +260,36 @@ export function TimelineView({
 
                       <header className="flex items-center justify-between gap-2 mb-2 flex-wrap">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-muted text-ink text-[11px] font-semibold">
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-muted text-ink text-[12px] font-semibold">
                             <span
                               className={`w-2 h-2 rounded-full ${CATEGORY_MAP[item.category].barClass}`}
                             />
                             {t(CATEGORY_MAP[item.category].labelKey)}
                           </span>
                           <span
-                            className="px-2 py-0.5 rounded-[6px] border border-subtle font-mono text-[11px] font-semibold tabular-nums"
+                            className="px-2 py-0.5 rounded-[6px] border border-subtle font-mono text-[12px] font-semibold tabular-nums"
                             style={{ color: getSeverityColorVar(item.severity) }}
                           >
                             {t('sevShort')} {item.severity}/5
                           </span>
                           {item.isDraft && (
-                            <span className="px-2 py-0.5 rounded-[6px] bg-warn-bg text-warn-fg text-[11px] font-semibold">
+                            <span className="px-2 py-0.5 rounded-[6px] bg-warn-bg text-warn-fg text-[12px] font-semibold">
                               {t('logDraftBadge')}
                             </span>
                           )}
-                          <span className="font-mono text-[11px] text-ink-secondary tabular-nums">
+                          <span className="font-mono text-[12px] text-ink-secondary tabular-nums">
                             {formatTimeShort(item.createdAt, lang)}
                           </span>
                         </div>
-                        <span className="font-mono text-[11px] text-ink-muted tabular-nums">
+                        <span className="font-mono text-[12px] text-ink-muted tabular-nums">
                           #{item.shortCode}
                         </span>
                       </header>
 
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1 flex flex-col gap-1">
-                          <p className="text-[12.5px] leading-[1.6] text-ink">{item.notes}</p>
-                          <p className="text-[12px] text-ink-secondary">
+                          <p className="text-[14px] leading-[1.6] text-ink">{item.notes}</p>
+                          <p className="text-[13px] text-ink-secondary">
                             {t('symptomsTitle')}: {syms || t('noSymptoms')}
                           </p>
                           {item.isDraft && !item.isDemo && (
@@ -300,7 +300,7 @@ export function TimelineView({
                                   e.stopPropagation();
                                   onEdit(item);
                                 }}
-                                className="text-[11px] font-semibold text-on-accent-soft underline underline-offset-2"
+                                className="text-[12px] font-semibold text-on-accent-soft underline underline-offset-2"
                               >
                                 {t('logCompleteDraftBtn')}
                               </button>
@@ -317,7 +317,7 @@ export function TimelineView({
                         )}
                       </div>
 
-                      <footer className="border-t border-subtle pt-2.5 mt-3 flex items-center gap-3 flex-wrap text-[11px] text-ink-secondary">
+                      <footer className="border-t border-subtle pt-2.5 mt-3 flex items-center gap-3 flex-wrap text-[12px] text-ink-secondary">
                         <span className="font-mono tabular-nums">
                           Air4Thai PM2.5: {item.airSnapshot.pm25 ?? '–'} µg/m³
                         </span>

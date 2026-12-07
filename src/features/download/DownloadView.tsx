@@ -37,12 +37,12 @@ export function DownloadView({ onToast }: { onToast: (msg: string) => void }) {
     <section className="panel-enter flex flex-col gap-5">
       {/* Header Banner */}
       <div className="surface-card rounded-[16px] border border-subtle p-5 lg:p-6 flex flex-col gap-2">
-        <div className="inline-flex items-center gap-2 text-on-accent-soft text-[12px] font-semibold">
+        <div className="inline-flex items-center gap-2 text-on-accent-soft text-[13px] font-semibold">
           <Smartphone className="w-4 h-4" strokeWidth={2} />
           <span>AIRTRACE Mobile · Android &amp; iPhone</span>
         </div>
-        <h2 className="text-[17px] font-bold text-ink leading-[1.4]">{t('downloadHeroTitle')}</h2>
-        <p className="text-[12.5px] leading-[1.65] text-ink-secondary max-w-2xl">
+        <h2 className="text-[20px] font-bold text-ink leading-[1.4]">{t('downloadHeroTitle')}</h2>
+        <p className="text-[14px] leading-[1.65] text-ink-secondary max-w-2xl">
           {t('downloadHeroDesc')}
         </p>
       </div>
@@ -55,8 +55,8 @@ export function DownloadView({ onToast }: { onToast: (msg: string) => void }) {
             <div className="w-11 h-11 rounded-[12px] bg-accent-soft flex items-center justify-center text-on-accent-soft">
               <Download className="w-5 h-5" strokeWidth={2} />
             </div>
-            <h3 className="text-[14px] font-bold text-ink">{t('downloadAndroidTitle')}</h3>
-            <p className="text-[12.5px] leading-[1.6] text-ink-secondary">
+            <h3 className="text-[16px] font-bold text-ink">{t('downloadAndroidTitle')}</h3>
+            <p className="text-[14px] leading-[1.6] text-ink-secondary">
               {t('downloadAndroidDesc')}
             </p>
           </div>
@@ -67,13 +67,13 @@ export function DownloadView({ onToast }: { onToast: (msg: string) => void }) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => playTapSound()}
-              className="w-full min-h-[48px] px-4 py-2.5 rounded-[10px] bg-accent text-on-accent hover:bg-accent-hover text-[12.5px] font-semibold inline-flex items-center justify-center gap-2"
+              className="w-full min-h-[48px] px-4 py-2.5 rounded-[10px] bg-accent text-on-accent hover:bg-accent-hover text-[14px] font-semibold inline-flex items-center justify-center gap-2"
             >
               <Download className="w-4 h-4" strokeWidth={2} />
               <span>{t('downloadApkBtn')}</span>
             </a>
 
-            <div className="rounded-[10px] bg-canvas border border-subtle p-3.5 text-[12px] leading-[1.65] text-ink-secondary flex flex-col gap-1">
+            <div className="rounded-[10px] bg-canvas border border-subtle p-3.5 text-[13px] leading-[1.65] text-ink-secondary flex flex-col gap-1">
               <div className="font-semibold text-ink">{t('downloadAndroidGuideTitle')}</div>
               <span>{t('downloadAndroidStep1')}</span>
               <span>{t('downloadAndroidStep2')}</span>
@@ -88,13 +88,13 @@ export function DownloadView({ onToast }: { onToast: (msg: string) => void }) {
             <div className="w-11 h-11 rounded-[12px] bg-muted flex items-center justify-center text-ink">
               <Globe className="w-5 h-5" strokeWidth={1.75} />
             </div>
-            <h3 className="text-[14px] font-bold text-ink">{t('downloadPwaTitle')}</h3>
-            <p className="text-[12.5px] leading-[1.6] text-ink-secondary">{t('downloadPwaDesc')}</p>
+            <h3 className="text-[16px] font-bold text-ink">{t('downloadPwaTitle')}</h3>
+            <p className="text-[14px] leading-[1.6] text-ink-secondary">{t('downloadPwaDesc')}</p>
           </div>
 
           <div className="flex flex-col gap-3">
             {isInstalled ? (
-              <div className="min-h-[48px] px-4 py-2.5 rounded-[10px] bg-good-bg text-good-fg text-[12.5px] font-semibold inline-flex items-center justify-center gap-2">
+              <div className="min-h-[48px] px-4 py-2.5 rounded-[10px] bg-good-bg text-good-fg text-[14px] font-semibold inline-flex items-center justify-center gap-2">
                 <CheckCircle2 className="w-4 h-4" strokeWidth={2} />
                 <span>{t('downloadPwaInstalled')}</span>
               </div>
@@ -103,7 +103,7 @@ export function DownloadView({ onToast }: { onToast: (msg: string) => void }) {
                 type="button"
                 disabled={!canInstallPrompt}
                 onClick={() => void handleInstallPwa()}
-                className="w-full min-h-[48px] px-4 py-2.5 rounded-[10px] bg-ink text-canvas hover:opacity-90 disabled:opacity-50 text-[12.5px] font-semibold inline-flex items-center justify-center gap-2"
+                className="w-full min-h-[48px] px-4 py-2.5 rounded-[10px] bg-ink text-canvas hover:opacity-90 disabled:opacity-50 text-[14px] font-semibold inline-flex items-center justify-center gap-2"
               >
                 <Smartphone className="w-4 h-4" strokeWidth={2} />
                 <span>
@@ -116,7 +116,7 @@ export function DownloadView({ onToast }: { onToast: (msg: string) => void }) {
               </button>
             )}
 
-            <div className="rounded-[10px] bg-canvas border border-subtle p-3.5 text-[12px] leading-[1.65] text-ink-secondary flex flex-col gap-1">
+            <div className="rounded-[10px] bg-canvas border border-subtle p-3.5 text-[13px] leading-[1.65] text-ink-secondary flex flex-col gap-1">
               <div className="font-semibold text-ink">{t('downloadIosGuideTitle')}</div>
               <span>{t('downloadIosStep1')}</span>
               <span>{t('downloadIosStep2')}</span>
@@ -128,9 +128,9 @@ export function DownloadView({ onToast }: { onToast: (msg: string) => void }) {
 
       {/* Feature Comparison Table */}
       <div className="surface-card rounded-[16px] border border-subtle p-5 flex flex-col gap-3">
-        <h3 className="text-[13.5px] font-bold text-ink">{t('downloadCompareTitle')}</h3>
+        <h3 className="text-[15px] font-bold text-ink">{t('downloadCompareTitle')}</h3>
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-[12px]">
+          <table className="w-full text-left border-collapse text-[13px]">
             <thead>
               <tr className="border-b border-subtle text-ink-secondary">
                 <th className="py-2.5 pr-4 font-semibold">

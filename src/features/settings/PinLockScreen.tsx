@@ -45,7 +45,7 @@ export function PinLockScreen({ expectedHash, onUnlocked }: PinLockScreenProps) 
           <div className="w-12 h-12 rounded-[14px] bg-accent-soft flex items-center justify-center text-on-accent-soft">
             <Wind className="w-6 h-6" strokeWidth={2} />
           </div>
-          <div className="inline-flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
+          <div className="inline-flex items-center gap-1.5 text-[15px] font-bold text-ink">
             <Lock className="w-4 h-4 text-accent" strokeWidth={2} />
             <span>{t('pinUnlockTitle')}</span>
           </div>
@@ -66,7 +66,7 @@ export function PinLockScreen({ expectedHash, onUnlocked }: PinLockScreenProps) 
         </div>
 
         {error && (
-          <p className="text-[12px] font-semibold text-danger-fg">{t('pinUnlockWrong')}</p>
+          <p className="text-[13px] font-semibold text-danger-fg">{t('pinUnlockWrong')}</p>
         )}
 
         <div className="grid grid-cols-3 gap-2.5 w-full">
@@ -75,7 +75,7 @@ export function PinLockScreen({ expectedHash, onUnlocked }: PinLockScreenProps) 
               key={n}
               type="button"
               onClick={() => void handlePress(n)}
-              className="min-h-[54px] rounded-[12px] bg-canvas border border-subtle hover:bg-muted active:scale-[0.96] font-mono text-[17px] font-semibold text-ink tabular-nums"
+              className="min-h-[54px] rounded-[12px] bg-canvas border border-subtle hover:bg-muted active:scale-[0.96] font-mono text-[20px] font-semibold text-ink tabular-nums"
             >
               {n}
             </button>
@@ -84,7 +84,7 @@ export function PinLockScreen({ expectedHash, onUnlocked }: PinLockScreenProps) 
           <button
             type="button"
             onClick={() => void handlePress('0')}
-            className="min-h-[54px] rounded-[12px] bg-canvas border border-subtle hover:bg-muted active:scale-[0.96] font-mono text-[17px] font-semibold text-ink tabular-nums"
+            className="min-h-[54px] rounded-[12px] bg-canvas border border-subtle hover:bg-muted active:scale-[0.96] font-mono text-[20px] font-semibold text-ink tabular-nums"
           >
             0
           </button>

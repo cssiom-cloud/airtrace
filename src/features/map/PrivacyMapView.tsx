@@ -255,7 +255,7 @@ export function PrivacyMapView({
             isDark ? '#151E1A' : '#FFFFFF'
           };color:${
             isDark ? '#EEF2EF' : '#111A16'
-          };font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;white-space:nowrap;border:1.5px solid ${
+          };font-family:'IBM Plex Sans Condensed','IBM Plex Mono',sans-serif;font-size:11px;font-weight:700;letter-spacing:-0.015em;white-space:nowrap;border:1.5px solid ${
             badge.colorHex
           };${selectedRing}box-shadow:0 3px 8px rgba(0,0,0,0.18);">
             <span style="width:7px;height:7px;border-radius:999px;background:${
@@ -345,14 +345,14 @@ export function PrivacyMapView({
     <section className="panel-enter flex flex-col gap-4">
       {pickMode && (
         <div className="rounded-[12px] bg-accent-soft border border-accent/40 px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
-          <span className="inline-flex items-center gap-2 text-[12.5px] font-semibold text-on-accent-soft">
+          <span className="inline-flex items-center gap-2 text-[14px] font-semibold text-on-accent-soft">
             <MapPin className="w-4 h-4 shrink-0" strokeWidth={2} />
             <span>{pickModeLabel || t('mapPickModeHint')}</span>
           </span>
           <button
             type="button"
             onClick={onCancelPick}
-            className="min-h-[38px] px-3 py-1 rounded-[8px] bg-card border border-subtle text-[12px] font-semibold text-ink"
+            className="min-h-[38px] px-3 py-1 rounded-[8px] bg-card border border-subtle text-[13px] font-semibold text-ink"
           >
             {t('cancel')}
           </button>
@@ -362,7 +362,7 @@ export function PrivacyMapView({
       {/* แถบชั้นข้อมูล + ตัวกรองหลายหมวด + ปุ่มล้างทั้งหมด */}
       <div className="relative z-20 surface-card rounded-[16px] border border-subtle p-3.5 flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2 text-[12px] text-ink">
+          <div className="flex items-center gap-2 text-[13px] text-ink">
             <Shield className="w-4 h-4 text-on-accent-soft shrink-0" strokeWidth={2} />
             <span>
               {t('mapPrivacyNotice')}{' '}
@@ -372,7 +372,7 @@ export function PrivacyMapView({
             </span>
           </div>
 
-          <span className="font-mono text-[11px] text-ink-secondary tabular-nums">
+          <span className="font-mono text-[12px] text-ink-secondary tabular-nums">
             {formatNumber(filteredLogs.length, lang)} {t('mapPointsCount')}
           </span>
         </div>
@@ -400,7 +400,7 @@ export function PrivacyMapView({
               playTapSound();
               setShowWeatherLayer((prev) => !prev);
             }}
-            className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] border text-[11px] font-semibold ${
+            className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] border text-[12px] font-semibold ${
               showWeatherLayer
                 ? 'bg-accent-soft text-on-accent-soft border-accent/40'
                 : 'bg-canvas text-ink-secondary border-subtle'
@@ -419,7 +419,7 @@ export function PrivacyMapView({
               playTapSound();
               setShowIncidents((prev) => !prev);
             }}
-            className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] border text-[11px] font-semibold ${
+            className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] border text-[12px] font-semibold ${
               showIncidents
                 ? 'bg-accent-soft text-on-accent-soft border-accent/40'
                 : 'bg-canvas text-ink-secondary border-subtle'
@@ -437,7 +437,7 @@ export function PrivacyMapView({
               playTapSound();
               setShowWindCone((prev) => !prev);
             }}
-            className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] border text-[11px] font-semibold ${
+            className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] border text-[12px] font-semibold ${
               showWindCone
                 ? 'bg-accent-soft text-on-accent-soft border-accent/40'
                 : 'bg-canvas text-ink-secondary border-subtle'
@@ -456,7 +456,7 @@ export function PrivacyMapView({
                 setTappedWeatherPins([]);
                 if (selectedWeather?.isCustomSpot) setSelectedWeather(null);
               }}
-              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] bg-muted text-ink hover:bg-danger-bg hover:text-danger-fg text-[11px] font-semibold"
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] bg-muted text-ink hover:bg-danger-bg hover:text-danger-fg text-[12px] font-semibold"
             >
               <RotateCcw className="w-3.5 h-3.5" strokeWidth={2} />
               <span>
@@ -475,7 +475,7 @@ export function PrivacyMapView({
           {/* คำแนะนำแตะจุดไหนก็ได้เพื่อเช็กสภาพอากาศ */}
           {showWeatherLayer && !pickMode && (
             <div className="pointer-events-none absolute top-3 left-3 right-14 z-[400]">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full floating-panel border border-subtle text-[11px] font-medium text-ink">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full floating-panel border border-subtle text-[12px] font-medium text-ink">
                 <Compass className="w-3.5 h-3.5 text-on-accent-soft shrink-0" strokeWidth={2} />
                 <span className="truncate">
                   {loadingTapPoint
@@ -526,11 +526,11 @@ export function PrivacyMapView({
             <div className="surface-card rounded-[16px] border border-subtle p-4 flex flex-col gap-3 stagger-card">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="text-[11px] font-semibold text-ink-secondary inline-flex items-center gap-1">
+                  <div className="text-[12px] font-semibold text-ink-secondary inline-flex items-center gap-1">
                     <CloudSun className="w-3.5 h-3.5 text-on-accent-soft" strokeWidth={2} />
                     <span>{t('mapWeatherLayer')}</span>
                   </div>
-                  <h3 className="text-[13.5px] font-bold text-ink mt-0.5 leading-[1.4]">
+                  <h3 className="text-[15px] font-bold text-ink mt-0.5 leading-[1.4]">
                     {lang === 'th' ? activeWeather.nameTh : activeWeather.nameEn}
                   </h3>
                 </div>
@@ -538,7 +538,7 @@ export function PrivacyMapView({
                   const badge = getAirQualityBadge(activeWeather.pm25, lang);
                   return (
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${badge.badgeClass}`}
+                      className={`px-2.5 py-0.5 rounded-full text-[12px] font-semibold shrink-0 ${badge.badgeClass}`}
                     >
                       {badge.shortText}
                     </span>
@@ -546,29 +546,29 @@ export function PrivacyMapView({
                 })()}
               </div>
 
-              <p className="text-[12px] leading-[1.55] text-ink">
+              <p className="text-[13px] leading-[1.55] text-ink">
                 {getAirQualityBadge(activeWeather.pm25, lang).verdict}
               </p>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div className="rounded-[10px] bg-canvas border border-subtle p-2.5">
-                  <div className="text-[10.5px] text-ink-secondary">PM2.5 / PM10</div>
-                  <div className="font-mono text-[13.5px] font-bold text-ink tabular-nums mt-0.5">
+                  <div className="text-[11px] text-ink-secondary">PM2.5 / PM10</div>
+                  <div className="font-mono text-[15px] font-bold text-ink tabular-nums mt-0.5">
                     {activeWeather.pm25 ?? '–'} / {activeWeather.pm10 ?? '–'}{' '}
-                    <span className="text-[10.5px] font-normal text-ink-secondary">µg/m³</span>
+                    <span className="text-[11px] font-normal text-ink-secondary">µg/m³</span>
                   </div>
                 </div>
 
                 <div className="rounded-[10px] bg-canvas border border-subtle p-2.5">
-                  <div className="text-[10.5px] text-ink-secondary">
+                  <div className="text-[11px] text-ink-secondary">
                     {describeWeatherCode(activeWeather.weatherCode, lang)}
                   </div>
-                  <div className="flex items-center gap-2 font-mono text-[12.5px] font-bold text-ink tabular-nums mt-0.5">
+                  <div className="flex items-center gap-2 font-mono text-[14px] font-bold text-ink tabular-nums mt-0.5">
                     <span className="inline-flex items-center gap-0.5">
                       <Thermometer className="w-3.5 h-3.5 text-ink-secondary" />
                       {activeWeather.tempC ?? '–'}°C
                     </span>
-                    <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-ink-secondary">
+                    <span className="inline-flex items-center gap-0.5 text-[12px] font-medium text-ink-secondary">
                       <Droplets className="w-3 h-3" />
                       {activeWeather.humidityPct ?? '–'}%
                     </span>
@@ -577,7 +577,7 @@ export function PrivacyMapView({
               </div>
 
               {activeWeather.wind && (
-                <div className="rounded-[10px] bg-accent-soft/65 border border-subtle px-3 py-2 flex items-center justify-between text-[12px]">
+                <div className="rounded-[10px] bg-accent-soft/65 border border-subtle px-3 py-2 flex items-center justify-between text-[13px]">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-on-accent-soft">
                     <Wind className="w-4 h-4" strokeWidth={2} />
                     <span>
@@ -586,7 +586,7 @@ export function PrivacyMapView({
                       {formatWindDirection(activeWeather.wind.directionDeg, lang).label}
                     </span>
                   </span>
-                  <span className="font-mono text-[11px] font-semibold text-ink tabular-nums">
+                  <span className="font-mono text-[12px] font-semibold text-ink tabular-nums">
                     {activeWeather.wind.speedKmh} {t('kmhUnit')}
                   </span>
                 </div>
@@ -598,19 +598,19 @@ export function PrivacyMapView({
           <div className="surface-card rounded-[16px] border border-subtle p-4 flex-1 flex flex-col justify-between gap-4">
             {activeLog ? (
               <div className="flex flex-col gap-3">
-                <div className="text-[11px] font-semibold text-ink-secondary">
+                <div className="text-[12px] font-semibold text-ink-secondary">
                   {t('mapZoneTitle')}
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-muted text-ink text-[12px] font-semibold">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-muted text-ink text-[13px] font-semibold">
                     <span
                       className={`w-2 h-2 rounded-full ${CATEGORY_MAP[activeLog.category].barClass}`}
                     />
                     {t(CATEGORY_MAP[activeLog.category].labelKey)}
                   </span>
                   <span
-                    className="px-2 py-0.5 rounded-[6px] border border-subtle font-mono text-[11px] font-semibold tabular-nums"
+                    className="px-2 py-0.5 rounded-[6px] border border-subtle font-mono text-[12px] font-semibold tabular-nums"
                     style={{ color: getSeverityColorVar(activeLog.severity) }}
                   >
                     {t('sevShort')} {activeLog.severity}/5
@@ -618,19 +618,19 @@ export function PrivacyMapView({
                 </div>
 
                 <div>
-                  <div className="text-[13.5px] font-bold text-ink">{activeLog.areaLabel}</div>
-                  <div className="font-mono text-[11px] text-ink-secondary tabular-nums mt-0.5">
+                  <div className="text-[15px] font-bold text-ink">{activeLog.areaLabel}</div>
+                  <div className="font-mono text-[12px] text-ink-secondary tabular-nums mt-0.5">
                     {formatRelativeDateTime(activeLog.createdAt, lang)} ·{' '}
                     {formatBlurredCoords(activeLog.blurredLat, activeLog.blurredLng)}
                   </div>
                 </div>
 
-                <p className="text-[12.5px] leading-[1.6] text-ink">{activeLog.notes}</p>
+                <p className="text-[14px] leading-[1.6] text-ink">{activeLog.notes}</p>
 
                 <button
                   type="button"
                   onClick={() => onInspectIncident(activeLog)}
-                  className="min-h-[42px] px-3.5 py-2 rounded-[8px] bg-canvas border border-subtle hover:bg-muted text-[12px] font-semibold text-ink text-left flex items-center justify-between"
+                  className="min-h-[42px] px-3.5 py-2 rounded-[8px] bg-canvas border border-subtle hover:bg-muted text-[13px] font-semibold text-ink text-left flex items-center justify-between"
                 >
                   <span>
                     {t('detailTitle')} #{activeLog.shortCode}
@@ -639,13 +639,13 @@ export function PrivacyMapView({
                 </button>
               </div>
             ) : (
-              <p className="text-[12.5px] text-ink-secondary leading-[1.6]">{t('mapZoneEmpty')}</p>
+              <p className="text-[14px] text-ink-secondary leading-[1.6]">{t('mapZoneEmpty')}</p>
             )}
 
             <button
               type="button"
               onClick={() => onOpenTimelineCategory(selectedCategories)}
-              className="w-full min-h-[44px] px-4 py-2 rounded-[10px] bg-ink text-canvas hover:opacity-90 text-[12.5px] font-semibold flex items-center justify-center gap-1.5"
+              className="w-full min-h-[44px] px-4 py-2 rounded-[10px] bg-ink text-canvas hover:opacity-90 text-[14px] font-semibold flex items-center justify-center gap-1.5"
             >
               <span>{t('mapViewInTimeline')}</span>
               <ArrowRight className="w-4 h-4" strokeWidth={2} />

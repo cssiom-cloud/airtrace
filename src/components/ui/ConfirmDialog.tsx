@@ -52,7 +52,7 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={handleClose}
-            className="min-h-[44px] px-4 py-2 rounded-[8px] border border-subtle bg-card text-ink text-[12.5px] font-semibold hover:bg-muted active:scale-[0.97]"
+            className="min-h-[44px] px-4 py-2 rounded-[8px] border border-subtle bg-card text-ink text-[14px] font-semibold hover:bg-muted active:scale-[0.97]"
           >
             {t('cancel')}
           </button>
@@ -60,7 +60,7 @@ export function ConfirmDialog({
             type="button"
             disabled={!canConfirm}
             onClick={handleConfirm}
-            className={`min-h-[44px] px-4 py-2 rounded-[8px] text-[12.5px] font-semibold active:scale-[0.97] disabled:opacity-45 disabled:pointer-events-none ${
+            className={`min-h-[44px] px-4 py-2 rounded-[8px] text-[14px] font-semibold active:scale-[0.97] disabled:opacity-45 disabled:pointer-events-none ${
               destructive
                 ? 'bg-danger-solid text-on-danger hover:opacity-90'
                 : 'bg-accent text-on-accent hover:bg-accent-hover'
@@ -72,10 +72,10 @@ export function ConfirmDialog({
       }
     >
       <div className="flex flex-col gap-3">
-        <p className="text-[12.5px] leading-[1.65] text-ink-secondary">{description}</p>
+        <p className="text-[14px] leading-[1.65] text-ink-secondary">{description}</p>
         {requireTypedWord && (
           <div className="flex flex-col gap-1.5">
-            <label className="text-[12px] font-semibold text-ink">
+            <label className="text-[13px] font-semibold text-ink">
               {typedPrompt || requireTypedWord}
             </label>
             <input
@@ -83,7 +83,7 @@ export function ConfirmDialog({
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
               placeholder={requireTypedWord}
-              className="w-full min-h-[44px] px-3 py-2 rounded-[8px] bg-card border border-subtle text-[12.5px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
+              className="w-full min-h-[44px] px-3 py-2 rounded-[8px] bg-card border border-subtle text-[14px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
             />
           </div>
         )}

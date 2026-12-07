@@ -84,10 +84,10 @@ export function SymptomsGuideView({ onOpenLogWithSymptom }: SymptomsGuideViewPro
             <HeartPulse className="w-5 h-5" strokeWidth={2} />
           </div>
           <div>
-            <h2 className="text-[14px] font-bold text-ink leading-[1.4]">
+            <h2 className="text-[16px] font-bold text-ink leading-[1.4]">
               {t('pageTitleSymptoms')}
             </h2>
-            <p className="text-[12px] leading-[1.6] text-ink-secondary mt-0.5">
+            <p className="text-[13px] leading-[1.6] text-ink-secondary mt-0.5">
               {lang === 'th'
                 ? 'แนวทางปฏิบัติเบื้องต้นเมื่อเจอฝุ่น ควัน หรือกลิ่นสารเคมี ไม่ใช่คำวินิจฉัยแพทย์ หากหายใจติดขัดให้รีบขอความช่วยเหลือทันที'
                 : 'Practical first-response guide for smoke, dust, or fume exposure. Seek emergency care immediately if breathing is difficult.'}
@@ -97,7 +97,7 @@ export function SymptomsGuideView({ onOpenLogWithSymptom }: SymptomsGuideViewPro
 
         <a
           href="tel:1669"
-          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-[10px] bg-danger-solid text-on-danger hover:opacity-90 active:scale-[0.97] text-[12px] font-semibold shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-[10px] bg-danger-solid text-on-danger hover:opacity-90 active:scale-[0.97] text-[13px] font-semibold shrink-0"
         >
           <PhoneCall className="w-4 h-4" strokeWidth={2} />
           <span>{t('healthCall1669')}</span>
@@ -121,7 +121,7 @@ export function SymptomsGuideView({ onOpenLogWithSymptom }: SymptomsGuideViewPro
                   ? 'ค้นหาอาการ เช่น แสบตา, ไอ, เวียนหัว, ผื่นคัน...'
                   : 'Search symptoms, e.g. eyes, cough, dizzy...'
               }
-              className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-[10px] bg-canvas border border-subtle text-[12.5px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
+              className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-[10px] bg-canvas border border-subtle text-[14px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
             />
           </div>
 
@@ -133,7 +133,7 @@ export function SymptomsGuideView({ onOpenLogWithSymptom }: SymptomsGuideViewPro
               playTapSound();
               setUrgentOnly((prev) => !prev);
             }}
-            className={`inline-flex items-center gap-2 min-h-[42px] px-3.5 py-2 rounded-[10px] border text-[12px] font-semibold active:scale-[0.97] ${
+            className={`inline-flex items-center gap-2 min-h-[42px] px-3.5 py-2 rounded-[10px] border text-[13px] font-semibold active:scale-[0.97] ${
               urgentOnly
                 ? 'bg-danger-bg text-danger-fg border-danger-solid/40'
                 : 'bg-card text-ink border-subtle hover:bg-muted'
@@ -194,11 +194,11 @@ export function SymptomsGuideView({ onOpenLogWithSymptom }: SymptomsGuideViewPro
                 ) : (
                   <div className="h-[72px] px-4 bg-muted/65 border-b border-subtle flex items-center justify-between gap-2">
                     <span
-                      className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold ${u.className}`}
+                      className={`inline-flex items-center px-2.5 py-1 rounded-full text-[12px] font-semibold ${u.className}`}
                     >
                       {lang === 'th' ? u.labelTh : u.labelEn}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[10.5px] text-ink-muted">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-ink-muted">
                       <ImageIcon className="w-3.5 h-3.5" strokeWidth={1.75} />
                       <span>{lang === 'th' ? 'พื้นที่รูปประกอบอาการ' : 'Illustration slot'}</span>
                     </span>
@@ -209,26 +209,26 @@ export function SymptomsGuideView({ onOpenLogWithSymptom }: SymptomsGuideViewPro
                   <div>
                     {item.imageUrl && (
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold mb-2 ${u.className}`}
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-semibold mb-2 ${u.className}`}
                       >
                         {lang === 'th' ? u.labelTh : u.labelEn}
                       </span>
                     )}
-                    <h3 className="text-[14px] font-bold text-ink leading-[1.45]">
+                    <h3 className="text-[16px] font-bold text-ink leading-[1.45]">
                       {lang === 'th' ? item.titleTh : item.titleEn}
                     </h3>
-                    <p className="text-[12px] leading-[1.6] text-ink-secondary mt-1">
+                    <p className="text-[13px] leading-[1.6] text-ink-secondary mt-1">
                       {lang === 'th' ? item.shortDescTh : item.shortDescEn}
                     </p>
                   </div>
 
                   {/* ควรทำทันที */}
                   <div className="rounded-[12px] bg-accent-soft/55 border border-subtle p-3 flex flex-col gap-1.5">
-                    <div className="text-[12px] font-bold text-on-accent-soft inline-flex items-center gap-1.5">
+                    <div className="text-[13px] font-bold text-on-accent-soft inline-flex items-center gap-1.5">
                       <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={2} />
                       <span>{lang === 'th' ? 'ควรทำทันที' : 'What to do right away'}</span>
                     </div>
-                    <ul className="flex flex-col gap-1 text-[12px] leading-[1.6] text-ink">
+                    <ul className="flex flex-col gap-1 text-[13px] leading-[1.6] text-ink">
                       {steps.map((s) => (
                         <li key={s} className="flex items-start gap-2">
                           <span className="text-on-accent-soft font-bold">·</span>
@@ -240,11 +240,11 @@ export function SymptomsGuideView({ onOpenLogWithSymptom }: SymptomsGuideViewPro
 
                   {/* ควรหลีกเลี่ยง */}
                   <div className="flex flex-col gap-1">
-                    <div className="text-[11px] font-bold text-ink-secondary inline-flex items-center gap-1.5">
+                    <div className="text-[12px] font-bold text-ink-secondary inline-flex items-center gap-1.5">
                       <Ban className="w-3.5 h-3.5" strokeWidth={2} />
                       <span>{lang === 'th' ? 'สิ่งที่ควรหลีกเลี่ยง' : 'Avoid doing'}</span>
                     </div>
-                    <ul className="flex flex-col gap-1 text-[12px] leading-[1.55] text-ink-secondary">
+                    <ul className="flex flex-col gap-1 text-[13px] leading-[1.55] text-ink-secondary">
                       {avoids.map((a) => (
                         <li key={a}>· {a}</li>
                       ))}
@@ -253,7 +253,7 @@ export function SymptomsGuideView({ onOpenLogWithSymptom }: SymptomsGuideViewPro
 
                   {/* สัญญาณอันตราย */}
                   <div className="rounded-[10px] bg-danger-bg/75 border border-danger-solid/25 p-3 flex flex-col gap-1">
-                    <div className="text-[11px] font-bold text-danger-fg inline-flex items-center gap-1.5">
+                    <div className="text-[12px] font-bold text-danger-fg inline-flex items-center gap-1.5">
                       <ShieldAlert className="w-4 h-4 shrink-0" strokeWidth={2} />
                       <span>
                         {lang === 'th'
@@ -261,7 +261,7 @@ export function SymptomsGuideView({ onOpenLogWithSymptom }: SymptomsGuideViewPro
                           : 'Red flags — seek medical care'}
                       </span>
                     </div>
-                    <ul className="flex flex-col gap-1 text-[11px] leading-[1.55] text-danger-fg">
+                    <ul className="flex flex-col gap-1 text-[12px] leading-[1.55] text-danger-fg">
                       {warns.map((w) => (
                         <li key={w}>· {w}</li>
                       ))}
@@ -273,7 +273,7 @@ export function SymptomsGuideView({ onOpenLogWithSymptom }: SymptomsGuideViewPro
                     {gear.map((g) => (
                       <span
                         key={g}
-                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[6px] bg-canvas border border-subtle text-[11px] text-ink-secondary"
+                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[6px] bg-canvas border border-subtle text-[12px] text-ink-secondary"
                       >
                         <Shield className="w-3 h-3 text-on-accent-soft" strokeWidth={2} />
                         {g}
@@ -290,7 +290,7 @@ export function SymptomsGuideView({ onOpenLogWithSymptom }: SymptomsGuideViewPro
                     playTapSound();
                     onOpenLogWithSymptom(item.symptomKey);
                   }}
-                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-[8px] bg-card border border-subtle hover:bg-muted active:scale-[0.97] text-[12px] font-semibold text-ink"
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-[8px] bg-card border border-subtle hover:bg-muted active:scale-[0.97] text-[13px] font-semibold text-ink"
                 >
                   <Plus className="w-4 h-4 text-on-accent-soft" strokeWidth={2} />
                   <span>
@@ -301,7 +301,7 @@ export function SymptomsGuideView({ onOpenLogWithSymptom }: SymptomsGuideViewPro
                 {item.call1669 && (
                   <a
                     href="tel:1669"
-                    className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-[8px] bg-danger-solid text-on-danger text-[11px] font-semibold"
+                    className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-[8px] bg-danger-solid text-on-danger text-[12px] font-semibold"
                   >
                     <PhoneCall className="w-3.5 h-3.5" strokeWidth={2} />
                     <span>1669</span>
