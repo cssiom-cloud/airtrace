@@ -122,7 +122,7 @@ export function CustomSelect<T extends string = string>({
           setOpen((prev) => !prev);
           setQuery('');
         }}
-        className={`w-full min-h-[42px] px-3 py-2 rounded-[10px] bg-card border text-[13px] font-semibold text-ink flex items-center justify-between gap-2 hover:bg-muted/70 active:scale-[0.985] transition-all duration-150 ${
+        className={`w-full min-h-[42px] px-3 py-2 rounded-[10px] bg-card border text-[12px] font-semibold text-ink flex items-center justify-between gap-2 hover:bg-muted/70 active:scale-[0.985] transition-all duration-150 ${
           open ? 'border-accent ring-2 ring-accent/20' : 'border-subtle'
         }`}
       >
@@ -163,14 +163,14 @@ export function CustomSelect<T extends string = string>({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={searchPlaceholder}
-                  className="w-full min-h-[38px] pl-8 pr-2.5 py-1 rounded-[8px] bg-canvas border border-subtle text-[13px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
+                  className="w-full min-h-[38px] pl-8 pr-2.5 py-1 rounded-[8px] bg-canvas border border-subtle text-[12px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
                 />
               </div>
             )}
 
             <div className="max-h-[250px] overflow-y-auto flex flex-col gap-0.5">
               {filteredOptions.length === 0 ? (
-                <div className="px-3 py-3 text-[12px] text-ink-muted text-center">ไม่พบตัวเลือก</div>
+                <div className="px-3 py-3 text-[11px] text-ink-muted text-center">ไม่พบตัวเลือก</div>
               ) : (
                 filteredOptions.map((opt) => {
                   const active = opt.value === value;
@@ -192,9 +192,9 @@ export function CustomSelect<T extends string = string>({
                       }`}
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="text-[13px] leading-[1.45] truncate">{opt.label}</div>
+                        <div className="text-[12px] leading-[1.45] truncate">{opt.label}</div>
                         {opt.sublabel && (
-                          <div className="text-[11px] text-ink-secondary truncate">
+                          <div className="text-[10.5px] text-ink-secondary truncate">
                             {opt.sublabel}
                           </div>
                         )}

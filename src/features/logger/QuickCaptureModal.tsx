@@ -140,7 +140,7 @@ export function QuickCaptureModal({
           type="button"
           disabled={busy}
           onClick={() => void handleQuickSave()}
-          className="w-full min-h-[48px] px-4 py-2.5 rounded-[10px] bg-accent text-on-accent hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50 text-[15px] font-semibold flex items-center justify-center gap-2"
+          className="w-full min-h-[48px] px-4 py-2.5 rounded-[10px] bg-accent text-on-accent hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50 text-[13.5px] font-semibold flex items-center justify-center gap-2"
         >
           <Zap className="w-4 h-4" strokeWidth={2.2} />
           <span>{t('logSaveDraftBtn')}</span>
@@ -159,7 +159,7 @@ export function QuickCaptureModal({
                   playTapSound();
                   setCategory(cat);
                 }}
-                className={`min-h-[40px] px-3 py-1.5 rounded-[8px] border text-[13px] font-semibold ${
+                className={`min-h-[40px] px-3 py-1.5 rounded-[8px] border text-[12px] font-semibold ${
                   active
                     ? 'bg-ink text-canvas border-ink'
                     : 'bg-card text-ink border-subtle hover:bg-muted'
@@ -187,7 +187,7 @@ export function QuickCaptureModal({
               alt="Quick evidence"
               className="w-full h-[180px] object-cover rounded-[8px] media-frame"
             />
-            <div className="mt-2 flex items-center justify-between text-[12px] text-on-accent-soft">
+            <div className="mt-2 flex items-center justify-between text-[11px] text-on-accent-soft">
               <span className="inline-flex items-center gap-1 font-medium">
                 <ShieldCheck className="w-4 h-4" strokeWidth={2} />
                 {lang === 'th' ? 'ลบตำแหน่งจริงออกจากรูปแล้ว' : 'GPS stripped from photo'}
@@ -209,7 +209,7 @@ export function QuickCaptureModal({
             className="w-full min-h-[120px] rounded-[12px] border border-dashed border-strong bg-card hover:bg-muted flex flex-col items-center justify-center gap-2 text-ink"
           >
             <Camera className="w-7 h-7 text-accent" strokeWidth={1.75} />
-            <span className="text-[14px] font-semibold">{t('logPhotoAdd')}</span>
+            <span className="text-[12.5px] font-semibold">{t('logPhotoAdd')}</span>
           </button>
         )}
 
@@ -222,7 +222,7 @@ export function QuickCaptureModal({
               ? 'โน้ตสั้นๆ (ไม่บังคับ) เช่น ควันดำท้ายซอย...'
               : 'Short note (optional)...'
           }
-          className="w-full min-h-[44px] px-3 py-2 rounded-[8px] bg-card border border-subtle text-[14px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
+          className="w-full min-h-[44px] px-3 py-2 rounded-[8px] bg-card border border-subtle text-[12.5px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
         />
       </div>
     </Modal>

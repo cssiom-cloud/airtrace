@@ -165,12 +165,12 @@ export function DashboardView({
           <section className="surface-card stagger-card rounded-[18px] border border-accent/35 bg-accent-soft/35 p-4 flex flex-col gap-3">
             <div className="flex items-start justify-between gap-2 flex-wrap">
               <div>
-                <h2 className="text-[15px] font-bold text-ink leading-[1.4]">
+                <h2 className="text-[13.5px] font-bold text-ink leading-[1.4]">
                   {lang === 'th'
                     ? 'พร้อมใช้งานจริง — ระบุตำแหน่งและปรับตั้งค่าได้เลย'
                     : 'Clean workspace ready — set your area & preferences'}
                 </h2>
-                <p className="text-[13px] leading-[1.55] text-ink-secondary mt-0.5">
+                <p className="text-[12px] leading-[1.55] text-ink-secondary mt-0.5">
                   {userLocation
                     ? lang === 'th'
                       ? `พื้นที่ปัจจุบัน: ${userLocation.label} (เบลอ ~${blurRadiusM} ม.) · ยังไม่มีบันทึกเหตุการณ์ในเครื่อง`
@@ -190,7 +190,7 @@ export function DashboardView({
                   playTapSound();
                   onDetectLocation();
                 }}
-                className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[10px] bg-accent text-on-accent hover:bg-accent-hover disabled:opacity-60 active:scale-[0.97] text-[13px] font-semibold"
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[10px] bg-accent text-on-accent hover:bg-accent-hover disabled:opacity-60 active:scale-[0.97] text-[12px] font-semibold"
               >
                 <Crosshair className={`w-4 h-4 ${locatingUser ? 'animate-spin' : ''}`} strokeWidth={2} />
                 <span>
@@ -208,7 +208,7 @@ export function DashboardView({
                   playTapSound();
                   onPickLocationOnMap();
                 }}
-                className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[10px] bg-card border border-subtle hover:bg-muted active:scale-[0.97] text-[13px] font-semibold text-ink"
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[10px] bg-card border border-subtle hover:bg-muted active:scale-[0.97] text-[12px] font-semibold text-ink"
               >
                 <MapPin className="w-4 h-4 text-on-accent-soft" strokeWidth={2} />
                 <span>{lang === 'th' ? 'เลือกพื้นที่บนแผนที่' : 'Pick area on map'}</span>
@@ -220,7 +220,7 @@ export function DashboardView({
                   playTapSound();
                   onOpenSettings();
                 }}
-                className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[10px] bg-card border border-subtle hover:bg-muted active:scale-[0.97] text-[13px] font-semibold text-ink"
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[10px] bg-card border border-subtle hover:bg-muted active:scale-[0.97] text-[12px] font-semibold text-ink"
               >
                 <Settings className="w-4 h-4 text-ink-secondary" strokeWidth={1.85} />
                 <span>{lang === 'th' ? 'ปรับตั้งค่าแอป' : 'App settings'}</span>
@@ -233,10 +233,10 @@ export function DashboardView({
         <article className="surface-card stagger-card rounded-[18px] border border-subtle p-4 lg:p-5">
           <header className="flex items-start justify-between gap-2 mb-3 flex-wrap">
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-[15px] font-semibold leading-[1.45] text-ink">
+              <h2 className="text-[13.5px] font-semibold leading-[1.45] text-ink">
                 {t('airTitle')}
               </h2>
-              <span className="px-2 py-0.5 rounded-[6px] bg-muted border border-subtle font-mono text-[11px] font-medium text-ink-secondary">
+              <span className="px-2 py-0.5 rounded-[6px] bg-muted border border-subtle font-mono text-[10.5px] font-medium text-ink-secondary">
                 {t('airBadge')}
               </span>
             </div>
@@ -248,21 +248,21 @@ export function DashboardView({
                 playTapSound();
                 onRefreshAir();
               }}
-              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] bg-canvas border border-subtle text-[13px] font-semibold text-ink hover:bg-muted active:scale-[0.97]"
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] bg-canvas border border-subtle text-[12px] font-semibold text-ink hover:bg-muted active:scale-[0.97]"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 text-ink-secondary ${airLoading ? 'animate-spin' : ''}`}
                 strokeWidth={2}
               />
               <span>{airLoading ? t('airUpdating') : t('airRefresh')}</span>
-              <span className="font-mono text-[12px] text-ink-secondary tabular-nums">
+              <span className="font-mono text-[11px] text-ink-secondary tabular-nums">
                 {formatTimeShort(airSnapshot.fetchedAt, lang)}
               </span>
             </button>
           </header>
 
           {airError && (
-            <div className="mb-3 px-3 py-2 rounded-[8px] bg-warn-bg text-warn-fg text-[12px] flex items-center justify-between gap-2">
+            <div className="mb-3 px-3 py-2 rounded-[8px] bg-warn-bg text-warn-fg text-[11px] flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5">
                 <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={2} />
                 <span>{t('airErrorMsg')}</span>
@@ -286,14 +286,14 @@ export function DashboardView({
             <div className="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-4 items-center border-y border-subtle py-4">
               <div className="sm:pr-5 flex flex-col gap-2">
                 <div className="flex items-baseline gap-1.5">
-                  <span className="font-mono text-[38px] lg:text-[44px] font-bold leading-[1.1] tracking-[-0.02em] text-ink tabular-nums">
+                  <span className="font-mono text-[30px] lg:text-[36px] font-bold leading-[1.1] tracking-[-0.02em] text-ink tabular-nums">
                     {effectivePm25 !== null ? formatNumber(effectivePm25, lang) : '–'}
                   </span>
-                  <span className="font-mono text-[12px] text-ink-secondary">µg/m³ PM2.5</span>
+                  <span className="font-mono text-[11px] text-ink-secondary">µg/m³ PM2.5</span>
                 </div>
                 <div>
                   <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-semibold ${aqi.badgeClass}`}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${aqi.badgeClass}`}
                   >
                     <span className={`w-1.5 h-1.5 rounded-full ${aqi.dotClass}`} aria-hidden="true" />
                     <span>{t(aqi.labelKey)}</span>
@@ -304,7 +304,7 @@ export function DashboardView({
               <div className="sm:pl-5 sm:border-l border-subtle flex flex-col gap-2.5 min-w-0">
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[12px] leading-[1.4] text-ink-secondary">
+                    <span className="text-[11px] leading-[1.4] text-ink-secondary">
                       {t('airStationLabel')}
                     </span>
                     <button
@@ -314,7 +314,7 @@ export function DashboardView({
                         playTapSound();
                         onDetectLocation();
                       }}
-                      className="inline-flex items-center gap-1 text-[12px] font-semibold text-on-accent-soft hover:underline"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-on-accent-soft hover:underline"
                     >
                       <Crosshair className={`w-3.5 h-3.5 ${locatingUser ? 'animate-spin' : ''}`} strokeWidth={2} />
                       <span>{lang === 'th' ? 'ใช้ตำแหน่งฉัน' : 'My GPS'}</span>
@@ -330,10 +330,10 @@ export function DashboardView({
                   />
                 </div>
 
-                <div className="flex items-center gap-3 flex-wrap font-mono text-[12px] text-ink-secondary tabular-nums">
+                <div className="flex items-center gap-3 flex-wrap font-mono text-[11px] text-ink-secondary tabular-nums">
                   <span>PM10: {effectivePm10 !== null ? `${effectivePm10} µg/m³` : '–'}</span>
                   {liveWeather?.tempC !== null && liveWeather && (
-                    <span className="inline-flex items-center gap-1 font-sans text-[12px] text-ink">
+                    <span className="inline-flex items-center gap-1 font-sans text-[11px] text-ink">
                       <Thermometer className="w-3.5 h-3.5 text-ink-secondary" />
                       {liveWeather.tempC}°C · {describeWeatherCode(liveWeather.weatherCode, lang)}
                     </span>
@@ -345,7 +345,7 @@ export function DashboardView({
                     </span>
                   )}
                   {effectiveWind && windInfo && (
-                    <span className="font-sans text-[12px] text-ink-secondary">
+                    <span className="font-sans text-[11px] text-ink-secondary">
                       {t('airWindLabel')}: {windInfo.arrow} {windInfo.label} (
                       <span className="font-mono tabular-nums">
                         {effectiveWind.speedKmh} {t('kmhUnit')}
@@ -358,7 +358,7 @@ export function DashboardView({
             </div>
           )}
 
-          <div className="pt-2.5 flex items-center justify-between gap-2 flex-wrap text-[12px]">
+          <div className="pt-2.5 flex items-center justify-between gap-2 flex-wrap text-[11px]">
             <span className="font-medium text-ink">{verdict.verdict}</span>
             <span className="text-ink-muted">{sourceLabelMap[airSnapshot.source]}</span>
           </div>
@@ -375,7 +375,7 @@ export function DashboardView({
               playTapSound();
               onOpenLog();
             }}
-            className="min-h-[48px] px-3.5 py-2.5 rounded-[12px] bg-accent text-on-accent text-[14px] font-semibold flex items-center justify-center gap-1.5 active:scale-[0.98]"
+            className="min-h-[48px] px-3.5 py-2.5 rounded-[12px] bg-accent text-on-accent text-[12.5px] font-semibold flex items-center justify-center gap-1.5 active:scale-[0.98]"
           >
             <span>+ {t('logIncidentBtn')}</span>
           </button>
@@ -385,7 +385,7 @@ export function DashboardView({
               playTapSound();
               onOpenQuickCapture();
             }}
-            className="min-h-[48px] px-3.5 py-2.5 rounded-[12px] bg-card border border-subtle text-ink text-[14px] font-semibold flex items-center justify-center gap-1.5 active:scale-[0.98]"
+            className="min-h-[48px] px-3.5 py-2.5 rounded-[12px] bg-card border border-subtle text-ink text-[12.5px] font-semibold flex items-center justify-center gap-1.5 active:scale-[0.98]"
           >
             <Zap className="w-4 h-4 text-on-accent-soft" strokeWidth={2} />
             <span>{t('quickCaptureBtn')}</span>
@@ -399,26 +399,26 @@ export function DashboardView({
         >
           <div className="grid grid-cols-3 gap-3 pb-3 border-b border-subtle">
             <div>
-              <div className="text-[12px] text-ink-secondary leading-[1.45]">
+              <div className="text-[11px] text-ink-secondary leading-[1.45]">
                 {t('statsTotalLabel')}
               </div>
-              <div className="font-mono text-[24px] font-bold text-ink tabular-nums mt-0.5">
+              <div className="font-mono text-[20px] font-bold text-ink tabular-nums mt-0.5">
                 {formatNumber(stats.total, lang)}
               </div>
             </div>
             <div className="border-l border-subtle pl-3">
-              <div className="text-[12px] text-ink-secondary leading-[1.45]">
+              <div className="text-[11px] text-ink-secondary leading-[1.45]">
                 {t('statsAvgSeverity')}
               </div>
-              <div className="font-mono text-[24px] font-bold text-ink tabular-nums mt-0.5">
+              <div className="font-mono text-[20px] font-bold text-ink tabular-nums mt-0.5">
                 {stats.total > 0 ? `${formatNumber(stats.avgSeverity, lang, 1)}/5` : '–'}
               </div>
             </div>
             <div className="border-l border-subtle pl-3">
-              <div className="text-[12px] text-ink-secondary leading-[1.45]">
+              <div className="text-[11px] text-ink-secondary leading-[1.45]">
                 {stats.draftCount > 0 ? t('statsDraftCount') : t('statsTopCategory')}
               </div>
-              <div className="text-[14px] font-bold text-ink mt-1.5 leading-[1.4] truncate">
+              <div className="text-[12.5px] font-bold text-ink mt-1.5 leading-[1.4] truncate">
                 {stats.draftCount > 0
                   ? `${formatNumber(stats.draftCount, lang)}`
                   : stats.topCategory
@@ -430,7 +430,7 @@ export function DashboardView({
 
           {/* 5-Category Stacked Bar */}
           <div className="flex flex-col gap-2">
-            <div className="text-[13px] font-semibold text-ink">{t('statsCategoriesTitle')}</div>
+            <div className="text-[12px] font-semibold text-ink">{t('statsCategoriesTitle')}</div>
             <div
               className="w-full h-2.5 rounded-full bg-muted overflow-hidden flex divide-x-2 divide-card"
               role="img"
@@ -448,7 +448,7 @@ export function DashboardView({
                 );
               })}
             </div>
-            <div className="flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-ink-secondary tabular-nums">
+            <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-ink-secondary tabular-nums">
               {POLLUTION_CATEGORIES.map((cat) => (
                 <span key={cat} className="inline-flex items-center gap-1.5">
                   <span
@@ -465,7 +465,7 @@ export function DashboardView({
 
           {/* Time-of-Day Distribution */}
           <div className="pt-3 border-t border-subtle flex flex-col gap-2">
-            <div className="text-[13px] font-semibold text-ink">{t('statsTimeOfDayTitle')}</div>
+            <div className="text-[12px] font-semibold text-ink">{t('statsTimeOfDayTitle')}</div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {timeRows.map((row) => {
                 const count = stats.timeBuckets[row.id];
@@ -475,7 +475,7 @@ export function DashboardView({
                     key={row.id}
                     className="rounded-[10px] bg-canvas border border-subtle p-2.5 flex flex-col gap-1.5"
                   >
-                    <div className="flex items-center justify-between text-[12px] text-ink-secondary">
+                    <div className="flex items-center justify-between text-[11px] text-ink-secondary">
                       <span className="truncate">{row.label}</span>
                       <span className="font-mono font-semibold text-ink tabular-nums">{count}</span>
                     </div>
@@ -495,8 +495,8 @@ export function DashboardView({
           <div className="rounded-[12px] bg-accent-soft/65 border border-subtle p-3.5 flex items-start gap-2.5">
             <Repeat className="w-[18px] h-[18px] text-on-accent-soft shrink-0 mt-0.5" strokeWidth={2} />
             <div className="min-w-0">
-              <div className="text-[13px] font-bold text-on-accent-soft">{t('patternTitle')}</div>
-              <p className="text-[13px] leading-[1.6] text-ink mt-0.5">
+              <div className="text-[12px] font-bold text-on-accent-soft">{t('patternTitle')}</div>
+              <p className="text-[12px] leading-[1.6] text-ink mt-0.5">
                 {patternText || t('patternEmpty')}
               </p>
             </div>
@@ -506,11 +506,11 @@ export function DashboardView({
         {/* Recent Logs */}
         <section className="flex flex-col gap-2.5 stagger-card" style={{ animationDelay: '90ms' }}>
           <div className="flex items-center justify-between gap-2 px-0.5">
-            <h2 className="text-[15px] font-semibold text-ink">{t('recentTitle')}</h2>
+            <h2 className="text-[13.5px] font-semibold text-ink">{t('recentTitle')}</h2>
             <button
               type="button"
               onClick={() => onNavigate('timeline')}
-              className="inline-flex items-center gap-1 min-h-[40px] px-2 text-[13px] font-semibold text-on-accent-soft hover:underline"
+              className="inline-flex items-center gap-1 min-h-[40px] px-2 text-[12px] font-semibold text-on-accent-soft hover:underline"
             >
               <span>{t('viewAll')}</span>
               <ArrowRight className="w-4 h-4" strokeWidth={2} />
@@ -519,7 +519,7 @@ export function DashboardView({
 
           {recentLogs.length === 0 ? (
             <div className="surface-card rounded-[16px] border border-subtle p-6 text-center flex flex-col items-center gap-3">
-              <p className="text-[14px] text-ink-secondary">
+              <p className="text-[12.5px] text-ink-secondary">
                 {lang === 'th'
                   ? 'ยังไม่มีบันทึกเหตุการณ์ในเครื่องนี้ กดปุ่มด้านล่างเพื่อเริ่มบันทึกจริงได้เลย'
                   : 'No incidents recorded on this device yet. Tap below to start logging.'}
@@ -528,14 +528,14 @@ export function DashboardView({
                 <button
                   type="button"
                   onClick={onOpenLog}
-                  className="min-h-[44px] px-4 py-2 rounded-[10px] bg-accent text-on-accent text-[14px] font-semibold"
+                  className="min-h-[44px] px-4 py-2 rounded-[10px] bg-accent text-on-accent text-[12.5px] font-semibold"
                 >
                   {t('timelineEmptyAction')}
                 </button>
                 <button
                   type="button"
                   onClick={onOpenQuickCapture}
-                  className="min-h-[44px] px-4 py-2 rounded-[10px] bg-card border border-subtle text-ink text-[14px] font-semibold hover:bg-muted inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-4 py-2 rounded-[10px] bg-card border border-subtle text-ink text-[12.5px] font-semibold hover:bg-muted inline-flex items-center gap-1.5"
                 >
                   <Zap className="w-4 h-4 text-on-accent-soft" strokeWidth={2} />
                   <span>{t('quickCaptureBtn')}</span>
@@ -560,24 +560,24 @@ export function DashboardView({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-muted text-ink text-[12px] font-semibold">
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[6px] bg-muted text-ink text-[11px] font-semibold">
                           <span
                             className={`w-2 h-2 rounded-full ${CATEGORY_MAP[log.category].barClass}`}
                           />
                           {t(CATEGORY_MAP[log.category].shortKey)}
                         </span>
                         <span
-                          className="px-2 py-0.5 rounded-[6px] border border-subtle font-mono text-[12px] font-semibold tabular-nums"
+                          className="px-2 py-0.5 rounded-[6px] border border-subtle font-mono text-[11px] font-semibold tabular-nums"
                           style={{ color: getSeverityColorVar(log.severity) }}
                         >
                           {t('sevShort')} {log.severity}/5
                         </span>
                         {log.isDraft && (
-                          <span className="px-2 py-0.5 rounded-[6px] bg-warn-bg text-warn-fg text-[12px] font-semibold">
+                          <span className="px-2 py-0.5 rounded-[6px] bg-warn-bg text-warn-fg text-[11px] font-semibold">
                             {t('logDraftBadge')}
                           </span>
                         )}
-                        <span className="font-mono text-[12px] text-ink-secondary tabular-nums">
+                        <span className="font-mono text-[11px] text-ink-secondary tabular-nums">
                           {formatRelativeDateTime(log.createdAt, lang)}
                         </span>
                       </div>
@@ -588,7 +588,7 @@ export function DashboardView({
                       </div>
                     </div>
 
-                    <p className="text-[14px] leading-[1.6] text-ink line-clamp-2">{log.notes}</p>
+                    <p className="text-[12.5px] leading-[1.6] text-ink line-clamp-2">{log.notes}</p>
 
                     {log.isDraft && !log.isDemo && (
                       <div className="pt-1">
@@ -598,7 +598,7 @@ export function DashboardView({
                             e.stopPropagation();
                             onEditIncident(log);
                           }}
-                          className="text-[12px] font-semibold text-on-accent-soft underline underline-offset-2"
+                          className="text-[11px] font-semibold text-on-accent-soft underline underline-offset-2"
                         >
                           {t('logCompleteDraftBtn')}
                         </button>
@@ -621,14 +621,14 @@ export function DashboardView({
           <header className="px-4 py-3 border-b border-subtle flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
               <Shield className="w-4 h-4 text-on-accent-soft shrink-0" strokeWidth={2} />
-              <span className="text-[14px] font-semibold text-ink truncate">
+              <span className="text-[12.5px] font-semibold text-ink truncate">
                 {t('miniMapTitle')}
               </span>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('map')}
-              className="text-[13px] font-semibold text-on-accent-soft hover:underline shrink-0"
+              className="text-[12px] font-semibold text-on-accent-soft hover:underline shrink-0"
             >
               {t('openFullMap')} →
             </button>
@@ -644,7 +644,7 @@ export function DashboardView({
             onClickMap={() => onNavigate('map')}
           />
 
-          <footer className="px-4 py-2.5 border-t border-subtle flex items-center justify-between text-[12px] text-ink-secondary">
+          <footer className="px-4 py-2.5 border-t border-subtle flex items-center justify-between text-[11px] text-ink-secondary">
             <span>
               {t('detailBlurLabel')}{' '}
               <span className="font-mono font-semibold text-ink tabular-nums">
@@ -671,10 +671,10 @@ export function DashboardView({
               <HeartPulse className="w-5 h-5" strokeWidth={1.85} />
             </div>
             <div className="min-w-0">
-              <div className="text-[14px] font-semibold text-ink leading-[1.4]">
+              <div className="text-[12.5px] font-semibold text-ink leading-[1.4]">
                 {t('navSymptoms')}
               </div>
-              <div className="text-[12px] text-ink-secondary leading-[1.45] mt-0.5">
+              <div className="text-[11px] text-ink-secondary leading-[1.45] mt-0.5">
                 {lang === 'th'
                   ? 'ดูวิธีดูแลตัวเองตามอาการที่พบและสัญญาณอันตราย'
                   : 'Check symptom care steps and urgent warning signs'}
@@ -694,10 +694,10 @@ export function DashboardView({
               <Landmark className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <div className="min-w-0">
-              <div className="text-[14px] font-semibold text-ink leading-[1.4]">
+              <div className="text-[12.5px] font-semibold text-ink leading-[1.4]">
                 {t('quickAgencyTitle')}
               </div>
-              <div className="text-[12px] text-ink-secondary leading-[1.45] mt-0.5">
+              <div className="text-[11px] text-ink-secondary leading-[1.45] mt-0.5">
                 {t('quickAgencySub')}
               </div>
             </div>
@@ -715,10 +715,10 @@ export function DashboardView({
               <FileText className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <div className="min-w-0">
-              <div className="text-[14px] font-semibold text-ink leading-[1.4]">
+              <div className="text-[12.5px] font-semibold text-ink leading-[1.4]">
                 {t('quickPdfTitle')}
               </div>
-              <div className="text-[12px] text-ink-secondary leading-[1.45] mt-0.5">
+              <div className="text-[11px] text-ink-secondary leading-[1.45] mt-0.5">
                 {t('quickPdfSub')}
               </div>
             </div>
@@ -737,10 +737,10 @@ export function DashboardView({
                 <Smartphone className="w-5 h-5" strokeWidth={1.75} />
               </div>
               <div className="min-w-0">
-                <div className="text-[14px] font-semibold text-ink leading-[1.4]">
+                <div className="text-[12.5px] font-semibold text-ink leading-[1.4]">
                   {t('quickDownloadTitle')}
                 </div>
-                <div className="text-[12px] text-ink-secondary leading-[1.45] mt-0.5">
+                <div className="text-[11px] text-ink-secondary leading-[1.45] mt-0.5">
                   {t('quickDownloadSub')}
                 </div>
               </div>

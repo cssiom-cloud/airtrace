@@ -108,7 +108,7 @@ export function MultiFilterBar<T extends string = string>({
             playTapSound();
             setOpen((prev) => !prev);
           }}
-          className={`inline-flex items-center gap-2 min-h-[42px] px-3.5 py-2 rounded-[10px] border text-[13px] font-semibold transition-all duration-150 active:scale-[0.98] ${
+          className={`inline-flex items-center gap-2 min-h-[42px] px-3.5 py-2 rounded-[10px] border text-[12px] font-semibold transition-all duration-150 active:scale-[0.98] ${
             selected.length > 0 || open
               ? 'bg-accent-soft text-on-accent-soft border-accent/50'
               : 'bg-card text-ink border-subtle hover:bg-muted'
@@ -117,7 +117,7 @@ export function MultiFilterBar<T extends string = string>({
           <SlidersHorizontal className="w-4 h-4 shrink-0" strokeWidth={2} />
           <span>{label}</span>
           {selected.length > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full bg-accent text-on-accent font-mono text-[11px] leading-none tabular-nums">
+            <span className="px-1.5 py-0.5 rounded-full bg-accent text-on-accent font-mono text-[10.5px] leading-none tabular-nums">
               {selected.length}
             </span>
           )}
@@ -142,7 +142,7 @@ export function MultiFilterBar<T extends string = string>({
               }}
               className="popover-enter floating-panel rounded-[14px] border border-subtle p-2 flex flex-col gap-1"
             >
-              <div className="px-2 py-1 flex items-center justify-between text-[12px] text-ink-secondary">
+              <div className="px-2 py-1 flex items-center justify-between text-[11px] text-ink-secondary">
                 <span>{selected.length === 0 ? allLabel : `${selected.length} รายการ`}</span>
                 {selected.length > 0 && (
                   <button
@@ -177,7 +177,7 @@ export function MultiFilterBar<T extends string = string>({
                       {opt.dotClass && (
                         <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${opt.dotClass}`} />
                       )}
-                      <span className="text-[13px] truncate">{opt.label}</span>
+                      <span className="text-[12px] truncate">{opt.label}</span>
                     </span>
                     <AnimatedCheck checked={checked} size="sm" />
                   </button>
@@ -196,7 +196,7 @@ export function MultiFilterBar<T extends string = string>({
             key={val}
             type="button"
             onClick={() => toggle(val)}
-            className="panel-enter inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1 rounded-full bg-accent-soft text-on-accent-soft border border-accent/35 text-[12px] font-semibold hover:opacity-85 active:scale-[0.96]"
+            className="panel-enter inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1 rounded-full bg-accent-soft text-on-accent-soft border border-accent/35 text-[11px] font-semibold hover:opacity-85 active:scale-[0.96]"
           >
             {opt.dotClass && <span className={`w-2 h-2 rounded-full ${opt.dotClass}`} />}
             <span>{opt.label}</span>
@@ -209,7 +209,7 @@ export function MultiFilterBar<T extends string = string>({
         <button
           type="button"
           onClick={handleClear}
-          className="panel-enter inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] bg-muted text-ink hover:bg-danger-bg hover:text-danger-fg text-[12px] font-semibold transition-colors duration-150 active:scale-[0.96]"
+          className="panel-enter inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] bg-muted text-ink hover:bg-danger-bg hover:text-danger-fg text-[11px] font-semibold transition-colors duration-150 active:scale-[0.96]"
         >
           <RotateCcw className="w-3.5 h-3.5" strokeWidth={2} />
           <span>{clearLabel}</span>

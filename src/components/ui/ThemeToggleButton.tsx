@@ -43,7 +43,7 @@ export function ThemeToggleButton({
         <Moon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} />
       )}
       {showLabel && (
-        <span className="text-[13px] font-semibold leading-[1.5]">
+        <span className="text-[12px] font-semibold leading-[1.5]">
           {isDark ? t('themeDarkLabel') : t('themeLightLabel')}
         </span>
       )}

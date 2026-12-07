@@ -187,7 +187,7 @@ export function AgenciesView({ logs, onToast }: AgenciesViewProps) {
               playTapSound();
               setSubTab('directory');
             }}
-            className={`relative z-10 min-h-[38px] px-3 text-[13px] font-semibold ${
+            className={`relative z-10 min-h-[38px] px-3 text-[12px] font-semibold ${
               subTab === 'directory' ? 'text-ink' : 'text-ink-secondary'
             }`}
           >
@@ -201,13 +201,13 @@ export function AgenciesView({ logs, onToast }: AgenciesViewProps) {
               playTapSound();
               setSubTab('tracker');
             }}
-            className={`relative z-10 min-h-[38px] px-3 text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 ${
+            className={`relative z-10 min-h-[38px] px-3 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 ${
               subTab === 'tracker' ? 'text-ink' : 'text-ink-secondary'
             }`}
           >
             <span>{t('agenciesTabTracker')}</span>
             {cases.length > 0 && (
-              <span className="font-mono text-[11px] px-1.5 rounded bg-canvas border border-subtle tabular-nums">
+              <span className="font-mono text-[10.5px] px-1.5 rounded bg-canvas border border-subtle tabular-nums">
                 {cases.length}
               </span>
             )}
@@ -221,7 +221,7 @@ export function AgenciesView({ logs, onToast }: AgenciesViewProps) {
               playTapSound();
               setAddModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-[10px] bg-accent text-on-accent hover:bg-accent-hover text-[14px] font-semibold active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-[10px] bg-accent text-on-accent hover:bg-accent-hover text-[12.5px] font-semibold active:scale-[0.98]"
           >
             <Plus className="w-4 h-4" strokeWidth={2.2} />
             <span>{t('trackerAddBtn')}</span>
@@ -243,7 +243,7 @@ export function AgenciesView({ logs, onToast }: AgenciesViewProps) {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t('agenciesSearchPlaceholder')}
-                className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-[10px] bg-canvas border border-subtle text-[14px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
+                className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-[10px] bg-canvas border border-subtle text-[12.5px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
               />
             </div>
 
@@ -289,14 +289,14 @@ export function AgenciesView({ logs, onToast }: AgenciesViewProps) {
                           />
                         </div>
                         <div className="min-w-0">
-                          <h3 className="text-[15px] font-bold text-ink leading-[1.45]">{name}</h3>
-                          <span className="text-[12px] text-ink-secondary">
+                          <h3 className="text-[13.5px] font-bold text-ink leading-[1.45]">{name}</h3>
+                          <span className="text-[11px] text-ink-secondary">
                             {lang === 'th' ? agency.responseTimeTh : agency.responseTimeEn}
                           </span>
                         </div>
                       </div>
                       {agency.hotline && (
-                        <span className="font-mono text-[13px] font-bold px-2.5 py-1 rounded-[8px] bg-accent-soft text-on-accent-soft tabular-nums shrink-0">
+                        <span className="font-mono text-[12px] font-bold px-2.5 py-1 rounded-[8px] bg-accent-soft text-on-accent-soft tabular-nums shrink-0">
                           {agency.hotline}
                         </span>
                       )}
@@ -304,25 +304,25 @@ export function AgenciesView({ logs, onToast }: AgenciesViewProps) {
 
                     {isTopMatch && (
                       <div>
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-accent-soft text-on-accent-soft text-[12px] font-semibold">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-accent-soft text-on-accent-soft text-[11px] font-semibold">
                           {t('agenciesRecommendedBadge')}
                         </span>
                       </div>
                     )}
 
-                    <p className="text-[14px] leading-[1.6] text-ink-secondary">
+                    <p className="text-[12.5px] leading-[1.6] text-ink-secondary">
                       {lang === 'th' ? agency.descTh : agency.descEn}
                     </p>
 
                     {/* สิ่งที่ควรเตรียมก่อนแจ้งเรื่อง */}
                     <div className="rounded-[10px] bg-canvas border border-subtle p-3 flex flex-col gap-1.5">
-                      <div className="text-[12px] font-bold text-ink inline-flex items-center gap-1.5">
+                      <div className="text-[11px] font-bold text-ink inline-flex items-center gap-1.5">
                         <ClipboardList className="w-3.5 h-3.5 text-on-accent-soft" strokeWidth={2} />
                         <span>
                           {lang === 'th' ? 'เตรียมไว้ก่อนโทร / ส่งเรื่อง' : 'Prepare before reporting'}
                         </span>
                       </div>
-                      <ul className="flex flex-col gap-1 text-[12px] leading-[1.55] text-ink-secondary">
+                      <ul className="flex flex-col gap-1 text-[11px] leading-[1.55] text-ink-secondary">
                         {prepList.map((step) => (
                           <li key={step} className="flex items-start gap-1.5">
                             <span className="text-on-accent-soft font-bold">·</span>
@@ -336,7 +336,7 @@ export function AgenciesView({ logs, onToast }: AgenciesViewProps) {
                       {agency.bestFor.map((cat) => (
                         <span
                           key={cat}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-canvas border border-subtle text-[12px] text-ink-secondary"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] bg-canvas border border-subtle text-[11px] text-ink-secondary"
                         >
                           <span className={`w-1.5 h-1.5 rounded-full ${CATEGORY_MAP[cat].barClass}`} />
                           {t(CATEGORY_MAP[cat].shortKey)}
@@ -349,7 +349,7 @@ export function AgenciesView({ logs, onToast }: AgenciesViewProps) {
                     {agency.hotline && (
                       <a
                         href={`tel:${agency.hotline}`}
-                        className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[10px] bg-accent text-on-accent hover:bg-accent-hover active:scale-[0.97] text-[13px] font-semibold"
+                        className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[10px] bg-accent text-on-accent hover:bg-accent-hover active:scale-[0.97] text-[12px] font-semibold"
                       >
                         <PhoneCall className="w-4 h-4" strokeWidth={2} />
                         <span>
@@ -362,7 +362,7 @@ export function AgenciesView({ logs, onToast }: AgenciesViewProps) {
                       href={agency.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[10px] bg-card border border-subtle hover:bg-muted active:scale-[0.97] text-[13px] font-semibold text-ink"
+                      className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[10px] bg-card border border-subtle hover:bg-muted active:scale-[0.97] text-[12px] font-semibold text-ink"
                     >
                       <ExternalLink className="w-4 h-4" strokeWidth={1.75} />
                       <span>{t('agenciesOpenLinkBtn')}</span>
@@ -371,7 +371,7 @@ export function AgenciesView({ logs, onToast }: AgenciesViewProps) {
                     <button
                       type="button"
                       onClick={() => void handleCopySummary(name)}
-                      className="inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 rounded-[10px] bg-muted text-ink hover:opacity-85 active:scale-[0.97] text-[13px] font-semibold"
+                      className="inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 rounded-[10px] bg-muted text-ink hover:opacity-85 active:scale-[0.97] text-[12px] font-semibold"
                     >
                       <Copy className="w-4 h-4" strokeWidth={1.75} />
                       <span>{t('agenciesCopyMsgBtn')}</span>
@@ -390,14 +390,14 @@ export function AgenciesView({ logs, onToast }: AgenciesViewProps) {
           {cases.length === 0 ? (
             <div className="surface-card rounded-[16px] border border-subtle p-8 text-center flex flex-col items-center gap-3">
               <Clock className="w-8 h-8 text-ink-muted" strokeWidth={1.5} />
-              <div className="text-[15px] font-bold text-ink">{t('trackerEmptyTitle')}</div>
-              <p className="text-[14px] text-ink-secondary max-w-md leading-[1.6]">
+              <div className="text-[13.5px] font-bold text-ink">{t('trackerEmptyTitle')}</div>
+              <p className="text-[12.5px] text-ink-secondary max-w-md leading-[1.6]">
                 {t('trackerEmptyDesc')}
               </p>
               <button
                 type="button"
                 onClick={() => setAddModalOpen(true)}
-                className="min-h-[44px] px-4 py-2 rounded-[10px] bg-accent text-on-accent text-[14px] font-semibold"
+                className="min-h-[44px] px-4 py-2 rounded-[10px] bg-accent text-on-accent text-[12.5px] font-semibold"
               >
                 {t('trackerAddBtn')}
               </button>
@@ -417,10 +417,10 @@ export function AgenciesView({ logs, onToast }: AgenciesViewProps) {
                   >
                     <header className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <h3 className="text-[15px] font-bold text-ink leading-[1.4]">
+                        <h3 className="text-[13.5px] font-bold text-ink leading-[1.4]">
                           {item.agencyName}
                         </h3>
-                        <div className="font-mono text-[12px] text-ink-secondary tabular-nums mt-0.5">
+                        <div className="font-mono text-[11px] text-ink-secondary tabular-nums mt-0.5">
                           {item.referenceNo} · {formatDateShort(item.submittedAt, lang)}
                         </div>
                       </div>
@@ -437,7 +437,7 @@ export function AgenciesView({ logs, onToast }: AgenciesViewProps) {
 
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] text-[12px] font-semibold ${statusMeta[displayStatus].className}`}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] text-[11px] font-semibold ${statusMeta[displayStatus].className}`}
                       >
                         {displayStatus === 'resolved' && <AnimatedCheck checked size="sm" />}
                         {statusMeta[displayStatus].label}
@@ -445,18 +445,18 @@ export function AgenciesView({ logs, onToast }: AgenciesViewProps) {
                     </div>
 
                     {isOverdue && (
-                      <div className="rounded-[8px] bg-danger-bg text-danger-fg px-3 py-2 text-[12px] leading-[1.5] flex items-start gap-1.5">
+                      <div className="rounded-[8px] bg-danger-bg text-danger-fg px-3 py-2 text-[11px] leading-[1.5] flex items-start gap-1.5">
                         <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={2} />
                         <span>{t('trackerStalledAlert')}</span>
                       </div>
                     )}
 
                     {item.note && (
-                      <p className="text-[13px] leading-[1.6] text-ink-secondary">{item.note}</p>
+                      <p className="text-[12px] leading-[1.6] text-ink-secondary">{item.note}</p>
                     )}
 
                     <div className="pt-2 border-t border-subtle flex items-center justify-between gap-2">
-                      <span className="text-[12px] text-ink-secondary">
+                      <span className="text-[11px] text-ink-secondary">
                         {t('trackerStatusLabel')}
                       </span>
                       <CustomSelect
@@ -487,14 +487,14 @@ export function AgenciesView({ logs, onToast }: AgenciesViewProps) {
             <button
               type="button"
               onClick={() => setAddModalOpen(false)}
-              className="min-h-[44px] px-4 py-2 rounded-[8px] bg-card border border-subtle text-[14px] font-semibold text-ink"
+              className="min-h-[44px] px-4 py-2 rounded-[8px] bg-card border border-subtle text-[12.5px] font-semibold text-ink"
             >
               {t('cancel')}
             </button>
             <button
               type="button"
               onClick={() => void handleAddCase()}
-              className="min-h-[44px] px-4 py-2 rounded-[8px] bg-accent text-on-accent text-[14px] font-semibold"
+              className="min-h-[44px] px-4 py-2 rounded-[8px] bg-accent text-on-accent text-[12.5px] font-semibold"
             >
               {t('save')}
             </button>
@@ -503,7 +503,7 @@ export function AgenciesView({ logs, onToast }: AgenciesViewProps) {
       >
         <div className="flex flex-col gap-3.5">
           <div className="flex flex-col gap-1">
-            <span className="text-[13px] font-semibold text-ink">{t('trackerAgencyLabel')}</span>
+            <span className="text-[12px] font-semibold text-ink">{t('trackerAgencyLabel')}</span>
             <CustomSelect
               ariaLabel={t('trackerAgencyLabel')}
               value={agencyId}
@@ -513,29 +513,29 @@ export function AgenciesView({ logs, onToast }: AgenciesViewProps) {
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="text-[13px] font-semibold text-ink">{t('trackerRefNo')}</label>
+            <label className="text-[12px] font-semibold text-ink">{t('trackerRefNo')}</label>
             <input
               type="text"
               value={referenceNo}
               onChange={(e) => setReferenceNo(e.target.value)}
               placeholder={t('trackerRefPlaceholder')}
-              className="min-h-[44px] px-3 py-2 rounded-[10px] bg-card border border-subtle text-[14px] text-ink placeholder:text-ink-muted"
+              className="min-h-[44px] px-3 py-2 rounded-[10px] bg-card border border-subtle text-[12.5px] text-ink placeholder:text-ink-muted"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="flex flex-col gap-1">
-              <label className="text-[13px] font-semibold text-ink">{t('trackerDateLabel')}</label>
+              <label className="text-[12px] font-semibold text-ink">{t('trackerDateLabel')}</label>
               <input
                 type="date"
                 value={submittedAt}
                 onChange={(e) => setSubmittedAt(e.target.value)}
-                className="min-h-[42px] px-3 py-2 rounded-[10px] bg-card border border-subtle text-[14px] text-ink"
+                className="min-h-[42px] px-3 py-2 rounded-[10px] bg-card border border-subtle text-[12.5px] text-ink"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <span className="text-[13px] font-semibold text-ink">{t('trackerStatusLabel')}</span>
+              <span className="text-[12px] font-semibold text-ink">{t('trackerStatusLabel')}</span>
               <CustomSelect
                 ariaLabel={t('trackerStatusLabel')}
                 value={status}
@@ -546,12 +546,12 @@ export function AgenciesView({ logs, onToast }: AgenciesViewProps) {
           </div>
 
           <div className="flex flex-col gap-1">
-            <label className="text-[13px] font-semibold text-ink">{t('trackerNoteLabel')}</label>
+            <label className="text-[12px] font-semibold text-ink">{t('trackerNoteLabel')}</label>
             <textarea
               rows={2}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="px-3 py-2 rounded-[10px] bg-card border border-subtle text-[14px] text-ink"
+              className="px-3 py-2 rounded-[10px] bg-card border border-subtle text-[12.5px] text-ink"
             />
           </div>
         </div>

@@ -271,11 +271,11 @@ export function LogIncidentModal({
             type="button"
             disabled={saving || processingPhotos}
             onClick={handleSubmit}
-            className="w-full min-h-[48px] px-4 py-2.5 rounded-[10px] bg-accent text-on-accent hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50 text-[15px] font-semibold transition-transform duration-100"
+            className="w-full min-h-[48px] px-4 py-2.5 rounded-[10px] bg-accent text-on-accent hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50 text-[13.5px] font-semibold transition-transform duration-100"
           >
             {editingIncident ? t('logUpdateBtn') : t('logSaveBtn')}
           </button>
-          <p className="text-[12px] leading-[1.5] text-ink-secondary text-center">
+          <p className="text-[11px] leading-[1.5] text-ink-secondary text-center">
             {t('logSaveFooter')}
           </p>
         </div>
@@ -284,7 +284,7 @@ export function LogIncidentModal({
       <div className="flex flex-col gap-5">
         {/* 1. หมวดมลพิษ */}
         <section className="flex flex-col gap-2">
-          <span className="text-[14px] font-semibold text-ink">{t('logTypeTitle')}</span>
+          <span className="text-[12.5px] font-semibold text-ink">{t('logTypeTitle')}</span>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('logTypeTitle')}>
             {POLLUTION_CATEGORIES.map((cat) => {
               const selected = category === cat;
@@ -298,7 +298,7 @@ export function LogIncidentModal({
                     playTapSound();
                     setCategory(cat);
                   }}
-                  className={`min-h-[42px] px-3 py-1.5 rounded-[8px] border text-[13px] font-semibold transition-colors duration-100 ${
+                  className={`min-h-[42px] px-3 py-1.5 rounded-[8px] border text-[12px] font-semibold transition-colors duration-100 ${
                     selected
                       ? 'bg-ink text-canvas border-ink'
                       : 'bg-card text-ink border-subtle hover:bg-muted'
@@ -313,7 +313,7 @@ export function LogIncidentModal({
 
         {/* 2. ความรุนแรง 1-5 (ตัวเลื่อนตรงคอลัมน์ 5 ช่องเป๊ะ + สีเปลี่ยนตามระดับ) */}
         <section className="flex flex-col gap-2">
-          <span className="text-[14px] font-semibold text-ink">{t('sevLabel')}</span>
+          <span className="text-[12.5px] font-semibold text-ink">{t('sevLabel')}</span>
           <div
             className="relative bg-card rounded-[10px] border border-subtle p-1"
             role="radiogroup"
@@ -340,7 +340,7 @@ export function LogIncidentModal({
                       playTapSound();
                       setSeverity(level);
                     }}
-                    className={`relative z-10 min-h-[44px] font-mono text-[14px] font-semibold tabular-nums transition-colors duration-100 ${
+                    className={`relative z-10 min-h-[44px] font-mono text-[12.5px] font-semibold tabular-nums transition-colors duration-100 ${
                       active ? 'text-white' : 'text-ink-secondary hover:text-ink'
                     }`}
                   >
@@ -351,7 +351,7 @@ export function LogIncidentModal({
             </div>
           </div>
           <p
-            className="text-[13px] font-medium leading-[1.5]"
+            className="text-[12px] font-medium leading-[1.5]"
             style={{ color: getSeverityColorVar(severity) }}
           >
             {t(getSeverityLabelKey(severity))}
@@ -360,7 +360,7 @@ export function LogIncidentModal({
 
         {/* 3. อาการที่พบ + คำแนะนำสุขภาพ */}
         <section className="flex flex-col gap-2">
-          <span className="text-[14px] font-semibold text-ink">{t('symptomsTitle')}</span>
+          <span className="text-[12.5px] font-semibold text-ink">{t('symptomsTitle')}</span>
           <div className="flex flex-wrap gap-2">
             {DEFAULT_SYMPTOM_IDS.map((id) => {
               const active = symptoms.includes(id);
@@ -371,7 +371,7 @@ export function LogIncidentModal({
                   type="button"
                   aria-pressed={active}
                   onClick={() => toggleSymptom(id)}
-                  className={`inline-flex items-center gap-2 min-h-[42px] px-3 py-1.5 rounded-[8px] border text-[13px] font-semibold transition-colors duration-100 active:scale-[0.97] ${
+                  className={`inline-flex items-center gap-2 min-h-[42px] px-3 py-1.5 rounded-[8px] border text-[12px] font-semibold transition-colors duration-100 active:scale-[0.97] ${
                     active
                       ? 'bg-accent-soft text-on-accent-soft border-accent/45'
                       : 'bg-card text-ink border-subtle hover:bg-muted'
@@ -392,8 +392,8 @@ export function LogIncidentModal({
         {/* 4. รูปภาพหลักฐาน + ล้าง EXIF อัตโนมัติ */}
         <section className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[14px] font-semibold text-ink">{t('logPhotoTitle')}</span>
-            <span className="font-mono text-[12px] text-ink-secondary tabular-nums">
+            <span className="text-[12.5px] font-semibold text-ink">{t('logPhotoTitle')}</span>
+            <span className="font-mono text-[11px] text-ink-secondary tabular-nums">
               {photos.length}/4
             </span>
           </div>
@@ -437,7 +437,7 @@ export function LogIncidentModal({
                 type="button"
                 disabled={processingPhotos}
                 onClick={() => fileInputRef.current?.click()}
-                className="min-w-[132px] min-h-[108px] px-3 py-2 rounded-[10px] border border-dashed border-strong bg-card hover:bg-muted text-ink flex flex-col items-center justify-center gap-1.5 text-[13px] font-semibold"
+                className="min-w-[132px] min-h-[108px] px-3 py-2 rounded-[10px] border border-dashed border-strong bg-card hover:bg-muted text-ink flex flex-col items-center justify-center gap-1.5 text-[12px] font-semibold"
               >
                 <Camera className="w-5 h-5 text-accent" strokeWidth={1.75} />
                 <span className="text-center leading-[1.4]">
@@ -448,11 +448,11 @@ export function LogIncidentModal({
           </div>
 
           <div className="rounded-[8px] bg-accent-soft/70 border border-subtle px-3 py-2 flex flex-col gap-1">
-            <div className="flex items-start gap-1.5 text-[12px] leading-[1.5] text-on-accent-soft">
+            <div className="flex items-start gap-1.5 text-[11px] leading-[1.5] text-on-accent-soft">
               <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={2} />
               <span>{t('logPhotoStripNote')}</span>
             </div>
-            <div className="flex items-start gap-1.5 text-[12px] leading-[1.5] text-ink-secondary">
+            <div className="flex items-start gap-1.5 text-[11px] leading-[1.5] text-ink-secondary">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} />
               <span>{t('logPhotoPrivacyWarn')}</span>
             </div>
@@ -461,14 +461,14 @@ export function LogIncidentModal({
 
         {/* 5. ตำแหน่ง GPS + เบลอเป็นวงกว้าง */}
         <section className="flex flex-col gap-2">
-          <span className="text-[14px] font-semibold text-ink">{t('logLocationTitle')}</span>
+          <span className="text-[12.5px] font-semibold text-ink">{t('logLocationTitle')}</span>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => void handleGetGps()}
               disabled={gpsStatus === 'loading'}
-              className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[8px] bg-card border border-subtle hover:bg-muted text-[13px] font-semibold text-ink"
+              className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[8px] bg-card border border-subtle hover:bg-muted text-[12px] font-semibold text-ink"
             >
               <Crosshair className="w-4 h-4 text-accent" strokeWidth={2} />
               <span>{gpsStatus === 'loading' ? t('logGpsLoading') : t('logUseGps')}</span>
@@ -478,7 +478,7 @@ export function LogIncidentModal({
               <button
                 type="button"
                 onClick={onRequestMapPick}
-                className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[8px] bg-card border border-subtle hover:bg-muted text-[13px] font-semibold text-ink"
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-[8px] bg-card border border-subtle hover:bg-muted text-[12px] font-semibold text-ink"
               >
                 <MapPin className="w-4 h-4 text-ink-secondary" strokeWidth={1.75} />
                 <span>{lang === 'th' ? 'เลือกจุดคร่าวๆ บนแผนที่' : 'Pick on map'}</span>
@@ -486,12 +486,12 @@ export function LogIncidentModal({
             )}
           </div>
 
-          <div className="px-3 py-2 rounded-[8px] bg-muted border border-subtle font-mono text-[12px] text-ink-secondary tabular-nums flex items-center justify-between gap-2">
+          <div className="px-3 py-2 rounded-[8px] bg-muted border border-subtle font-mono text-[11px] text-ink-secondary tabular-nums flex items-center justify-between gap-2">
             <span>
               {formatBlurredCoords(blurredCoords.lat, blurredCoords.lng)} · ~{blurRadiusM}{' '}
               {t('meterUnit')}
             </span>
-            <span className="font-sans text-[12px] text-on-accent-soft font-semibold">
+            <span className="font-sans text-[11px] text-on-accent-soft font-semibold">
               {locationSource === 'gps'
                 ? lang === 'th'
                   ? 'เบลอจาก GPS แล้ว'
@@ -507,7 +507,7 @@ export function LogIncidentModal({
           </div>
 
           {gpsStatus === 'denied' && (
-            <p className="text-[12px] leading-[1.5] text-warn-fg">{t('logGpsDenied')}</p>
+            <p className="text-[11px] leading-[1.5] text-warn-fg">{t('logGpsDenied')}</p>
           )}
 
           <input
@@ -515,13 +515,13 @@ export function LogIncidentModal({
             value={areaLabel}
             onChange={(e) => setAreaLabel(e.target.value)}
             placeholder={t('logAreaPlaceholder')}
-            className="w-full min-h-[44px] px-3 py-2 rounded-[8px] bg-card border border-subtle text-[14px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
+            className="w-full min-h-[44px] px-3 py-2 rounded-[8px] bg-card border border-subtle text-[12.5px] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent"
           />
         </section>
 
         {/* 6. รายละเอียดเพิ่มเติม */}
         <section className="flex flex-col gap-1.5">
-          <label htmlFor="incident-notes" className="text-[14px] font-semibold text-ink">
+          <label htmlFor="incident-notes" className="text-[12.5px] font-semibold text-ink">
             {t('logNotesTitle')}
           </label>
           <textarea
@@ -530,7 +530,7 @@ export function LogIncidentModal({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder={t('logNotesPlaceholder')}
-            className="w-full px-3 py-2.5 rounded-[8px] bg-card border border-subtle text-[14px] leading-[1.6] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent resize-y"
+            className="w-full px-3 py-2.5 rounded-[8px] bg-card border border-subtle text-[12.5px] leading-[1.6] text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent resize-y"
           />
         </section>
       </div>
