@@ -16,6 +16,7 @@ import {
   Droplets,
   Crosshair,
   Settings,
+  Wind,
 } from 'lucide-react';
 import {
   POLLUTION_CATEGORIES,
@@ -42,6 +43,8 @@ import { evaluatePersonalRisk, HEALTH_PROFILES } from '../../lib/healthProfile';
 import { getNearbyHotspots } from '../../lib/hotspots';
 import { HealthGuideCard } from '../../components/ui/HealthGuideCard';
 import { CustomSelect } from '../../components/ui/CustomSelect';
+import { Pm25ArcGauge } from '../../components/ui/Pm25ArcGauge';
+import { WindCompass } from '../../components/ui/WindCompass';
 import { MiniLeafletMap } from '../map/MiniLeafletMap';
 import { Pm25TrendChart } from './Pm25TrendChart';
 import { isNativeApp } from '../../platform';
@@ -173,6 +176,29 @@ export function DashboardView({
     sublabel: lang === 'th' ? s.areaTh : s.areaEn,
   }));
 
+  // อัตราส่วนเทียบเกณฑ์เฉลี่ยรายปีของ WHO (5 µg/m³) ตามแนวทาง IQAir
+  const whoRatioText =
+    effectivePm25 !== null
+      ? effectivePm25 <= 5
+        ? lang === 'th'
+          ? 'อยู่ในเกณฑ์ WHO'
+          : 'Within WHO guideline'
+        : lang === 'th'
+          ? `สูงกว่าเกณฑ์ WHO ${formatNumber(effectivePm25 / 5, lang, 1)} เท่า`
+          : `${formatNumber(effectivePm25 / 5, lang, 1)}× WHO annual guideline`
+      : null;
+
+  // เรียงสัดส่วน 5 หมวดจากมากไปน้อย (แนว Airy Pollution Sources)
+  const rankedCategories = [...POLLUTION_CATEGORIES]
+    .map((cat) => {
+      const count = stats.categoryCounts[cat];
+      const pct = stats.total > 0 ? Math.round((count / stats.total) * 100) : 0;
+      return { cat, count, pct };
+    })
+    .sort((a, b) => b.count - a.count);
+
+  const windDispersionGood = effectiveWind ? effectiveWind.speedKmh >= 10 : false;
+
   return (
     <section className="panel-enter grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
       {/* Left 7 Columns */}
@@ -246,138 +272,180 @@ export function DashboardView({
           </section>
         )}
 
-        {/* Official Air4Thai + Live Open-Meteo Weather Card */}
-        <article className="surface-card stagger-card rounded-[18px] border border-subtle p-4 lg:p-5">
-          <header className="flex items-start justify-between gap-2 mb-3 flex-wrap">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-[15px] font-semibold leading-[1.45] text-ink">
-                {t('airTitle')}
-              </h2>
-              <span className="px-2 py-0.5 rounded-[6px] bg-muted border border-subtle font-mono text-[11px] font-medium text-ink-secondary">
-                {t('airBadge')}
+        {/* Official Air4Thai + Live Open-Meteo Weather Card (IQAir Status Strip + Purio Arc Gauge + Airy Weather Strip) */}
+        <article className="surface-card stagger-card rounded-[18px] border border-subtle overflow-hidden">
+          {/* Semantic Status Top Ribbon */}
+          <div
+            className={`px-4 lg:px-5 py-2.5 border-b border-subtle flex items-center justify-between gap-2 flex-wrap ${aqi.badgeClass}`}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <span className={`w-2 h-2 rounded-full shrink-0 ${aqi.dotClass}`} aria-hidden="true" />
+              <span className="text-[13px] font-bold leading-[1.4]">
+                {t('airTitle')} · {t(aqi.labelKey)}
               </span>
             </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {whoRatioText && (
+                <span className="font-mono text-[11.5px] font-semibold tabular-nums opacity-95">
+                  {whoRatioText}
+                </span>
+              )}
+            </div>
+          </div>
 
-            <button
-              type="button"
-              disabled={airLoading}
-              onClick={() => {
-                playTapSound();
-                onRefreshAir();
-              }}
-              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-[8px] bg-canvas border border-subtle text-[13px] font-semibold text-ink hover:bg-muted active:scale-[0.97]"
-            >
-              <RefreshCw
-                className={`w-3.5 h-3.5 text-ink-secondary ${airLoading ? 'animate-spin' : ''}`}
-                strokeWidth={2}
-              />
-              <span>{airLoading ? t('airUpdating') : t('airRefresh')}</span>
-              <span className="font-mono text-[12px] text-ink-secondary tabular-nums">
-                {formatTimeShort(airSnapshot.fetchedAt, lang)}
-              </span>
-            </button>
-          </header>
+          <div className="p-4 lg:p-5 flex flex-col gap-4">
+            <header className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="px-2 py-0.5 rounded-[6px] bg-muted border border-subtle font-mono text-[11px] font-medium text-ink-secondary">
+                  {t('airBadge')}
+                </span>
+                <span className="text-[12px] text-ink-muted">
+                  {sourceLabelMap[airSnapshot.source]}
+                </span>
+              </div>
 
-          {airError && (
-            <div className="mb-3 px-3 py-2 rounded-[8px] bg-warn-bg text-warn-fg text-[12px] flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5">
-                <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={2} />
-                <span>{t('airErrorMsg')}</span>
-              </span>
               <button
                 type="button"
-                onClick={onRefreshAir}
-                className="font-semibold underline shrink-0"
+                disabled={airLoading}
+                onClick={() => {
+                  playTapSound();
+                  onRefreshAir();
+                }}
+                className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-[8px] bg-canvas border border-subtle text-[12px] font-semibold text-ink hover:bg-muted active:scale-[0.97]"
               >
-                {t('airRetry')}
+                <RefreshCw
+                  className={`w-3.5 h-3.5 text-ink-secondary ${airLoading ? 'animate-spin' : ''}`}
+                  strokeWidth={2}
+                />
+                <span>{airLoading ? t('airUpdating') : t('airRefresh')}</span>
+                <span className="font-mono text-[11.5px] text-ink-secondary tabular-nums">
+                  {formatTimeShort(airSnapshot.fetchedAt, lang)}
+                </span>
               </button>
-            </div>
-          )}
+            </header>
 
-          {airLoading && effectivePm25 === null ? (
-            <div className="grid grid-cols-2 gap-4 py-4 border-y border-subtle">
-              <div className="h-14 rounded-[8px] bg-muted animate-pulse" />
-              <div className="h-14 rounded-[8px] bg-muted animate-pulse" />
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-4 items-center border-y border-subtle py-4">
-              <div className="sm:pr-5 flex flex-col gap-2">
-                <div className="flex items-baseline gap-1.5">
-                  <span className="font-mono text-[32px] lg:text-[36px] font-bold leading-[1.08] tracking-[-0.025em] text-ink tabular-nums">
-                    {effectivePm25 !== null ? formatNumber(effectivePm25, lang) : '–'}
-                  </span>
-                  <span className="font-mono text-[12px] text-ink-secondary">µg/m³ PM2.5</span>
-                </div>
-                <div>
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-semibold ${aqi.badgeClass}`}
-                  >
-                    <span className={`w-1.5 h-1.5 rounded-full ${aqi.dotClass}`} aria-hidden="true" />
-                    <span>{t(aqi.labelKey)}</span>
-                  </span>
-                </div>
+            {airError && (
+              <div className="px-3 py-2 rounded-[10px] bg-warn-bg text-warn-fg text-[12px] flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5">
+                  <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={2} />
+                  <span>{t('airErrorMsg')}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={onRefreshAir}
+                  className="font-semibold underline shrink-0"
+                >
+                  {t('airRetry')}
+                </button>
               </div>
+            )}
 
-              <div className="sm:pl-5 sm:border-l border-subtle flex flex-col gap-2.5 min-w-0">
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[12px] leading-[1.4] text-ink-secondary">
-                      {t('airStationLabel')}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={locatingUser}
-                      onClick={() => {
-                        playTapSound();
-                        onDetectLocation();
-                      }}
-                      className="inline-flex items-center gap-1 text-[12px] font-semibold text-on-accent-soft hover:underline"
-                    >
-                      <Crosshair className={`w-3.5 h-3.5 ${locatingUser ? 'animate-spin' : ''}`} strokeWidth={2} />
-                      <span>{lang === 'th' ? 'ใช้ตำแหน่งฉัน' : 'My GPS'}</span>
-                    </button>
-                  </div>
-                  <CustomSelect
-                    ariaLabel={t('airStationLabel')}
-                    value={selectedStation.stationId}
-                    options={stationOptions}
-                    onChange={onSelectStationId}
-                    searchable
-                    searchPlaceholder={lang === 'th' ? 'ค้นหาชื่อสถานีหรือจังหวัด...' : 'Search station...'}
-                  />
+            {airLoading && effectivePm25 === null ? (
+              <div className="grid grid-cols-1 sm:grid-cols-[152px_1fr] gap-4 py-2">
+                <div className="h-[134px] rounded-[14px] bg-muted animate-pulse" />
+                <div className="h-[134px] rounded-[14px] bg-muted animate-pulse" />
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-4 sm:gap-5 items-center">
+                {/* Left: Purio 270-degree Arc Gauge */}
+                <div className="flex flex-col items-center justify-center sm:pr-2">
+                  <Pm25ArcGauge pm25={effectivePm25} level={aqi.level} lang={lang} />
+                  <span className="font-mono text-[11.5px] text-ink-secondary tabular-nums -mt-1">
+                    PM10: {effectivePm10 !== null ? `${formatNumber(effectivePm10, lang)} µg/m³` : '–'}
+                  </span>
                 </div>
 
-                <div className="flex items-center gap-3 flex-wrap font-mono text-[12px] text-ink-secondary tabular-nums">
-                  <span>PM10: {effectivePm10 !== null ? `${effectivePm10} µg/m³` : '–'}</span>
-                  {liveWeather?.tempC !== null && liveWeather && (
-                    <span className="inline-flex items-center gap-1 font-sans text-[12px] text-ink">
-                      <Thermometer className="w-3.5 h-3.5 text-ink-secondary" />
-                      {liveWeather.tempC}°C · {describeWeatherCode(liveWeather.weatherCode, lang)}
-                    </span>
-                  )}
-                  {liveWeather?.humidityPct !== null && liveWeather && (
-                    <span className="inline-flex items-center gap-0.5">
-                      <Droplets className="w-3.5 h-3.5" />
-                      {liveWeather.humidityPct}%
-                    </span>
-                  )}
-                  {effectiveWind && windInfo && (
-                    <span className="font-sans text-[12px] text-ink-secondary">
-                      {t('airWindLabel')}: {windInfo.arrow} {windInfo.label} (
-                      <span className="font-mono tabular-nums">
-                        {effectiveWind.speedKmh} {t('kmhUnit')}
+                {/* Right: Station Picker + 3-Metric Weather Strip */}
+                <div className="flex flex-col gap-3 min-w-0 sm:pl-5 sm:border-l border-subtle">
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[12px] leading-[1.4] text-ink-secondary">
+                        {t('airStationLabel')}
                       </span>
-                      )
-                    </span>
+                      <button
+                        type="button"
+                        disabled={locatingUser}
+                        onClick={() => {
+                          playTapSound();
+                          onDetectLocation();
+                        }}
+                        className="inline-flex items-center gap-1 text-[12px] font-semibold text-on-accent-soft hover:underline"
+                      >
+                        <Crosshair className={`w-3.5 h-3.5 ${locatingUser ? 'animate-spin' : ''}`} strokeWidth={2} />
+                        <span>{lang === 'th' ? 'ใช้ตำแหน่งฉัน' : 'My GPS'}</span>
+                      </button>
+                    </div>
+                    <CustomSelect
+                      ariaLabel={t('airStationLabel')}
+                      value={selectedStation.stationId}
+                      options={stationOptions}
+                      onChange={onSelectStationId}
+                      searchable
+                      searchPlaceholder={lang === 'th' ? 'ค้นหาชื่อสถานีหรือจังหวัด...' : 'Search station...'}
+                    />
+                  </div>
+
+                  {/* 3-Metric Structural Hairline Telemetry Strip (Anti-Card-Soup) */}
+                  <div className="rounded-[12px] bg-canvas/75 border border-subtle grid grid-cols-3 divide-x divide-subtle overflow-hidden">
+                    <div className="px-2.5 py-2 flex flex-col gap-0.5 min-w-0">
+                      <span className="inline-flex items-center gap-1 text-[11.5px] leading-[1.4] text-ink-muted">
+                        <Thermometer className="w-3 h-3 shrink-0" strokeWidth={2} />
+                        <span className="truncate">{lang === 'th' ? 'อุณหภูมิ' : 'Temp'}</span>
+                      </span>
+                      <span className="font-mono text-[14px] font-bold text-ink tabular-nums leading-[1.35]">
+                        {liveWeather?.tempC !== null && liveWeather ? `${liveWeather.tempC}°C` : '–'}
+                      </span>
+                    </div>
+
+                    <div className="px-2.5 py-2 flex flex-col gap-0.5 min-w-0">
+                      <span className="inline-flex items-center gap-1 text-[11.5px] leading-[1.4] text-ink-muted">
+                        <Wind className="w-3 h-3 shrink-0" strokeWidth={2} />
+                        <span className="truncate">{t('airWindLabel')}</span>
+                      </span>
+                      <span className="font-mono text-[13.5px] font-bold text-ink tabular-nums leading-[1.35]">
+                        {effectiveWind ? (
+                          <>
+                            {effectiveWind.speedKmh}{' '}
+                            <span className="font-sans text-[11px] font-normal text-ink-secondary">
+                              {t('kmhUnit')}
+                            </span>
+                          </>
+                        ) : (
+                          '–'
+                        )}
+                      </span>
+                    </div>
+
+                    <div className="px-2.5 py-2 flex flex-col gap-0.5 min-w-0">
+                      <span className="inline-flex items-center gap-1 text-[11.5px] leading-[1.4] text-ink-muted">
+                        <Droplets className="w-3 h-3 shrink-0" strokeWidth={2} />
+                        <span className="truncate">{lang === 'th' ? 'ความชื้น' : 'Humidity'}</span>
+                      </span>
+                      <span className="font-mono text-[14px] font-bold text-ink tabular-nums leading-[1.35]">
+                        {liveWeather?.humidityPct !== null && liveWeather
+                          ? `${liveWeather.humidityPct}%`
+                          : '–'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {liveWeather?.weatherCode !== null && liveWeather && (
+                    <div className="text-[12px] text-ink-secondary flex items-center justify-between gap-2 flex-wrap">
+                      <span>{describeWeatherCode(liveWeather.weatherCode, lang)}</span>
+                      {effectiveWind && windInfo && (
+                        <span className="font-medium text-ink">
+                          {windInfo.arrow} {windInfo.label}
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
-          <div className="pt-2.5 flex items-center justify-between gap-2 flex-wrap text-[12px]">
-            <span className="font-medium text-ink">{verdict.verdict}</span>
-            <span className="text-ink-muted">{sourceLabelMap[airSnapshot.source]}</span>
+            <div className="pt-3 border-t border-subtle flex items-center justify-between gap-2 flex-wrap text-[12.5px]">
+              <span className="font-medium text-ink leading-[1.5]">{verdict.verdict}</span>
+            </div>
           </div>
         </article>
 
@@ -443,7 +511,7 @@ export function DashboardView({
                     onChangeHealthGroup(gid);
                   }}
                   title={lang === 'th' ? HEALTH_PROFILES[gid].descTh : HEALTH_PROFILES[gid].descEn}
-                  className={`min-h-[34px] px-2.5 py-1 rounded-[8px] border text-[12px] font-semibold transition-colors active:scale-[0.97] ${
+                  className={`min-h-[40px] px-3 py-1.5 rounded-[10px] border text-[12.5px] font-semibold transition-colors duration-150 active:scale-[0.97] ${
                     active
                       ? 'bg-accent text-on-accent border-accent'
                       : 'bg-card text-ink-secondary border-subtle hover:text-ink hover:bg-muted'
@@ -531,60 +599,59 @@ export function DashboardView({
             </div>
           </div>
 
-          {/* 5-Category Stacked Bar */}
-          <div className="flex flex-col gap-2">
-            <div className="text-[13px] font-semibold text-ink">{t('statsCategoriesTitle')}</div>
-            <div
-              className="w-full h-2.5 rounded-full bg-muted overflow-hidden flex divide-x-2 divide-card"
-              role="img"
-              aria-label={t('statsCategoriesTitle')}
-            >
-              {POLLUTION_CATEGORIES.map((cat) => {
-                const pct = stats.total > 0 ? (stats.categoryCounts[cat] / stats.total) * 100 : 0;
-                if (pct <= 0) return null;
-                return (
-                  <div
-                    key={cat}
-                    className={`h-full transition-all duration-300 ${CATEGORY_MAP[cat].barClass}`}
-                    style={{ width: `${pct}%` }}
-                  />
-                );
-              })}
+          {/* 5-Category Ranked Horizontal Bars (Airy Sources Card) */}
+          <div className="flex flex-col gap-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[13px] font-semibold text-ink">{t('statsCategoriesTitle')}</div>
+              <span className="font-mono text-[11.5px] text-ink-muted tabular-nums">
+                {formatNumber(stats.total, lang)} {t('reportUnitItems')}
+              </span>
             </div>
-            <div className="flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-ink-secondary tabular-nums">
-              {POLLUTION_CATEGORIES.map((cat) => (
-                <span key={cat} className="inline-flex items-center gap-1.5">
-                  <span
-                    className={`w-2 h-2 rounded-full ${CATEGORY_MAP[cat].barClass}`}
-                    aria-hidden="true"
-                  />
-                  <span>
-                    {t(CATEGORY_MAP[cat].shortKey)} {formatNumber(stats.categoryCounts[cat], lang)}
-                  </span>
-                </span>
+            <div className="flex flex-col gap-2">
+              {rankedCategories.map(({ cat, count, pct }) => (
+                <div key={cat} className="flex flex-col gap-1">
+                  <div className="flex items-center justify-between gap-2 text-[12px]">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-ink min-w-0">
+                      <span
+                        className={`w-2 h-2 rounded-full shrink-0 ${CATEGORY_MAP[cat].barClass}`}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{t(CATEGORY_MAP[cat].labelKey)}</span>
+                    </span>
+                    <span className="font-mono text-ink-secondary tabular-nums shrink-0">
+                      {formatNumber(count, lang)} ({pct}%)
+                    </span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-muted overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-[width] duration-300 ease-out ${CATEGORY_MAP[cat].barClass}`}
+                      style={{ width: `${count > 0 ? Math.max(6, pct) : 0}%` }}
+                    />
+                  </div>
+                </div>
               ))}
             </div>
           </div>
 
-          {/* Time-of-Day Distribution */}
+          {/* Time-of-Day Distribution (Clean Hairline Divided Grid) */}
           <div className="pt-3 border-t border-subtle flex flex-col gap-2">
             <div className="text-[13px] font-semibold text-ink">{t('statsTimeOfDayTitle')}</div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className="rounded-[12px] bg-canvas/75 border border-subtle grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-subtle overflow-hidden">
               {timeRows.map((row) => {
                 const count = stats.timeBuckets[row.id];
                 const pct = Math.round((count / maxTimeBucket) * 100);
                 return (
                   <div
                     key={row.id}
-                    className="rounded-[10px] bg-canvas border border-subtle p-2.5 flex flex-col gap-1.5"
+                    className="p-2.5 flex flex-col gap-1.5 min-w-0"
                   >
-                    <div className="flex items-center justify-between text-[12px] text-ink-secondary">
+                    <div className="flex items-center justify-between gap-1 text-[12px] leading-[1.45] text-ink-secondary">
                       <span className="truncate">{row.label}</span>
-                      <span className="font-mono font-semibold text-ink tabular-nums">{count}</span>
+                      <span className="font-mono font-semibold text-ink tabular-nums shrink-0">{count}</span>
                     </div>
                     <div className="h-1.5 rounded-full bg-muted overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-accent transition-all duration-300"
+                        className="h-full rounded-full bg-accent transition-[width] duration-300 ease-out"
                         style={{ width: `${count > 0 ? Math.max(12, pct) : 0}%` }}
                       />
                     </div>
@@ -594,8 +661,8 @@ export function DashboardView({
             </div>
           </div>
 
-          {/* Recurring Pattern Summary */}
-          <div className="rounded-[12px] bg-accent-soft/65 border border-subtle p-3.5 flex items-start gap-2.5">
+          {/* Recurring Pattern Summary (Airy Historical Environmental Insights Box) */}
+          <div className="rounded-[12px] bg-accent-soft/60 border border-accent/25 border-l-[3px] border-l-accent p-3.5 flex items-start gap-2.5">
             <Repeat className="w-[18px] h-[18px] text-on-accent-soft shrink-0 mt-0.5" strokeWidth={2} />
             <div className="min-w-0">
               <div className="text-[13px] font-bold text-on-accent-soft">{t('patternTitle')}</div>
@@ -743,15 +810,29 @@ export function DashboardView({
             </button>
           </header>
 
-          <MiniLeafletMap
-            station={selectedStation}
-            userLocation={userLocation}
-            logs={logs}
-            blurRadiusM={blurRadiusM}
-            theme={theme}
-            pm25={effectivePm25}
-            onClickMap={() => onNavigate('map')}
-          />
+          <div className="relative">
+            <MiniLeafletMap
+              station={selectedStation}
+              userLocation={userLocation}
+              logs={logs}
+              blurRadiusM={blurRadiusM}
+              theme={theme}
+              pm25={effectivePm25}
+              onClickMap={() => onNavigate('map')}
+            />
+            {/* Orbix-style Floating Telemetry Pill over Mini Map */}
+            <div className="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 z-[400] flex items-center justify-between gap-2">
+              <span className="floating-panel rounded-full border border-subtle px-2.5 py-1 text-[11.5px] font-semibold text-ink inline-flex items-center gap-1.5">
+                <span className={`w-2 h-2 rounded-full ${aqi.dotClass}`} aria-hidden="true" />
+                <span className="font-mono tabular-nums">
+                  {effectivePm25 !== null ? `PM2.5 ${formatNumber(effectivePm25, lang)}` : 'Air4Thai'}
+                </span>
+              </span>
+              <span className="floating-panel rounded-full border border-subtle px-2.5 py-1 font-mono text-[11.5px] font-semibold text-on-accent-soft tabular-nums">
+                ~{blurRadiusM} {t('meterUnit')}
+              </span>
+            </div>
+          </div>
 
           <footer className="px-4 py-2.5 border-t border-subtle flex items-center justify-between text-[12px] text-ink-secondary">
             <span>
@@ -766,29 +847,76 @@ export function DashboardView({
           </footer>
         </section>
 
-        {/* Quick Actions */}
-        <section className="flex flex-col gap-2.5 stagger-card" style={{ animationDelay: '100ms' }}>
+        {/* Airy-style Radial Wind Compass & Dispersion Card */}
+        {effectiveWind && windInfo && (
+          <section
+            className="surface-card stagger-card rounded-[18px] border border-subtle p-4 flex items-center gap-3.5"
+            style={{ animationDelay: '75ms' }}
+          >
+            <WindCompass
+              directionDeg={effectiveWind.directionDeg}
+              speedKmh={effectiveWind.speedKmh}
+              lang={lang}
+            />
+            <div className="min-w-0 flex-1 flex flex-col gap-1">
+              <div className="text-[12px] font-semibold text-ink-secondary">
+                {lang === 'th' ? 'ทิศทางลมต้นทางและการกระจายฝุ่น' : 'Upwind Direction & Dispersion'}
+              </div>
+              <div className="text-[15px] font-bold text-ink leading-[1.35]">
+                {windInfo.arrow} {windInfo.label}
+              </div>
+              <div className="font-mono text-[12px] text-ink-secondary tabular-nums">
+                {formatNumber(effectiveWind.speedKmh, lang, 1)} {t('kmhUnit')} ·{' '}
+                {formatNumber(effectiveWind.speedKmh / 3.6, lang, 1)} m/s
+              </div>
+              <div className="pt-0.5">
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold ${
+                    windDispersionGood ? 'bg-good-bg text-good-fg' : 'bg-warn-bg text-warn-fg'
+                  }`}
+                >
+                  {windDispersionGood
+                    ? lang === 'th'
+                      ? 'ลมพัดช่วยกระจายฝุ่นได้ดี'
+                      : 'Wind helping disperse pollutants'
+                    : lang === 'th'
+                      ? 'ลมอ่อน ฝุ่นอาจสะสมในพื้นที่'
+                      : 'Light wind — pollutants may linger'}
+                </span>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Quick Actions (Unified Divided Surface — Anti-Card-Soup) */}
+        <section
+          className="surface-card stagger-card rounded-[18px] border border-subtle divide-y divide-subtle overflow-hidden"
+          style={{ animationDelay: '100ms' }}
+        >
           <button
             type="button"
             onClick={() => {
               playTapSound();
               onNavigate('symptoms');
             }}
-            className="surface-card min-h-[66px] px-4 py-3 rounded-[14px] border border-subtle hover:bg-muted/70 text-left flex items-center gap-3 active:scale-[0.99] transition-transform duration-100"
+            className="w-full min-h-[64px] px-4 py-3 hover:bg-muted/65 text-left flex items-center justify-between gap-3 active:scale-[0.99] transition-[background-color,transform] duration-150"
           >
-            <div className="w-10 h-10 rounded-[10px] bg-danger-bg flex items-center justify-center text-danger-fg shrink-0">
-              <HeartPulse className="w-5 h-5" strokeWidth={1.85} />
-            </div>
-            <div className="min-w-0">
-              <div className="text-[14px] font-semibold text-ink leading-[1.4]">
-                {t('navSymptoms')}
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-[10px] bg-danger-bg flex items-center justify-center text-danger-fg shrink-0">
+                <HeartPulse className="w-5 h-5" strokeWidth={1.85} />
               </div>
-              <div className="text-[12px] text-ink-secondary leading-[1.45] mt-0.5">
-                {lang === 'th'
-                  ? 'ดูวิธีดูแลตัวเองตามอาการที่พบและสัญญาณอันตราย'
-                  : 'Check symptom care steps and urgent warning signs'}
+              <div className="min-w-0">
+                <div className="text-[14px] font-semibold text-ink leading-[1.45]">
+                  {t('navSymptoms')}
+                </div>
+                <div className="text-[12.5px] text-ink-secondary leading-[1.5] mt-0.5">
+                  {lang === 'th'
+                    ? 'ดูวิธีดูแลตัวเองตามอาการที่พบและสัญญาณอันตราย'
+                    : 'Check symptom care steps and urgent warning signs'}
+                </div>
               </div>
             </div>
+            <ArrowRight className="w-4 h-4 text-ink-muted shrink-0" strokeWidth={1.85} />
           </button>
 
           <button
@@ -797,19 +925,22 @@ export function DashboardView({
               playTapSound();
               onNavigate('agencies');
             }}
-            className="surface-card min-h-[66px] px-4 py-3 rounded-[14px] border border-subtle hover:bg-muted/70 text-left flex items-center gap-3 active:scale-[0.99] transition-transform duration-100"
+            className="w-full min-h-[64px] px-4 py-3 hover:bg-muted/65 text-left flex items-center justify-between gap-3 active:scale-[0.99] transition-[background-color,transform] duration-150"
           >
-            <div className="w-10 h-10 rounded-[10px] bg-muted flex items-center justify-center text-ink shrink-0">
-              <Landmark className="w-5 h-5" strokeWidth={1.75} />
-            </div>
-            <div className="min-w-0">
-              <div className="text-[14px] font-semibold text-ink leading-[1.4]">
-                {t('quickAgencyTitle')}
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-[10px] bg-muted flex items-center justify-center text-ink shrink-0">
+                <Landmark className="w-5 h-5" strokeWidth={1.75} />
               </div>
-              <div className="text-[12px] text-ink-secondary leading-[1.45] mt-0.5">
-                {t('quickAgencySub')}
+              <div className="min-w-0">
+                <div className="text-[14px] font-semibold text-ink leading-[1.45]">
+                  {t('quickAgencyTitle')}
+                </div>
+                <div className="text-[12.5px] text-ink-secondary leading-[1.5] mt-0.5">
+                  {t('quickAgencySub')}
+                </div>
               </div>
             </div>
+            <ArrowRight className="w-4 h-4 text-ink-muted shrink-0" strokeWidth={1.85} />
           </button>
 
           <button
@@ -818,19 +949,22 @@ export function DashboardView({
               playTapSound();
               onNavigate('report');
             }}
-            className="surface-card min-h-[66px] px-4 py-3 rounded-[14px] border border-subtle hover:bg-muted/70 text-left flex items-center gap-3 active:scale-[0.99] transition-transform duration-100"
+            className="w-full min-h-[64px] px-4 py-3 hover:bg-muted/65 text-left flex items-center justify-between gap-3 active:scale-[0.99] transition-[background-color,transform] duration-150"
           >
-            <div className="w-10 h-10 rounded-[10px] bg-muted flex items-center justify-center text-ink shrink-0">
-              <FileText className="w-5 h-5" strokeWidth={1.75} />
-            </div>
-            <div className="min-w-0">
-              <div className="text-[14px] font-semibold text-ink leading-[1.4]">
-                {t('quickPdfTitle')}
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-[10px] bg-muted flex items-center justify-center text-ink shrink-0">
+                <FileText className="w-5 h-5" strokeWidth={1.75} />
               </div>
-              <div className="text-[12px] text-ink-secondary leading-[1.45] mt-0.5">
-                {t('quickPdfSub')}
+              <div className="min-w-0">
+                <div className="text-[14px] font-semibold text-ink leading-[1.45]">
+                  {t('quickPdfTitle')}
+                </div>
+                <div className="text-[12.5px] text-ink-secondary leading-[1.5] mt-0.5">
+                  {t('quickPdfSub')}
+                </div>
               </div>
             </div>
+            <ArrowRight className="w-4 h-4 text-ink-muted shrink-0" strokeWidth={1.85} />
           </button>
 
           {!native && (
@@ -840,19 +974,22 @@ export function DashboardView({
                 playTapSound();
                 onNavigate('download');
               }}
-              className="surface-card min-h-[66px] px-4 py-3 rounded-[14px] border border-subtle hover:bg-muted/70 text-left flex items-center gap-3 active:scale-[0.99] transition-transform duration-100"
+              className="w-full min-h-[64px] px-4 py-3 hover:bg-muted/65 text-left flex items-center justify-between gap-3 active:scale-[0.99] transition-[background-color,transform] duration-150"
             >
-              <div className="w-10 h-10 rounded-[10px] bg-accent-soft flex items-center justify-center text-on-accent-soft shrink-0">
-                <Smartphone className="w-5 h-5" strokeWidth={1.75} />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[14px] font-semibold text-ink leading-[1.4]">
-                  {t('quickDownloadTitle')}
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-[10px] bg-accent-soft flex items-center justify-center text-on-accent-soft shrink-0">
+                  <Smartphone className="w-5 h-5" strokeWidth={1.75} />
                 </div>
-                <div className="text-[12px] text-ink-secondary leading-[1.45] mt-0.5">
-                  {t('quickDownloadSub')}
+                <div className="min-w-0">
+                  <div className="text-[14px] font-semibold text-ink leading-[1.45]">
+                    {t('quickDownloadTitle')}
+                  </div>
+                  <div className="text-[12.5px] text-ink-secondary leading-[1.5] mt-0.5">
+                    {t('quickDownloadSub')}
+                  </div>
                 </div>
               </div>
+              <ArrowRight className="w-4 h-4 text-ink-muted shrink-0" strokeWidth={1.85} />
             </button>
           )}
         </section>

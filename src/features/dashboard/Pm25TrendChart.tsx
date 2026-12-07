@@ -108,7 +108,7 @@ export function Pm25TrendChart({
               playTapSound();
               setMode('7d');
             }}
-            className={`relative z-10 min-h-[30px] px-2.5 text-[12px] font-semibold ${
+            className={`relative z-10 min-h-[36px] px-3 text-[12px] font-semibold leading-[1.4] ${
               mode === '7d' ? 'text-ink' : 'text-ink-secondary'
             }`}
           >
@@ -122,7 +122,7 @@ export function Pm25TrendChart({
               playTapSound();
               setMode('24h');
             }}
-            className={`relative z-10 min-h-[30px] px-2.5 text-[12px] font-semibold inline-flex items-center gap-1 ${
+            className={`relative z-10 min-h-[36px] px-3 text-[12px] font-semibold leading-[1.4] inline-flex items-center justify-center gap-1 ${
               mode === '24h' ? 'text-ink' : 'text-ink-secondary'
             }`}
           >
@@ -142,12 +142,19 @@ export function Pm25TrendChart({
         </div>
       ) : (
         <div className="relative pt-4 pb-1">
+          {/* เส้นกริดแนวนอนบางๆ แบบ Airy Dashboard */}
+          <div className="pointer-events-none absolute inset-x-0 top-6 bottom-7 flex flex-col justify-between opacity-45">
+            <div className="border-t border-subtle" />
+            <div className="border-t border-subtle" />
+            <div className="border-t border-subtle" />
+          </div>
+
           {/* เส้นประเกณฑ์ปลอดภัยตามกลุ่มสุขภาพของผู้ใช้ */}
           <div
-            className="pointer-events-none absolute inset-x-0 border-t border-dashed border-warn-dot/70 z-10 flex justify-end"
+            className="pointer-events-none absolute inset-x-0 border-t border-dashed border-warn-dot/80 z-10 flex justify-end"
             style={{ bottom: `calc(${thresholdPct}% * 0.72 + 28px)` }}
           >
-            <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-warn-bg text-warn-fg -mt-3">
+            <span className="font-mono text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-warn-bg border border-warn-dot/30 text-warn-fg -mt-3">
               {lang === 'th' ? 'เกณฑ์กลุ่มคุณ' : 'Your limit'} {threshold}
             </span>
           </div>
@@ -162,26 +169,26 @@ export function Pm25TrendChart({
                   className="flex flex-col items-center justify-end h-full gap-1 min-w-0"
                   title={`${p.label}: ${p.value} µg/m³${p.loggedCount > 0 ? ` (${p.loggedCount} logs)` : ''}`}
                 >
-                  <span className="font-mono text-[11px] font-semibold text-ink tabular-nums leading-none">
+                  <span className="font-mono text-[11.5px] font-semibold text-ink tabular-nums leading-[1.25]">
                     {p.value}
                   </span>
                   <div className="w-full max-w-[30px] flex-1 flex items-end justify-center relative">
                     <div
-                      className={`w-full rounded-t-[6px] transition-all duration-300 ${
+                      className={`w-full rounded-t-[6px] transition-[height] duration-300 ease-out ${
                         isOver ? 'bg-warn-dot/85' : 'bg-accent/75'
                       }`}
                       style={{ height: `${heightPct}%` }}
                     />
                     {p.loggedCount > 0 && (
                       <span
-                        className="absolute -top-2 w-4 h-4 rounded-full bg-danger-solid text-on-danger font-mono text-[9px] font-bold flex items-center justify-center shadow-xs"
+                        className="absolute -top-2 w-4 h-4 rounded-full bg-danger-solid text-on-danger font-mono text-[10px] font-bold flex items-center justify-center shadow-xs"
                         title={`${p.loggedCount} ${lang === 'th' ? 'บันทึกของคุณ' : 'your logs'}`}
                       >
                         {p.loggedCount}
                       </span>
                     )}
                   </div>
-                  <span className="text-[10.5px] text-ink-secondary truncate max-w-full leading-[1.3]">
+                  <span className="text-[11.5px] text-ink-secondary truncate max-w-full leading-[1.45]">
                     {p.label}
                   </span>
                 </div>

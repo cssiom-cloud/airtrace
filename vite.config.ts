@@ -89,7 +89,11 @@ export default defineConfig({
       },
     },
   },
+  preview: {
+    allowedHosts: true,
+  },
   server: {
+    allowedHosts: true,
     proxy: {
       // ตอนรัน dev ในเครื่องให้ดึง Air4Thai ผ่าน proxy นี้แทน เพื่อเลี่ยง CORS
       '/api/air4thai': {

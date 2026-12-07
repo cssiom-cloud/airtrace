@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Wind,
   Plus,
@@ -15,13 +15,17 @@ import {
   Lock,
   Eye,
   EyeOff,
+  Sun,
+  Moon,
+  ChevronRight,
 } from 'lucide-react';
 import type { Language, NavTab, ThemeMode } from '../../types/incident';
 import { useI18n } from '../../i18n';
 import { ThemeToggleButton } from '../ui/ThemeToggleButton';
 import { FloatingDock } from './FloatingDock';
 import { isNativeApp } from '../../platform';
-import { playTapSound } from '../../lib/sound';
+import { playTapSound, playToggleSound } from '../../lib/sound';
+import { transitionThemeWithCircle } from '../../lib/theme';
 import { formatNumber } from '../../lib/format';
 
 interface AppShellProps {
@@ -71,6 +75,64 @@ export function AppShell({
 }: AppShellProps) {
   const { t } = useI18n();
   const native = isNativeApp();
+
+  // สถานะเมนูมือถือพร้อมอนิเมชั่นเปิด-ปิดแบบนุ่มนวล
+  const [mobileMenuMounted, setMobileMenuMounted] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const mobileThemeBtnRef = useRef<HTMLButtonElement>(null);
+
+  const openMobileMenu = useCallback(() => {
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setMobileMenuMounted(true);
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = window.requestAnimationFrame(() => {
+        setMobileMenuOpen(true);
+      });
+    });
+  }, []);
+
+  const closeMobileMenu = useCallback(() => {
+    if (rafRef.current) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    setMobileMenuOpen(false);
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => {
+      setMobileMenuMounted(false);
+      closeTimerRef.current = null;
+    }, 220);
+  }, []);
+
+  const toggleMobileMenu = useCallback(() => {
+    playTapSound();
+    if (mobileMenuOpen) {
+      closeMobileMenu();
+    } else {
+      openMobileMenu();
+    }
+  }, [mobileMenuOpen, closeMobileMenu, openMobileMenu]);
+
+  useEffect(() => {
+    if (!mobileMenuMounted) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeMobileMenu();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuMounted, closeMobileMenu]);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   const pageTitleMap: Record<NavTab, string> = {
     home: t('pageTitleHome'),
@@ -366,102 +428,84 @@ export function AppShell({
         </header>
 
         {/* Mobile Fluid Header (< 1024px) */}
-        <header className="no-print lg:hidden w-full px-4 pt-3 pb-2.5 flex flex-col gap-2 sticky top-0 z-20 bg-canvas/92 backdrop-blur-md border-b border-subtle">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-[10px] bg-accent-soft flex items-center justify-center shrink-0">
+        <header className="no-print lg:hidden w-full px-4 pt-3 pb-2.5 flex flex-col gap-2 sticky top-0 z-40 bg-canvas/94 backdrop-blur-md border-b border-subtle">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+              <div className="w-9 h-9 rounded-[11px] bg-accent-soft flex items-center justify-center shrink-0">
                 <Wind className="w-[18px] h-[18px] text-on-accent-soft" strokeWidth={2} />
               </div>
               <div className="min-w-0">
-                <div className="text-[16px] font-bold leading-[1.35] text-ink">
+                <div className="text-[16px] font-bold leading-[1.4] text-ink truncate">
                   {t('appName')}
                 </div>
-                <div className="text-[12px] leading-[1.4] text-ink-secondary truncate">
+                <div className="text-[12px] leading-[1.45] text-ink-secondary truncate">
                   {mobileTitleMap[activeTab]}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  playTapSound();
-                  onTogglePrivacyVeil();
-                }}
-                aria-pressed={privacyVeil}
-                aria-label={lang === 'th' ? 'สลับโหมดพรางหน้าจอ' : 'Toggle privacy veil'}
-                className={`inline-flex items-center justify-center min-w-[42px] min-h-[42px] rounded-[10px] border active:scale-[0.96] ${
-                  privacyVeil
-                    ? 'bg-warn-bg border-warn-dot/50 text-warn-fg'
-                    : 'bg-card border-subtle text-ink'
-                }`}
-              >
-                {privacyVeil ? (
-                  <EyeOff className="w-[18px] h-[18px]" strokeWidth={2} />
-                ) : (
-                  <Eye className="w-[18px] h-[18px]" strokeWidth={1.75} />
-                )}
-              </button>
-
-              {hasPinLock && (
+            {/* ปุ่มเดียวด้านขวา: เมนูพร้อมไอคอน Hamburger ↔ X ที่หมุนเปิด-ปิดได้ */}
+            <div className="flex items-center gap-2 shrink-0">
+              {privacyVeil && (
                 <button
                   type="button"
                   onClick={() => {
                     playTapSound();
-                    onLockNow();
+                    onTogglePrivacyVeil();
                   }}
-                  aria-label={lang === 'th' ? 'ล็อกหน้าจอทันที' : 'Lock app now'}
-                  className="inline-flex items-center justify-center min-w-[42px] min-h-[42px] rounded-[10px] bg-card border border-subtle text-ink active:scale-[0.96]"
+                  aria-label={lang === 'th' ? 'ปิดโหมดพรางหน้าจอ' : 'Turn off privacy veil'}
+                  className="inline-flex items-center gap-1 min-h-[38px] px-2.5 rounded-[10px] bg-warn-bg border border-warn-dot/45 text-warn-fg text-[12px] font-semibold active:scale-[0.96]"
                 >
-                  <Lock className="w-[17px] h-[17px]" strokeWidth={1.85} />
+                  <EyeOff className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+                  <span>{lang === 'th' ? 'พราง' : 'Veil'}</span>
                 </button>
               )}
 
-              {!native && (
-                <button
-                  type="button"
-                  onClick={() => handleNav('download')}
-                  aria-label={t('navDownload')}
-                  className={`inline-flex items-center justify-center min-w-[42px] min-h-[42px] rounded-[10px] border active:scale-[0.96] ${
-                    activeTab === 'download'
-                      ? 'bg-accent-soft border-accent text-on-accent-soft'
-                      : 'bg-card border-subtle text-ink'
-                  }`}
-                >
-                  <Smartphone className="w-[18px] h-[18px]" strokeWidth={1.75} />
-                </button>
-              )}
-
-              <ThemeToggleButton theme={theme} onChangeTheme={onChangeTheme} />
-
               <button
                 type="button"
-                onClick={() => {
-                  playTapSound();
-                  onChangeLang(lang === 'th' ? 'en' : 'th');
-                }}
-                aria-label="Toggle language"
-                className="inline-flex items-center justify-center min-w-[42px] min-h-[42px] rounded-[10px] bg-card border border-subtle font-mono text-[12px] font-semibold text-ink active:scale-[0.96]"
-              >
-                {lang === 'th' ? 'EN' : 'TH'}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  playTapSound();
-                  onOpenSettings();
-                }}
-                aria-label={t('navSettings')}
-                aria-expanded={settingsOpen}
-                className={`inline-flex items-center justify-center min-w-[42px] min-h-[42px] rounded-[10px] border active:scale-[0.96] ${
-                  settingsOpen
-                    ? 'bg-accent-soft border-accent text-on-accent-soft'
-                    : 'bg-card border-subtle text-ink'
+                onClick={toggleMobileMenu}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-header-menu"
+                aria-label={
+                  mobileMenuOpen
+                    ? lang === 'th'
+                      ? 'ปิดเมนูเครื่องมือ'
+                      : 'Close menu'
+                    : lang === 'th'
+                      ? 'เปิดเมนูเครื่องมือ'
+                      : 'Open menu'
+                }
+                className={`relative inline-flex items-center justify-center w-[42px] h-[42px] rounded-[11px] border active:scale-[0.96] transition-colors duration-150 ${
+                  mobileMenuOpen
+                    ? 'bg-accent text-on-accent border-accent shadow-xs'
+                    : 'bg-card border-subtle text-ink hover:bg-muted'
                 }`}
               >
-                <Settings className="w-[18px] h-[18px]" strokeWidth={1.75} />
+                <span className="relative w-[18px] h-[14px] flex items-center justify-center" aria-hidden="true">
+                  <span
+                    className="hamburger-bar absolute left-0 right-0 h-[2px] rounded-full bg-current"
+                    style={{
+                      transform: mobileMenuOpen
+                        ? 'translateY(0px) rotate(45deg)'
+                        : 'translateY(-5px) rotate(0deg)',
+                    }}
+                  />
+                  <span
+                    className="hamburger-bar absolute left-0 right-0 h-[2px] rounded-full bg-current"
+                    style={{
+                      opacity: mobileMenuOpen ? 0 : 1,
+                      transform: mobileMenuOpen ? 'scaleX(0.35)' : 'scaleX(1)',
+                    }}
+                  />
+                  <span
+                    className="hamburger-bar absolute left-0 right-0 h-[2px] rounded-full bg-current"
+                    style={{
+                      transform: mobileMenuOpen
+                        ? 'translateY(0px) rotate(-45deg)'
+                        : 'translateY(5px) rotate(0deg)',
+                    }}
+                  />
+                </span>
               </button>
             </div>
           </div>
@@ -481,6 +525,220 @@ export function AppShell({
             </div>
           )}
         </header>
+
+        {/* Animated Mobile Dropdown Menu (Popover + Backdrop) */}
+        {mobileMenuMounted && (
+          <div className="no-print lg:hidden fixed inset-0 z-[35]">
+            {/* Backdrop */}
+            <div
+              data-open={mobileMenuOpen ? 'true' : 'false'}
+              onClick={closeMobileMenu}
+              aria-hidden="true"
+              className="mobile-menu-backdrop absolute inset-0 bg-ink/35 backdrop-blur-[2px]"
+            />
+
+            {/* Floating Menu Sheet (Concentric: 22px outer = 10px inner + 12px p-3) */}
+            <div
+              id="mobile-header-menu"
+              role="dialog"
+              aria-label={lang === 'th' ? 'เมนูเครื่องมือและการตั้งค่าด่วน' : 'Quick tools menu'}
+              data-open={mobileMenuOpen ? 'true' : 'false'}
+              className="mobile-menu-sheet floating-panel absolute top-[66px] right-4 left-4 sm:left-auto sm:w-[320px] rounded-[22px] border border-subtle p-3 flex flex-col gap-3"
+            >
+              {/* แถวสลับธีม + สลับภาษา */}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  ref={mobileThemeBtnRef}
+                  type="button"
+                  onClick={() => {
+                    const next: ThemeMode = theme === 'dark' ? 'light' : 'dark';
+                    playToggleSound(next === 'dark');
+                    transitionThemeWithCircle(next, onChangeTheme, mobileThemeBtnRef.current);
+                  }}
+                  className="min-h-[44px] px-3 py-2 rounded-[10px] bg-canvas border border-subtle hover:bg-muted active:scale-[0.97] transition-[background-color,transform] duration-150 flex items-center justify-center gap-2 text-[13px] font-semibold text-ink"
+                >
+                  {theme === 'dark' ? (
+                    <Sun className="w-4 h-4 text-warn-dot shrink-0" strokeWidth={2} />
+                  ) : (
+                    <Moon className="w-4 h-4 text-on-accent-soft shrink-0" strokeWidth={2} />
+                  )}
+                  <span>{theme === 'dark' ? t('themeLightLabel') : t('themeDarkLabel')}</span>
+                </button>
+
+                <div
+                  className="relative grid grid-cols-2 p-1 rounded-[10px] bg-canvas border border-subtle min-h-[44px]"
+                  role="group"
+                  aria-label="Language"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="sliding-pill absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-[6px] bg-accent shadow-xs pointer-events-none"
+                    style={{ transform: lang === 'en' ? 'translateX(100%)' : 'translateX(0%)' }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playTapSound();
+                      onChangeLang('th');
+                    }}
+                    aria-pressed={lang === 'th'}
+                    className={`relative z-10 font-mono text-[12px] font-bold ${
+                      lang === 'th' ? 'text-on-accent' : 'text-ink-secondary'
+                    }`}
+                  >
+                    TH
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playTapSound();
+                      onChangeLang('en');
+                    }}
+                    aria-pressed={lang === 'en'}
+                    className={`relative z-10 font-mono text-[12px] font-bold ${
+                      lang === 'en' ? 'text-on-accent' : 'text-ink-secondary'
+                    }`}
+                  >
+                    EN
+                  </button>
+                </div>
+              </div>
+
+              {/* รายการเครื่องมือด่วน */}
+              <div className="flex flex-col gap-1 border-t border-subtle pt-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playTapSound();
+                    closeMobileMenu();
+                    onOpenQuickCapture();
+                  }}
+                  className="w-full min-h-[44px] px-3 py-2 rounded-[12px] hover:bg-muted active:scale-[0.98] flex items-center justify-between gap-2 text-left"
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <span className="w-8 h-8 rounded-[9px] bg-accent-soft text-on-accent-soft flex items-center justify-center shrink-0">
+                      <Zap className="w-4 h-4" strokeWidth={2} />
+                    </span>
+                    <span className="text-[13.5px] font-semibold text-ink truncate">
+                      {t('quickCaptureBtn')}
+                    </span>
+                  </span>
+                  <span className="flex items-center gap-1.5 shrink-0">
+                    {draftCount > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-warn-bg text-warn-fg font-mono text-[11px] font-bold tabular-nums">
+                        {draftCount}
+                      </span>
+                    )}
+                    <ChevronRight className="w-4 h-4 text-ink-muted" strokeWidth={1.8} />
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    playTapSound();
+                    onTogglePrivacyVeil();
+                  }}
+                  aria-pressed={privacyVeil}
+                  className="w-full min-h-[44px] px-3 py-2 rounded-[12px] hover:bg-muted active:scale-[0.98] flex items-center justify-between gap-2 text-left"
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className={`w-8 h-8 rounded-[9px] flex items-center justify-center shrink-0 ${
+                        privacyVeil
+                          ? 'bg-warn-bg text-warn-fg'
+                          : 'bg-canvas border border-subtle text-ink-secondary'
+                      }`}
+                    >
+                      {privacyVeil ? (
+                        <EyeOff className="w-4 h-4" strokeWidth={2} />
+                      ) : (
+                        <Eye className="w-4 h-4" strokeWidth={1.85} />
+                      )}
+                    </span>
+                    <span className="text-[13.5px] font-semibold text-ink truncate">
+                      {lang === 'th' ? 'โหมดพรางหน้าจอ' : 'Privacy Veil'}
+                    </span>
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
+                      privacyVeil
+                        ? 'bg-warn-bg text-warn-fg'
+                        : 'bg-muted text-ink-secondary'
+                    }`}
+                  >
+                    {privacyVeil ? (lang === 'th' ? 'เปิด' : 'ON') : lang === 'th' ? 'ปิด' : 'OFF'}
+                  </span>
+                </button>
+
+                {!native && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeMobileMenu();
+                      handleNav('download');
+                    }}
+                    className={`w-full min-h-[44px] px-3 py-2 rounded-[12px] active:scale-[0.98] flex items-center justify-between gap-2 text-left ${
+                      activeTab === 'download' ? 'bg-accent-soft/70' : 'hover:bg-muted'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-8 h-8 rounded-[9px] bg-canvas border border-subtle text-ink-secondary flex items-center justify-center shrink-0">
+                        <Smartphone className="w-4 h-4" strokeWidth={1.85} />
+                      </span>
+                      <span className="text-[13.5px] font-semibold text-ink truncate">
+                        {t('navDownload')}
+                      </span>
+                    </span>
+                    <ChevronRight className="w-4 h-4 text-ink-muted shrink-0" strokeWidth={1.8} />
+                  </button>
+                )}
+
+                {hasPinLock && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playTapSound();
+                      closeMobileMenu();
+                      onLockNow();
+                    }}
+                    className="w-full min-h-[44px] px-3 py-2 rounded-[12px] hover:bg-muted active:scale-[0.98] flex items-center justify-between gap-2 text-left"
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-8 h-8 rounded-[9px] bg-canvas border border-subtle text-ink-secondary flex items-center justify-center shrink-0">
+                        <Lock className="w-4 h-4" strokeWidth={1.85} />
+                      </span>
+                      <span className="text-[13.5px] font-semibold text-ink truncate">
+                        {lang === 'th' ? 'ล็อกหน้าจอทันที' : 'Lock App Now'}
+                      </span>
+                    </span>
+                    <ChevronRight className="w-4 h-4 text-ink-muted shrink-0" strokeWidth={1.8} />
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    playTapSound();
+                    closeMobileMenu();
+                    onOpenSettings();
+                  }}
+                  className="w-full min-h-[44px] px-3 py-2 rounded-[12px] hover:bg-muted active:scale-[0.98] flex items-center justify-between gap-2 text-left"
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <span className="w-8 h-8 rounded-[9px] bg-canvas border border-subtle text-ink-secondary flex items-center justify-center shrink-0">
+                      <Settings className="w-4 h-4" strokeWidth={1.85} />
+                    </span>
+                    <span className="text-[13.5px] font-semibold text-ink truncate">
+                      {t('navSettings')}
+                    </span>
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-ink-muted shrink-0" strokeWidth={1.8} />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Privacy Veil Active Banner */}
         {privacyVeil && (

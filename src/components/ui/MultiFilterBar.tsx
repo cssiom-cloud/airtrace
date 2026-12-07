@@ -108,7 +108,7 @@ export function MultiFilterBar<T extends string = string>({
             playTapSound();
             setOpen((prev) => !prev);
           }}
-          className={`inline-flex items-center gap-2 min-h-[42px] px-3.5 py-2 rounded-[10px] border text-[13px] font-semibold transition-all duration-150 active:scale-[0.98] ${
+          className={`inline-flex items-center gap-2 min-h-[42px] px-3.5 py-2 rounded-[10px] border text-[13px] font-semibold transition-[border-color,background-color,color,transform] duration-150 active:scale-[0.98] ${
             selected.length > 0 || open
               ? 'bg-accent-soft text-on-accent-soft border-accent/50'
               : 'bg-card text-ink border-subtle hover:bg-muted'
@@ -117,7 +117,7 @@ export function MultiFilterBar<T extends string = string>({
           <SlidersHorizontal className="w-4 h-4 shrink-0" strokeWidth={2} />
           <span>{label}</span>
           {selected.length > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full bg-accent text-on-accent font-mono text-[11px] leading-none tabular-nums">
+            <span className="px-1.5 py-0.5 rounded-full bg-accent text-on-accent font-mono text-[11px] leading-[1.2] tabular-nums">
               {selected.length}
             </span>
           )}
@@ -140,7 +140,7 @@ export function MultiFilterBar<T extends string = string>({
                 width: 268,
                 zIndex: 9000,
               }}
-              className="popover-enter floating-panel rounded-[14px] border border-subtle p-2 flex flex-col gap-1"
+              className="popover-enter floating-panel rounded-[16px] border border-subtle p-2 flex flex-col gap-1"
             >
               <div className="px-2 py-1 flex items-center justify-between text-[12px] text-ink-secondary">
                 <span>{selected.length === 0 ? allLabel : `${selected.length} รายการ`}</span>

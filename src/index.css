@@ -49,8 +49,9 @@
   --sev-4: #92400E;
   --sev-5: #B91C1C;
 
-  --card-shadow: 0 0 0 1px rgba(17, 26, 22, 0.05), 0 2px 4px -1px rgba(17, 26, 22, 0.04), 0 6px 16px -6px rgba(17, 26, 22, 0.05);
-  --float-shadow: 0 0 0 1px rgba(17, 26, 22, 0.07), 0 12px 32px -8px rgba(17, 26, 22, 0.16), 0 4px 10px -2px rgba(17, 26, 22, 0.08);
+  --card-shadow: 0 0 0 1px rgba(17, 26, 22, 0.06), 0 1px 2px -1px rgba(17, 26, 22, 0.06), 0 2px 4px 0 rgba(17, 26, 22, 0.04);
+  --card-shadow-hover: 0 0 0 1px rgba(17, 26, 22, 0.1), 0 3px 8px -2px rgba(17, 26, 22, 0.07);
+  --float-shadow: 0 0 0 1px rgba(17, 26, 22, 0.07), 0 12px 28px -8px rgba(17, 26, 22, 0.15), 0 4px 10px -2px rgba(17, 26, 22, 0.07);
   --media-outline: 1px solid oklch(0 0 0 / 0.1);
 }
 
@@ -98,8 +99,9 @@
   --sev-4: #D97706;
   --sev-5: #DC2626;
 
-  --card-shadow: 0 0 0 1px oklch(1 0 0 / 0.08), 0 6px 18px -8px rgba(0, 0, 0, 0.45);
-  --float-shadow: 0 0 0 1px oklch(1 0 0 / 0.11), 0 18px 40px -8px rgba(0, 0, 0, 0.65);
+  --card-shadow: 0 0 0 1px oklch(1 0 0 / 0.08);
+  --card-shadow-hover: 0 0 0 1px oklch(1 0 0 / 0.14);
+  --float-shadow: 0 0 0 1px oklch(1 0 0 / 0.12), 0 16px 36px -10px rgba(0, 0, 0, 0.62);
   --media-outline: 1px solid oklch(1 0 0 / 0.1);
 }
 
@@ -195,23 +197,44 @@ html {
 body {
   font-family: var(--font-ui);
   line-height: 1.65;
+  letter-spacing: 0;
   min-height: 100dvh;
 }
 
-/* บังคับตัวเลขตรงคอลัมน์ แคบกระชับ และไม่กินพื้นที่เกินฟอนต์ปกติ */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* บังคับตัวเลขตรงคอลัมน์ แคบกระชับ และไม่บีบช่องไฟภาษาไทย */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
 .font-mono {
-  font-family: "IBM Plex Sans Condensed", "IBM Plex Mono", ui-monospace, sans-serif;
-  letter-spacing: -0.015em;
+  font-family: "IBM Plex Sans Condensed", "IBM Plex Mono", ui-monospace, var(--font-ui);
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
 
 .surface-card {
   background-color: var(--surface-card);
   box-shadow: var(--card-shadow);
+}
+
+.surface-card-interactive {
+  background-color: var(--surface-card);
+  box-shadow: var(--card-shadow);
+  transition: box-shadow 150ms ease-out, border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.surface-card-interactive:hover {
+  box-shadow: var(--card-shadow-hover);
 }
 
 .floating-panel {
@@ -369,17 +392,66 @@ body {
   animation: modalPanelIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ลอยขึ้นลงเบาๆ สำหรับแถบ Dock ด้านล่าง */
+/* ลอยขึ้นลงอย่างนุ่มคมไร้แรงดีดเกิน (Dashboard Zero-Bounce Motion) */
 .dock-btn {
-  transition: transform 220ms cubic-bezier(0.22, 1.35, 0.36, 1),
-    background-color 150ms ease-out,
-    color 150ms ease-out,
-    box-shadow 180ms ease-out;
+  transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease-out,
+    color 140ms ease-out,
+    box-shadow 160ms ease-out;
   will-change: transform;
 }
 
 .dock-icon {
-  transition: transform 220ms cubic-bezier(0.22, 1.35, 0.36, 1);
+  transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dock-primary-raised {
+  box-shadow: 0 10px 22px -6px color-mix(in srgb, var(--accent-primary) 58%, transparent),
+    0 0 0 3px var(--surface-canvas);
+}
+
+.gauge-arc-stroke {
+  transition: stroke-dashoffset 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 240ms ease-out;
+}
+
+.wind-needle {
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* อนิเมชั่นเปิด-ปิดเมนูมือถือด้านบน (ใช้ GPU transform/opacity/filter เท่านั้น) */
+.mobile-menu-backdrop {
+  opacity: 0;
+  transition: opacity 190ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobile-menu-backdrop[data-open="true"] {
+  opacity: 1;
+}
+
+.mobile-menu-sheet {
+  transform-origin: top right;
+  opacity: 0;
+  transform: translateY(-10px) scale(0.95);
+  filter: blur(4px);
+  transition:
+    transform 230ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.mobile-menu-sheet[data-open="true"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0px);
+}
+
+.hamburger-bar {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 150ms ease-out;
+  transform-origin: center;
 }
 
 /* ปรับแผ่นที่ OSM ให้กลมกลืนในธีมมืด โดยไม่กลับสีวงเบลอและหมุดที่วาดทับ */
@@ -454,7 +526,13 @@ body {
   .modal-backdrop-enter,
   .modal-panel-enter,
   .dock-btn,
-  .dock-icon {
+  .dock-icon,
+  .surface-card-interactive,
+  .gauge-arc-stroke,
+  .wind-needle,
+  .mobile-menu-backdrop,
+  .mobile-menu-sheet,
+  .hamburger-bar {
     transition: none !important;
     animation: none !important;
   }

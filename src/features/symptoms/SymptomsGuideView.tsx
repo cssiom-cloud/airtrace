@@ -9,6 +9,9 @@ import {
   Plus,
   Image as ImageIcon,
   Shield,
+  Wind,
+  Home,
+  Activity,
 } from 'lucide-react';
 import {
   POLLUTION_CATEGORIES,
@@ -102,6 +105,66 @@ export function SymptomsGuideView({ onOpenLogWithSymptom }: SymptomsGuideViewPro
           <PhoneCall className="w-4 h-4" strokeWidth={2} />
           <span>{t('healthCall1669')}</span>
         </a>
+      </div>
+
+      {/* IQAir-inspired Unified 4-Rule Protection Strip (Anti-Card-Soup) */}
+      <div className="surface-card rounded-[18px] border border-subtle grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-subtle overflow-hidden">
+        {[
+          {
+            icon: Shield,
+            tone: 'bg-accent-soft text-on-accent-soft',
+            titleTh: 'สวมหน้ากาก N95',
+            titleEn: 'Wear N95 mask',
+            subTh: 'แนบสันจมูกเมื่อออกนอกบ้าน',
+            subEn: 'Fitted seal outdoors',
+          },
+          {
+            icon: Home,
+            tone: 'bg-warn-bg text-warn-fg',
+            titleTh: 'ปิดประตู-หน้าต่าง',
+            titleEn: 'Close windows',
+            subTh: 'ลดควันไหลเข้าจากด้านต้นลม',
+            subEn: 'Block upwind smoke',
+          },
+          {
+            icon: Wind,
+            tone: 'bg-good-bg text-good-fg',
+            titleTh: 'งดออกแรงกลางแจ้ง',
+            titleEn: 'Limit outdoor activity',
+            subTh: 'หลีกเลี่ยงช่วงค่าฝุ่นสูงหรือมีควัน',
+            subEn: 'Pause exertion in haze',
+          },
+          {
+            icon: Activity,
+            tone: 'bg-danger-bg text-danger-fg',
+            titleTh: 'เฝ้าระวังกลุ่มเสี่ยง',
+            titleEn: 'Watch sensitive groups',
+            subTh: 'เด็ก ผู้สูงอายุ และผู้มีโรคหอบหืด',
+            subEn: 'Children, elderly, asthma',
+          },
+        ].map((rule, idx) => {
+          const Icon = rule.icon;
+          return (
+            <div
+              key={rule.titleEn}
+              className={`p-3.5 flex items-start gap-2.5 min-w-0 ${
+                idx % 2 === 1 ? 'border-l border-subtle lg:border-l-0' : ''
+              } ${idx >= 2 ? 'border-t border-subtle lg:border-t-0' : ''}`}
+            >
+              <div className={`w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 ${rule.tone}`}>
+                <Icon className="w-4 h-4" strokeWidth={2} />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[13.5px] font-bold text-ink leading-[1.45]">
+                  {lang === 'th' ? rule.titleTh : rule.titleEn}
+                </div>
+                <div className="text-[12px] text-ink-secondary leading-[1.55] mt-0.5">
+                  {lang === 'th' ? rule.subTh : rule.subEn}
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {/* Search & Multi-Select Filter */}

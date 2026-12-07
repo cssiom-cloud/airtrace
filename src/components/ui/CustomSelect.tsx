@@ -122,7 +122,7 @@ export function CustomSelect<T extends string = string>({
           setOpen((prev) => !prev);
           setQuery('');
         }}
-        className={`w-full min-h-[42px] px-3 py-2 rounded-[10px] bg-card border text-[13px] font-semibold text-ink flex items-center justify-between gap-2 hover:bg-muted/70 active:scale-[0.985] transition-all duration-150 ${
+        className={`w-full min-h-[42px] px-3 py-2 rounded-[10px] bg-card border text-[13px] font-semibold text-ink flex items-center justify-between gap-2 hover:bg-muted/70 active:scale-[0.98] transition-[border-color,background-color,box-shadow,transform] duration-150 ${
           open ? 'border-accent ring-2 ring-accent/20' : 'border-subtle'
         }`}
       >

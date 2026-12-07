@@ -573,6 +573,34 @@ export function ReportView({
               ~{blurRadiusM} {t('meterUnit')} · EXIF 0%
             </div>
           </div>
+
+          {/* 5-Tier Official Thailand PCD PM2.5 Reference Legend (Riyadh Civic Standard) */}
+          <div className="sm:col-span-3 pt-2.5 border-t border-subtle flex flex-col gap-1.5">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-ink-secondary">
+              <span className="font-semibold">
+                {lang === 'th'
+                  ? 'เกณฑ์มาตรฐานค่าฝุ่น PM2.5 กรมควบคุมมลพิษ (µg/m³)'
+                  : 'Thailand PCD PM2.5 Reference Scale (µg/m³)'}
+              </span>
+              <span className="font-mono tabular-nums">0 — 75+ µg/m³</span>
+            </div>
+            <div className="grid grid-cols-5 gap-1">
+              {[
+                { color: '#0284C7', labelTh: '0–15 ดีมาก', labelEn: '0–15 Very Good' },
+                { color: '#15803D', labelTh: '15.1–25 ดี', labelEn: '15.1–25 Good' },
+                { color: '#D97706', labelTh: '25.1–37.5 ปานกลาง', labelEn: '25.1–37.5 Mod.' },
+                { color: '#EA580C', labelTh: '37.6–75 เริ่มกระทบ', labelEn: '37.6–75 USG' },
+                { color: '#DC2626', labelTh: '>75 กระทบสุขภาพ', labelEn: '>75 Unhealthy' },
+              ].map((tier) => (
+                <div key={tier.labelEn} className="flex flex-col gap-1 min-w-0">
+                  <div className="h-1.5 rounded-full" style={{ backgroundColor: tier.color }} />
+                  <span className="font-sans text-[11px] leading-[1.45] text-ink-secondary truncate tabular-nums">
+                    {lang === 'th' ? tier.labelTh : tier.labelEn}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
 
         {patternText && (
