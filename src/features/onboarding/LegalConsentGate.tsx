@@ -1,16 +1,20 @@
-import { useEffect, useState } from 'react';
-import { ArrowLeft, Check, X } from 'lucide-react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import {
   CURRENT_CONSENT_VERSION,
   type ConsentRecord,
   type Language,
 } from '../../types/incident';
 import { AnimatedCheck } from '../../components/ui/AnimatedCheck';
-import { GlossaryView } from '../glossary/GlossaryView';
-import { LegalReferenceView } from '../legal/LegalReferenceView';
 import { formatDateShort, formatTimeShort } from '../../lib/format';
 import { playSuccessSound, playTapSound } from '../../lib/sound';
 import { useI18n } from '../../i18n';
+
+const LazyGlossaryView = lazy(() =>
+  import('../glossary/GlossaryView').then((m) => ({ default: m.GlossaryView }))
+);
+const LazyLegalReferenceView = lazy(() =>
+  import('../legal/LegalReferenceView').then((m) => ({ default: m.LegalReferenceView }))
+);
 
 interface LegalConsentGateProps {
   open: boolean;
@@ -144,7 +148,9 @@ export function LegalConsentGate({
           : 'AIRTRACE Pre-Entry Legal Consent'
       }
     >
-      <div className="modal-panel-enter w-full max-w-[700px] max-h-[calc(100dvh-24px)] sm:max-h-[calc(100dvh-40px)] rounded-[18px] bg-card border border-strong flex flex-col overflow-hidden surface-card">
+      <div
+        className={`${reviewMode ? 'modal-panel-enter ' : ''}w-full max-w-[700px] max-h-[calc(100dvh-24px)] sm:max-h-[calc(100dvh-40px)] rounded-[18px] bg-card border border-strong flex flex-col overflow-hidden surface-card`}
+      >
         {/* Header */}
         <header className="px-4 sm:px-6 py-4 border-b border-subtle bg-canvas/70 flex items-start justify-between gap-3 shrink-0">
           <div className="flex items-start gap-3 min-w-0">
@@ -157,7 +163,15 @@ export function LegalConsentGate({
                 }}
                 className="min-h-[38px] px-2.5 py-1.5 rounded-[9px] bg-card border border-subtle hover:bg-muted text-ink text-[12.5px] font-semibold inline-flex items-center gap-1.5 shrink-0"
               >
-                <ArrowLeft className="w-4 h-4" strokeWidth={2} />
+                <svg viewBox="0 0 20 20" className="w-4 h-4 shrink-0" fill="none" aria-hidden="true">
+                  <path
+                    d="M12.5 5L7.5 10l5 5"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
                 <span>{lang === 'th' ? 'กลับหน้าเงื่อนไข' : 'Back'}</span>
               </button>
             ) : (
@@ -254,7 +268,14 @@ export function LegalConsentGate({
                 aria-label={lang === 'th' ? 'ปิดหน้าต่าง' : 'Close'}
                 className="w-9 h-9 rounded-full bg-muted hover:bg-subtle text-ink flex items-center justify-center"
               >
-                <X className="w-4 h-4" strokeWidth={2} />
+                <svg viewBox="0 0 20 20" className="w-4 h-4" fill="none" aria-hidden="true">
+                  <path
+                    d="M5.5 5.5l9 9M14.5 5.5l-9 9"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </svg>
               </button>
             )}
           </div>
@@ -263,9 +284,25 @@ export function LegalConsentGate({
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-5">
           {subView === 'legal' ? (
-            <LegalReferenceView compact />
+            <Suspense
+              fallback={
+                <div className="py-10 text-center text-[13px] text-ink-secondary">
+                  {lang === 'th' ? 'กำลังเปิดคลังกฎหมายไทย...' : 'Loading Thai Legal Reference...'}
+                </div>
+              }
+            >
+              <LazyLegalReferenceView compact />
+            </Suspense>
           ) : subView === 'glossary' ? (
-            <GlossaryView compact />
+            <Suspense
+              fallback={
+                <div className="py-10 text-center text-[13px] text-ink-secondary">
+                  {lang === 'th' ? 'กำลังเปิดคลังคำศัพท์...' : 'Loading Technical Glossary...'}
+                </div>
+              }
+            >
+              <LazyGlossaryView compact />
+            </Suspense>
           ) : (
             <div className="flex flex-col gap-3">
               {/* ปุ่มลิงก์เปิดอ่านกฎหมายไทยและคลังคำศัพท์ได้ทันทีจากหน้านี้ */}
@@ -366,7 +403,15 @@ export function LegalConsentGate({
               }}
               className="w-full min-h-[44px] px-4 py-2 rounded-[10px] bg-accent text-on-accent hover:bg-accent-hover text-[14px] font-semibold inline-flex items-center justify-center gap-2"
             >
-              <ArrowLeft className="w-4 h-4" strokeWidth={2} />
+              <svg viewBox="0 0 20 20" className="w-4 h-4 shrink-0" fill="none" aria-hidden="true">
+                <path
+                  d="M12.5 5L7.5 10l5 5"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
               <span>
                 {lang === 'th'
                   ? 'กลับหน้ายืนยันเงื่อนไขก่อนเข้าใช้งาน'
@@ -399,7 +444,15 @@ export function LegalConsentGate({
                 onClick={handleConfirm}
                 className="w-full min-h-[48px] px-4 py-2.5 rounded-[10px] bg-accent text-on-accent hover:bg-accent-hover disabled:opacity-45 disabled:cursor-not-allowed active:scale-[0.99] text-[14.5px] font-semibold inline-flex items-center justify-center gap-2 transition-transform duration-100"
               >
-                <Check className="w-4 h-4" strokeWidth={2.4} />
+                <svg viewBox="0 0 20 20" className="w-4 h-4 shrink-0" fill="none" aria-hidden="true">
+                  <path
+                    d="M4.5 10.5l3.5 3.5 7.5-7.5"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
                 <span>
                   {lang === 'th'
                     ? 'รับทราบและยอมรับเพื่อเข้าใช้งาน AIRTRACE'
