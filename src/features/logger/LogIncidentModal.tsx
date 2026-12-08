@@ -2,19 +2,26 @@ import { useEffect, useRef, useState } from 'react';
 import { Camera, Crosshair, MapPin, ShieldCheck, Trash2, AlertTriangle } from 'lucide-react';
 import {
   DEFAULT_SYMPTOM_IDS,
+  FIDOL_DURATION_PRESETS,
   POLLUTION_CATEGORIES,
+  RECEPTOR_TYPES,
+  SMOKE_CATEGORIES,
   type AirSnapshot,
   type BlurRadiusM,
+  type GeomaskMeta,
   type IncidentRecord,
   type PhotoRecord,
   type PollutionCategory,
+  type ReceptorType,
+  type RingelmannLevel,
   type SeverityLevel,
 } from '../../types/incident';
 import { Modal } from '../../components/ui/Modal';
 import { HealthGuideCard } from '../../components/ui/HealthGuideCard';
 import { AnimatedCheck } from '../../components/ui/AnimatedCheck';
+import { RingelmannScalePicker } from '../../components/ui/RingelmannScalePicker';
 import { CATEGORY_MAP, getSeverityColorVar, getSeverityLabelKey } from '../../lib/categories';
-import { blurCoordinates, formatBlurredCoords } from '../../lib/geo';
+import { blurCoordinates, formatBlurredCoords, getDonutRangeForRadius } from '../../lib/geo';
 import { stripExifAndCompress } from '../../lib/media';
 import { formatBytes, formatDateShort, formatTimeShort } from '../../lib/format';
 import { getCurrentCoords } from '../../platform';
@@ -68,6 +75,13 @@ export function LogIncidentModal({
   const [symptoms, setSymptoms] = useState<string[]>([]);
   const [notes, setNotes] = useState('');
   const [areaLabel, setAreaLabel] = useState('');
+  const [durationMinutes, setDurationMinutes] = useState<number | undefined>(undefined);
+  const [receptorType, setReceptorType] = useState<ReceptorType | undefined>(undefined);
+  const [ringelmannLevel, setRingelmannLevel] = useState<RingelmannLevel | undefined>(undefined);
+  const [geomaskMeta, setGeomaskMeta] = useState<GeomaskMeta>(() => ({
+    method: 'donut-hampton-2010',
+    ...getDonutRangeForRadius(blurRadiusM),
+  }));
   const [blurredCoords, setBlurredCoords] = useState<{ lat: number; lng: number }>(defaultCenter);
   const [locationSource, setLocationSource] = useState<'gps' | 'manual' | 'default'>('default');
   const [gpsStatus, setGpsStatus] = useState<'idle' | 'loading' | 'denied'>('idle');
@@ -97,6 +111,9 @@ export function LogIncidentModal({
     );
     setNotes(editingIncident?.notes || '');
     setAreaLabel(editingIncident?.areaLabel || '');
+    setDurationMinutes(editingIncident?.durationMinutes);
+    setReceptorType(editingIncident?.receptorType);
+    setRingelmannLevel(editingIncident?.ringelmannLevel);
     setLocationSource(editingIncident?.locationSource || 'default');
     setGpsStatus('idle');
     setRemovedPhotoIds([]);
@@ -106,6 +123,12 @@ export function LogIncidentModal({
         lat: editingIncident.blurredLat,
         lng: editingIncident.blurredLng,
       });
+      setGeomaskMeta(
+        editingIncident.geomaskMeta || {
+          method: 'donut-hampton-2010',
+          ...getDonutRangeForRadius(editingIncident.blurRadiusM),
+        }
+      );
     } else {
       const initialBlur = blurCoordinates(
         defaultCenter.lat,
@@ -113,7 +136,8 @@ export function LogIncidentModal({
         blurRadiusM,
         targetId
       );
-      setBlurredCoords(initialBlur);
+      setBlurredCoords({ lat: initialBlur.lat, lng: initialBlur.lng });
+      setGeomaskMeta(initialBlur.meta);
     }
 
     // โหลดรูปเดิมถ้าอยู่ในโหมดแก้ไข
@@ -154,7 +178,8 @@ export function LogIncidentModal({
   useEffect(() => {
     if (!open || !pickedCoords || !incidentId) return;
     const blurred = blurCoordinates(pickedCoords.lat, pickedCoords.lng, blurRadiusM, incidentId);
-    setBlurredCoords(blurred);
+    setBlurredCoords({ lat: blurred.lat, lng: blurred.lng });
+    setGeomaskMeta(blurred.meta);
     setLocationSource('manual');
     setGpsStatus('idle');
   }, [pickedCoords, open, blurRadiusM, incidentId]);
@@ -165,7 +190,8 @@ export function LogIncidentModal({
     try {
       const raw = await getCurrentCoords();
       const blurred = blurCoordinates(raw.lat, raw.lng, blurRadiusM, incidentId || 'gps');
-      setBlurredCoords(blurred);
+      setBlurredCoords({ lat: blurred.lat, lng: blurred.lng });
+      setGeomaskMeta(blurred.meta);
       setLocationSource('gps');
       setGpsStatus('idle');
     } catch {
@@ -245,7 +271,13 @@ export function LogIncidentModal({
         blurredLat: blurredCoords.lat,
         blurredLng: blurredCoords.lng,
         blurRadiusM: editingIncident?.blurRadiusM || blurRadiusM,
+        geomaskMeta,
         locationSource,
+        ...(durationMinutes !== undefined ? { durationMinutes } : {}),
+        ...(receptorType !== undefined ? { receptorType } : {}),
+        ...(SMOKE_CATEGORIES.includes(category) && ringelmannLevel !== undefined
+          ? { ringelmannLevel }
+          : {}),
         photoIds: photos.map((p) => p.record.id),
         airSnapshot: editingIncident?.airSnapshot || currentAirSnapshot,
         isDraft: false,
@@ -279,7 +311,7 @@ export function LogIncidentModal({
       open={open}
       onClose={onClose}
       title={editingIncident ? t('logModalTitleEdit') : t('logModalTitleNew')}
-      subtitle={`${formatDateShort(nowIso, lang)} · ${formatTimeShort(nowIso, lang)} | ${t('detailBlurLabel')} ~${blurRadiusM} ${t('meterUnit')} | Air4Thai: ${
+      subtitle={`${formatDateShort(nowIso, lang)} · ${formatTimeShort(nowIso, lang)} | Donut ${geomaskMeta.rMinM}–${geomaskMeta.rMaxM} ${t('meterUnit')} | Air4Thai: ${
         currentAirSnapshot.pm25 !== null ? `${currentAirSnapshot.pm25} µg/m³` : '-'
       }`}
       footer={
@@ -373,6 +405,125 @@ export function LogIncidentModal({
           >
             {t(getSeverityLabelKey(severity))}
           </p>
+        </section>
+
+        {/* 2.5 มาตราความทึบควัน Ringelmann 0–5 (แสดงอัตโนมัติเมื่อเลือกหมวดควัน: โรงงาน / เผาขยะ-ไฟป่า) */}
+        {SMOKE_CATEGORIES.includes(category) && (
+          <RingelmannScalePicker value={ringelmannLevel} onChange={setRingelmannLevel} />
+        )}
+
+        {/* 2.6 ข้อมูลเสริมตามมาตรฐานกลิ่น FIDOL (ไม่บังคับ: Duration & Receptor Sensitivity) */}
+        <section className="rounded-[12px] bg-canvas/75 border border-subtle p-3 flex flex-col gap-3">
+          <div>
+            <span className="text-[13px] font-semibold text-ink">{t('fidolSectionTitle')}</span>
+            <p className="text-[11.5px] leading-[1.45] text-ink-secondary mt-0.5">
+              {t('fidolSectionHint')}
+            </p>
+          </div>
+
+          {/* FIDOL Duration */}
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[12px] font-semibold text-ink-secondary">
+              {t('fidolDurationLabel')}
+            </span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              {FIDOL_DURATION_PRESETS.map((preset) => {
+                const active = durationMinutes === preset.minutes;
+                return (
+                  <button
+                    key={preset.minutes}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      playTapSound();
+                      setDurationMinutes(active ? undefined : preset.minutes);
+                    }}
+                    className={`min-h-[38px] px-2.5 py-1.5 rounded-[8px] border font-mono text-[12px] font-semibold tabular-nums transition-colors duration-100 ${
+                      active
+                        ? 'bg-accent-soft text-on-accent-soft border-accent/50'
+                        : 'bg-card text-ink border-subtle hover:bg-muted'
+                    }`}
+                  >
+                    {lang === 'th' ? preset.labelTh : preset.labelEn}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* FIDOL Location / Receptor Sensitivity (Inline SVG icons) */}
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[12px] font-semibold text-ink-secondary">
+              {t('fidolReceptorLabel')}
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              {RECEPTOR_TYPES.map((rt) => {
+                const active = receptorType === rt;
+                const labelKey = `receptor_${rt}` as const;
+                return (
+                  <button
+                    key={rt}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      playTapSound();
+                      setReceptorType(active ? undefined : rt);
+                    }}
+                    className={`min-h-[40px] px-2.5 py-1.5 rounded-[8px] border text-[12px] font-semibold inline-flex items-center gap-2 text-left transition-colors duration-100 ${
+                      active
+                        ? 'bg-accent-soft text-on-accent-soft border-accent/50'
+                        : 'bg-card text-ink border-subtle hover:bg-muted'
+                    }`}
+                  >
+                    <svg
+                      viewBox="0 0 18 18"
+                      className="w-4 h-4 shrink-0"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      {rt === 'residential' && (
+                        <path
+                          d="M2.5 8.5L9 3l6.5 5.5M4.5 7.5V15h9V7.5"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      )}
+                      {rt === 'school' && (
+                        <path
+                          d="M2.5 7.5L9 4l6.5 3.5L9 11 2.5 7.5ZM5 9.2V13.5c0 .8 1.8 1.5 4 1.5s4-.7 4-1.5V9.2"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      )}
+                      {rt === 'hospital' && (
+                        <path
+                          d="M3.5 4.5h11a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1ZM9 7v6M6 10h6"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      )}
+                      {rt === 'vulnerable_home' && (
+                        <path
+                          d="M9 2.5L3.5 5v4.3c0 3.3 2.3 5.4 5.5 6.2 3.2-.8 5.5-2.9 5.5-6.2V5L9 2.5ZM9 6.5v4M7 8.5h4"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      )}
+                    </svg>
+                    <span className="truncate">{t(labelKey)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </section>
 
         {/* 3. อาการที่พบ + คำแนะนำสุขภาพ */}
@@ -518,16 +669,16 @@ export function LogIncidentModal({
             )}
           </div>
 
-          <div className="px-3 py-2 rounded-[8px] bg-muted border border-subtle font-mono text-[12px] text-ink-secondary tabular-nums flex items-center justify-between gap-2">
+          <div className="px-3 py-2 rounded-[8px] bg-muted border border-subtle font-mono text-[12px] text-ink-secondary tabular-nums flex items-center justify-between gap-2 flex-wrap">
             <span>
-              {formatBlurredCoords(blurredCoords.lat, blurredCoords.lng)} · ~{blurRadiusM}{' '}
+              {formatBlurredCoords(blurredCoords.lat, blurredCoords.lng)} · Donut {geomaskMeta.rMinM}–{geomaskMeta.rMaxM}{' '}
               {t('meterUnit')}
             </span>
             <span className="font-sans text-[12px] text-on-accent-soft font-semibold">
               {locationSource === 'gps'
                 ? lang === 'th'
-                  ? 'เบลอจาก GPS แล้ว'
-                  : 'Blurred from GPS'
+                  ? 'เบลอแบบ Donut จาก GPS แล้ว'
+                  : 'Donut-masked from GPS'
                 : locationSource === 'manual'
                   ? lang === 'th'
                     ? 'เลือกบนแผนที่แล้ว'

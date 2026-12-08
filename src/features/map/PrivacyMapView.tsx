@@ -30,7 +30,9 @@ import {
 } from '../../types/incident';
 import { CommunityMergeBar } from './CommunityMergeBar';
 import { CATEGORY_MAP, getSeverityColorVar } from '../../lib/categories';
-import { buildUpwindCone, formatBlurredCoords } from '../../lib/geo';
+import { buildUpwindCone, formatBlurredCoords, getDonutRangeForRadius } from '../../lib/geo';
+import { formatDurationMinutes } from '../../lib/analytics';
+import { formatRingelmannShort } from '../../components/ui/RingelmannScalePicker';
 import { formatNumber, formatRelativeDateTime, formatWindDirection } from '../../lib/format';
 import {
   describeWeatherCode,
@@ -221,8 +223,9 @@ export function PrivacyMapView({
           }).addTo(group);
         }
 
+        const ringRadius = item.blurRadiusM || blurRadiusM;
         L.circle([item.blurredLat, item.blurredLng], {
-          radius: blurRadiusM,
+          radius: ringRadius,
           color: strokeColor,
           weight: isSelected ? 2.5 : 1.5,
           dashArray: isSelected ? undefined : '5 4',
@@ -401,6 +404,7 @@ export function PrivacyMapView({
 
   const activeWeather = selectedWeather || regionalWeather[0] || null;
   const activeLog = selectedLog || (!selectedWeather ? filteredLogs[0] || null : null);
+  const donutRange = getDonutRangeForRadius(blurRadiusM);
 
   return (
     <section className="panel-enter flex flex-col gap-4">
@@ -426,10 +430,13 @@ export function PrivacyMapView({
           <div className="flex items-center gap-2 text-[13px] text-ink">
             <Shield className="w-4 h-4 text-on-accent-soft shrink-0" strokeWidth={2} />
             <span>
-              {t('mapPrivacyNotice')}{' '}
+              {t('donutMaskLabel')}:{' '}
               <strong className="font-mono tabular-nums">
-                ~{blurRadiusM} {t('meterUnit')}
-              </strong>
+                {donutRange.rMinM}–{donutRange.rMaxM} {t('meterUnit')}
+              </strong>{' '}
+              <span className="text-ink-secondary hidden sm:inline">
+                ({lang === 'th' ? 'จุดศูนย์กลางไม่ตรงบ้านจริง' : 'displaced center'})
+              </span>
             </span>
           </div>
 
@@ -622,7 +629,9 @@ export function PrivacyMapView({
               <div className="inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-full floating-panel border border-subtle text-[11.5px] font-semibold text-on-accent-soft">
                 <Shield className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
                 <span className="font-mono tabular-nums">
-                  {lang === 'th' ? `เบลอพิกัด ~${blurRadiusM} ม.` : `Blur ~${blurRadiusM}m`}
+                  {lang === 'th'
+                    ? `Donut ${donutRange.rMinM}–${donutRange.rMaxM} ม.`
+                    : `Donut ${donutRange.rMinM}–${donutRange.rMaxM}m`}
                 </span>
                 <span className="text-ink-muted">·</span>
                 <span className="font-mono text-ink tabular-nums">
@@ -791,9 +800,35 @@ export function PrivacyMapView({
                   <div className="text-[15px] font-bold text-ink leading-[1.4]">{activeLog.areaLabel}</div>
                   <div className="font-mono text-[12px] text-ink-secondary tabular-nums mt-0.5">
                     {formatRelativeDateTime(activeLog.createdAt, lang)} ·{' '}
-                    {formatBlurredCoords(activeLog.blurredLat, activeLog.blurredLng)}
+                    {formatBlurredCoords(activeLog.blurredLat, activeLog.blurredLng)} · Donut{' '}
+                    {activeLog.geomaskMeta
+                      ? `${activeLog.geomaskMeta.rMinM}–${activeLog.geomaskMeta.rMaxM}`
+                      : `${donutRange.rMinM}–${donutRange.rMaxM}`}{' '}
+                    {t('meterUnit')}
                   </div>
                 </div>
+
+                {(activeLog.ringelmannLevel !== undefined ||
+                  activeLog.durationMinutes !== undefined ||
+                  activeLog.receptorType !== undefined) && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {activeLog.ringelmannLevel !== undefined && (
+                      <span className="px-2 py-0.5 rounded-[6px] bg-warn-bg/75 border border-warn-dot/35 font-mono text-[11px] font-semibold text-warn-fg tabular-nums">
+                        {formatRingelmannShort(activeLog.ringelmannLevel, lang)}
+                      </span>
+                    )}
+                    {activeLog.durationMinutes !== undefined && (
+                      <span className="px-2 py-0.5 rounded-[6px] bg-muted border border-subtle font-mono text-[11px] font-semibold text-ink-secondary tabular-nums">
+                        {formatDurationMinutes(activeLog.durationMinutes, lang)}
+                      </span>
+                    )}
+                    {activeLog.receptorType && (
+                      <span className="px-2 py-0.5 rounded-[6px] bg-accent-soft border border-accent/25 text-[11px] font-semibold text-on-accent-soft">
+                        {t(`receptor_${activeLog.receptorType}`)}
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 <p className="text-[13.5px] leading-[1.6] text-ink">{activeLog.notes}</p>
 

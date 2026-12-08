@@ -4,6 +4,7 @@ import type {
   AppSettings,
   CaseTrackRecord,
   CommunityPointRecord,
+  ConsentRecord,
   HealthGroup,
   IncidentRecord,
   PhotoRecord,
@@ -43,6 +44,15 @@ class AirtraceDatabase extends Dexie {
       airCache: 'key',
       communityPoints: 'id, batchId, createdAt, category',
     });
+    // v3: รองรับฟิลด์มาตรฐานวิทยาศาสตร์แบบ optional (FIDOL, Ringelmann 0-5, Donut GeomaskMeta)
+    // คงโครงสร้างคีย์และ Index เดิมทั้งหมดเพื่อให้ backward-compatible 100% กับข้อมูลเดิมในเครื่อง
+    this.version(3).stores({
+      incidents: 'id, createdAt, category, severity, isDraft, isDemo',
+      photos: 'id, incidentId, createdAt',
+      cases: 'id, agencyId, submittedAt, status',
+      airCache: 'key',
+      communityPoints: 'id, batchId, createdAt, category',
+    });
   }
 }
 
@@ -64,6 +74,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   alertsEnabled: false,
   privacyVeil: false,
   onboardingDone: false,
+  consent: null,
   preferredStationId: null,
   userLocation: null,
   pinHash: null,
@@ -92,6 +103,16 @@ function parseTextScale(raw: unknown): TextScale {
   return 'normal';
 }
 
+function parseConsent(raw: unknown): ConsentRecord | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Partial<ConsentRecord>;
+  if (typeof obj.consentVersion !== 'string' || typeof obj.acceptedAt !== 'string') return null;
+  return {
+    consentVersion: obj.consentVersion,
+    acceptedAt: obj.acceptedAt,
+  };
+}
+
 export function loadSettings(): AppSettings {
   try {
     localStorage.removeItem(LEGACY_SETTINGS_KEY);
@@ -116,6 +137,7 @@ export function loadSettings(): AppSettings {
       alertsEnabled: typeof parsed.alertsEnabled === 'boolean' ? parsed.alertsEnabled : false,
       privacyVeil: typeof parsed.privacyVeil === 'boolean' ? parsed.privacyVeil : false,
       onboardingDone: typeof parsed.onboardingDone === 'boolean' ? parsed.onboardingDone : false,
+      consent: parseConsent(parsed.consent),
       pinHash: typeof parsed.pinHash === 'string' ? parsed.pinHash : null,
       preferredStationId:
         typeof parsed.preferredStationId === 'string' ? parsed.preferredStationId : null,

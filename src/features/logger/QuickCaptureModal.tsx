@@ -106,6 +106,7 @@ export function QuickCaptureModal({
         blurredLat: blurred.lat,
         blurredLng: blurred.lng,
         blurRadiusM,
+        geomaskMeta: blurred.meta,
         locationSource: source,
         photoIds: photo ? [photo.record.id] : [],
         airSnapshot: currentAirSnapshot,

@@ -100,8 +100,8 @@ export function CommunityMergeBar({
             </div>
             <p className="text-[12px] leading-[1.5] text-ink-secondary">
               {lang === 'th'
-                ? 'ส่งออกไฟล์เฉพาะจุดเบลอ 500 ม. (ไม่มีรูป/ที่อยู่) ไปแชร์ในกลุ่ม LINE แล้วนำไฟล์หลายบ้านมารวมกันบนแผนที่นี้ได้'
-                : 'Share anonymized 500m blurred packs via LINE (no photos or addresses) and merge multiple neighbors here.'}
+                ? 'ส่งออกไฟล์เฉพาะจุด Donut Geomasking 200–500 ม. (Hampton et al., 2010 — ไม่มีพิกัดจริง รูป หรือที่อยู่) แชร์เข้ากลุ่ม LINE แล้วนำไฟล์หลายบ้านมารวมกันบนแผนที่ได้'
+                : 'Share Donut-masked 200–500m packs via LINE (Hampton et al., 2010 — no raw GPS, photos, or addresses) and merge multiple neighbors here.'}
             </p>
           </div>
         </div>

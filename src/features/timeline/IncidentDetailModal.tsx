@@ -10,7 +10,12 @@ import {
   formatTimeShort,
   formatWindDirection,
 } from '../../lib/format';
-import { formatBlurredCoords } from '../../lib/geo';
+import { formatBlurredCoords, getDonutRangeForRadius } from '../../lib/geo';
+import { formatDurationMinutes } from '../../lib/analytics';
+import {
+  RingelmannSwatchSvg,
+  formatRingelmannShort,
+} from '../../components/ui/RingelmannScalePicker';
 import { db } from '../../db/database';
 import { shareContent } from '../../platform';
 import { useI18n } from '../../i18n';
@@ -91,26 +96,45 @@ export function IncidentDetailModal({
 
   const handleShare = async () => {
     const cat = t(CATEGORY_MAP[incident.category].labelKey);
+    const durLabel = formatDurationMinutes(incident.durationMinutes, lang);
+    const recLabel = incident.receptorType ? t(`receptor_${incident.receptorType}`) : null;
+    const ringLabel =
+      incident.ringelmannLevel !== undefined
+        ? formatRingelmannShort(incident.ringelmannLevel, lang)
+        : null;
+    const donut = incident.geomaskMeta || getDonutRangeForRadius(incident.blurRadiusM);
     const summary =
       lang === 'th'
         ? [
             `บันทึกหลักฐาน AIRTRACE #${incident.shortCode}`,
             `ประเภท: ${cat} (ระดับ ${incident.severity}/5)`,
+            ringLabel ? `ความทึบควัน: ${ringLabel}` : '',
+            durLabel || recLabel
+              ? `FIDOL: ${[durLabel ? `นาน ${durLabel}` : '', recLabel ? `พื้นที่ ${recLabel}` : ''].filter(Boolean).join(' · ')}`
+              : '',
             `เวลา: ${formatDateShort(incident.createdAt, lang)} ${formatTimeShort(incident.createdAt, lang)}`,
-            `พื้นที่คร่าวๆ: ${incident.areaLabel} (เบลอ ~${incident.blurRadiusM} ม.)`,
+            `พื้นที่คร่าวๆ: ${incident.areaLabel} (Donut Geomasking ${donut.rMinM}–${donut.rMaxM} ม.)`,
             `อาการที่พบ: ${symptomLabels.length ? symptomLabels.join(', ') : t('noSymptoms')}`,
             `รายละเอียด: ${incident.notes}`,
             `ค่าอ้างอิง Air4Thai: PM2.5 ${incident.airSnapshot.pm25 ?? '-'} µg/m³ (${incident.airSnapshot.stationNameTh})`,
-          ].join('\n')
+          ]
+            .filter(Boolean)
+            .join('\n')
         : [
             `AIRTRACE Evidence #${incident.shortCode}`,
             `Category: ${cat} (Level ${incident.severity}/5)`,
+            ringLabel ? `Smoke Opacity: ${ringLabel}` : '',
+            durLabel || recLabel
+              ? `FIDOL: ${[durLabel ? `Duration ${durLabel}` : '', recLabel ? `Receptor ${recLabel}` : ''].filter(Boolean).join(' · ')}`
+              : '',
             `Time: ${formatDateShort(incident.createdAt, lang)} ${formatTimeShort(incident.createdAt, lang)}`,
-            `Area: ${incident.areaLabel} (blurred ~${incident.blurRadiusM}m)`,
+            `Area: ${incident.areaLabel} (Donut Geomasking ${donut.rMinM}–${donut.rMaxM}m)`,
             `Symptoms: ${symptomLabels.length ? symptomLabels.join(', ') : t('noSymptoms')}`,
             `Notes: ${incident.notes}`,
             `Air4Thai Ref: PM2.5 ${incident.airSnapshot.pm25 ?? '-'} µg/m³ (${incident.airSnapshot.stationNameEn})`,
-          ].join('\n');
+          ]
+            .filter(Boolean)
+            .join('\n');
 
     await shareContent({
       title: `AIRTRACE #${incident.shortCode}`,
@@ -196,7 +220,11 @@ export function IncidentDetailModal({
             <div className="rounded-[10px] bg-card border border-subtle p-3 flex flex-col gap-1">
               <span className="text-[12px] text-ink-secondary inline-flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5" strokeWidth={1.75} />
-                {t('detailBlurLabel')} ~{incident.blurRadiusM} {t('meterUnit')}
+                Donut Geomasking{' '}
+                {incident.geomaskMeta
+                  ? `${incident.geomaskMeta.rMinM}–${incident.geomaskMeta.rMaxM}`
+                  : `${getDonutRangeForRadius(incident.blurRadiusM).rMinM}–${getDonutRangeForRadius(incident.blurRadiusM).rMaxM}`}{' '}
+                {t('meterUnit')}
               </span>
               <span className="text-[14px] font-medium text-ink">{incident.areaLabel}</span>
               <span className="font-mono text-[12px] text-ink-secondary tabular-nums">
@@ -204,6 +232,41 @@ export function IncidentDetailModal({
               </span>
             </div>
           </div>
+
+          {/* FIDOL & Ringelmann Scientific Evidence Metadata (แสดงเมื่อมีการบันทึก) */}
+          {(incident.durationMinutes !== undefined ||
+            incident.receptorType !== undefined ||
+            incident.ringelmannLevel !== undefined) && (
+            <div className="rounded-[10px] bg-canvas border border-subtle p-3 flex flex-wrap items-center gap-3">
+              {incident.ringelmannLevel !== undefined && (
+                <div className="flex items-center gap-2">
+                  <RingelmannSwatchSvg level={incident.ringelmannLevel} className="w-10 h-6" />
+                  <div className="flex flex-col leading-tight">
+                    <span className="text-[11px] text-ink-muted">US EPA Ringelmann</span>
+                    <span className="font-mono text-[12.5px] font-bold text-ink tabular-nums">
+                      {formatRingelmannShort(incident.ringelmannLevel, lang)}
+                    </span>
+                  </div>
+                </div>
+              )}
+              {incident.durationMinutes !== undefined && (
+                <div className="flex flex-col leading-tight">
+                  <span className="text-[11px] text-ink-muted">{t('fidolDurationLabel')}</span>
+                  <span className="font-mono text-[12.5px] font-semibold text-ink tabular-nums">
+                    {formatDurationMinutes(incident.durationMinutes, lang)}
+                  </span>
+                </div>
+              )}
+              {incident.receptorType && (
+                <div className="flex flex-col leading-tight">
+                  <span className="text-[11px] text-ink-muted">{t('fidolReceptorLabel')}</span>
+                  <span className="text-[12.5px] font-semibold text-on-accent-soft">
+                    {t(`receptor_${incident.receptorType}`)}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Official Air4Thai Snapshot */}
           <div className="rounded-[10px] bg-muted/70 border border-subtle p-3.5 flex flex-col gap-1">

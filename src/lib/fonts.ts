@@ -46,9 +46,9 @@ export const THAI_FONT_OPTIONS: ThaiFontOption[] = [
     id: 'sarabun',
     nameTh: 'Sarabun (สารบรรณ)',
     nameEn: 'Sarabun',
-    descTh: 'ฟอนต์มาตรฐานเอกสารราชการ เหมาะกับพิมพ์ PDF',
-    descEn: 'Formal Thai government document typography',
-    cssFamily: '"Sarabun", "IBM Plex Sans Thai", sans-serif',
+    descTh: 'ฟอนต์มาตรฐานเอกสารราชการ พร้อมใช้งานออฟไลน์สำหรับพิมพ์ PDF',
+    descEn: 'Formal Thai correspondence typeface bundled offline for PDF printing',
+    cssFamily: '"Sarabun", sans-serif',
   },
 ];
 

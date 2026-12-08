@@ -8,6 +8,32 @@ export type Language = 'th' | 'en';
 
 export type BlurRadiusM = 300 | 400 | 500;
 
+export type ReceptorType = 'residential' | 'school' | 'hospital' | 'vulnerable_home';
+
+export type RingelmannLevel = 0 | 1 | 2 | 3 | 4 | 5;
+
+export interface GeomaskMeta {
+  method: 'donut-hampton-2010';
+  rMinM: number;
+  rMaxM: number;
+}
+
+export const SMOKE_CATEGORIES: readonly PollutionCategory[] = ['factory', 'burn'];
+
+export const RECEPTOR_TYPES: readonly ReceptorType[] = [
+  'residential',
+  'school',
+  'hospital',
+  'vulnerable_home',
+];
+
+export const FIDOL_DURATION_PRESETS = [
+  { minutes: 10, labelTh: '< 15 นาที', labelEn: '< 15 min' },
+  { minutes: 30, labelTh: '15–60 นาที', labelEn: '15–60 min' },
+  { minutes: 120, labelTh: '1–3 ชม.', labelEn: '1–3 hr' },
+  { minutes: 240, labelTh: '> 3 ชม.', labelEn: '> 3 hr' },
+] as const;
+
 export type ThaiFontId = 'ibm' | 'anuphan' | 'noto' | 'ibm-looped' | 'sarabun';
 
 export type HealthGroup = 'general' | 'sensitive' | 'respiratory';
@@ -21,7 +47,16 @@ export type NavTab =
   | 'symptoms'
   | 'agencies'
   | 'report'
+  | 'glossary'
+  | 'legal'
   | 'download';
+
+export const CURRENT_CONSENT_VERSION = '2026.1';
+
+export interface ConsentRecord {
+  consentVersion: string;
+  acceptedAt: string;
+}
 
 export type CaseStatus = 'submitted' | 'inspecting' | 'resolved' | 'stalled';
 
@@ -68,6 +103,7 @@ export interface CommunityPointRecord {
   blurredLat: number;
   blurredLng: number;
   blurRadiusM: BlurRadiusM;
+  geomaskMeta?: GeomaskMeta;
   areaLabel: string;
   createdAt: string;
 }
@@ -111,11 +147,16 @@ export interface IncidentRecord {
   symptoms: string[];
   notes: string;
   areaLabel: string;
-  // เก็บเฉพาะพิกัดที่เบลอแล้ว ไม่เก็บบ้านเลขที่หรือพิกัดจริงลงฐานข้อมูล
+  // เก็บเฉพาะพิกัดที่เบลอแล้ว (Donut Geomasking) ไม่เก็บบ้านเลขที่หรือพิกัดจริงลงฐานข้อมูล
   blurredLat: number;
   blurredLng: number;
   blurRadiusM: BlurRadiusM;
+  geomaskMeta?: GeomaskMeta;
   locationSource: 'gps' | 'manual' | 'default';
+  // ฟิลด์มาตรฐานวิทยาศาสตร์แบบ optional (backward-compatible กับข้อมูลเดิมใน Dexie)
+  durationMinutes?: number; // FIDOL Duration (<15m=10, 15-60m=30, 1-3h=120, >3h=240)
+  receptorType?: ReceptorType; // FIDOL Location / Receptor Sensitivity
+  ringelmannLevel?: RingelmannLevel; // US EPA Visible Emissions Scale 0-5 (สำหรับหมวดควัน)
   photoIds: string[];
   airSnapshot: AirSnapshot;
   isDraft: boolean; // true เมื่อมาจากโหมดบันทึกด่วน 1 แตะ
@@ -169,6 +210,7 @@ export interface AppSettings {
   alertsEnabled: boolean;
   privacyVeil: boolean;
   onboardingDone: boolean;
+  consent: ConsentRecord | null;
   preferredStationId: string | null;
   userLocation: UserLocationSetting | null;
   pinHash: string | null; // แฮชรหัส PIN 4 หลัก (null = ไม่ได้ล็อกแอป)

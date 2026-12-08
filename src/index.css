@@ -119,7 +119,45 @@ html[data-thai-font="ibm-looped"] {
   --font-ui: "IBM Plex Sans Thai Looped", "IBM Plex Sans Thai", sans-serif;
 }
 html[data-thai-font="sarabun"] {
-  --font-ui: "Sarabun", "IBM Plex Sans Thai", sans-serif;
+  --font-ui: "Sarabun", sans-serif;
+}
+
+/* ฟอนต์มาตรฐานงานสารบรรณสำหรับเอกสาร A4 PDF (ใช้ Sarabun จาก @fontsource เพียงตัวเดียวเพื่อคุมสเกลคงที่ทุกเครื่อง) */
+.report-sarabun {
+  font-family: "Sarabun", sans-serif;
+  text-align: left;
+  word-spacing: normal;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.report-mono-code {
+  font-family: "IBM Plex Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.report-letter-grid {
+  display: grid;
+  grid-template-columns: 3.1cm 1fr;
+  column-gap: 0.25cm;
+  row-gap: 0.2cm;
+}
+
+.report-letter-indent {
+  text-indent: 1.25rem;
+  text-align: left;
+  word-spacing: normal;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+@media (min-width: 640px) {
+  .report-letter-indent {
+    text-indent: 1.8cm;
+  }
 }
 
 /* ปรับขนาดตัวอักษรปกติ 3 ระดับ (กะทัดรัด / ปกติ / ใหญ่) โดยคงความแคบของตัวเลข .font-mono ไว้ */
@@ -538,11 +576,19 @@ p {
   }
 }
 
-/* บังคับธีมสว่างและจัดหน้ากระดาษ A4 ตอนสั่งพิมพ์เป็น PDF */
+/* บังคับธีมสว่างและจัดหน้ากระดาษ A4 ตอนสั่งพิมพ์เป็น PDF (ขอบซ้าย 25mm สำหรับเข้าแฟ้มราชการ) */
 @media print {
   @page {
     size: A4 portrait;
-    margin: 14mm;
+    margin: 18mm 18mm 18mm 25mm;
+    @bottom-right {
+      content: "หน้า " counter(page) " / " counter(pages);
+      font-family: "Sarabun", sans-serif;
+      font-size: 9pt;
+      color: #4B5563;
+      vertical-align: top;
+      padding-top: 3mm;
+    }
   }
 
   :root,
@@ -550,18 +596,30 @@ p {
     color-scheme: light !important;
     --surface-canvas: #FFFFFF !important;
     --surface-card: #FFFFFF !important;
-    --surface-muted: #F3F4F2 !important;
-    --border-subtle: #D5DBD7 !important;
-    --ink-primary: #111A16 !important;
-    --ink-secondary: #3C4742 !important;
-    --ink-muted: #525E58 !important;
+    --surface-muted: #F3F4F6 !important;
+    --border-subtle: #D1D5DB !important;
+    --border-strong: #9CA3AF !important;
+    --ink-primary: #111827 !important;
+    --ink-secondary: #374151 !important;
+    --ink-muted: #4B5563 !important;
+    --accent-soft: #ECFDF5 !important;
+    --accent-on-soft: #14532D !important;
+    --status-warn-bg: #FEF3C7 !important;
+    --status-warn-fg: #92400E !important;
+    --status-warn-dot: #D97706 !important;
   }
 
+  html,
   body {
     background: #FFFFFF !important;
-    color: #111A16 !important;
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
+    color: #111827 !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  main {
+    padding: 0 !important;
+    max-width: none !important;
   }
 
   .no-print {
@@ -575,6 +633,44 @@ p {
   .print-break-avoid {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+
+  .print-break-after-avoid {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .report-page-break-after {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .report-sarabun {
+    font-family: "Sarabun", sans-serif !important;
+    text-align: left !important;
+    word-spacing: normal !important;
+    letter-spacing: 0 !important;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  .report-letter-page {
+    font-size: 11pt !important;
+    line-height: 1.65 !important;
+    color: #111827 !important;
+  }
+
+  .report-letter-indent {
+    text-indent: 1.8cm !important;
+    text-align: left !important;
+    word-spacing: normal !important;
+    letter-spacing: 0 !important;
+  }
+
+  .report-dossier-section {
+    font-size: 9.5pt !important;
+    line-height: 1.45 !important;
+    color: #111827 !important;
   }
 
   .privacy-veil-blur {

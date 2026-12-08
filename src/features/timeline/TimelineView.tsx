@@ -11,6 +11,9 @@ import { PhotoThumb } from '../../components/ui/PhotoThumb';
 import { CustomSelect } from '../../components/ui/CustomSelect';
 import { MultiFilterBar } from '../../components/ui/MultiFilterBar';
 import { AnimatedCheck } from '../../components/ui/AnimatedCheck';
+import { EvidencePatternCard } from '../../components/ui/EvidencePatternCard';
+import { formatRingelmannShort } from '../../components/ui/RingelmannScalePicker';
+import { formatDurationMinutes } from '../../lib/analytics';
 import { useI18n } from '../../i18n';
 import type { TranslationKey } from '../../i18n/th';
 import { playTapSound } from '../../lib/sound';
@@ -23,6 +26,7 @@ interface TimelineViewProps {
   onInspect: (record: IncidentRecord) => void;
   onEdit: (record: IncidentRecord) => void;
   onGoToReport: () => void;
+  onOpenGlossary?: (term?: string) => void;
 }
 
 export function TimelineView({
@@ -33,6 +37,7 @@ export function TimelineView({
   onInspect,
   onEdit,
   onGoToReport,
+  onOpenGlossary,
 }: TimelineViewProps) {
   const { t, lang } = useI18n();
   const [query, setQuery] = useState('');
@@ -222,6 +227,9 @@ export function TimelineView({
         />
       </div>
 
+      {/* การ์ดรูปแบบการเกิดมลพิษ (Upwind 8 ทิศ + ช่วงเวลา + อาการร่วม + FIDOL/Ringelmann) */}
+      <EvidencePatternCard logs={logs} onOpenGlossary={onOpenGlossary} />
+
       {/* Grouped Timeline List */}
       {grouped.length === 0 ? (
         <div className="surface-card rounded-[16px] border border-subtle p-8 text-center flex flex-col items-center gap-3">
@@ -314,6 +322,16 @@ export function TimelineView({
                             {item.isDraft && (
                               <span className="px-2 py-0.5 rounded-[6px] bg-warn-bg text-warn-fg text-[12px] font-semibold">
                                 {t('logDraftBadge')}
+                              </span>
+                            )}
+                            {item.ringelmannLevel !== undefined && (
+                              <span className="px-2 py-0.5 rounded-[6px] bg-warn-bg/75 border border-warn-dot/35 font-mono text-[11px] font-semibold text-warn-fg tabular-nums">
+                                R#{item.ringelmannLevel} ({item.ringelmannLevel * 20}%)
+                              </span>
+                            )}
+                            {item.durationMinutes !== undefined && (
+                              <span className="px-2 py-0.5 rounded-[6px] bg-muted border border-subtle font-mono text-[11px] font-semibold text-ink-secondary tabular-nums">
+                                {formatDurationMinutes(item.durationMinutes, lang)}
                               </span>
                             )}
                             <span className="font-mono text-[12px] text-ink-secondary tabular-nums">
@@ -508,6 +526,28 @@ export function TimelineView({
                       {activePreview.notes}
                     </p>
                   </div>
+
+                  {(activePreview.ringelmannLevel !== undefined ||
+                    activePreview.durationMinutes !== undefined ||
+                    activePreview.receptorType !== undefined) && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {activePreview.ringelmannLevel !== undefined && (
+                        <span className="px-2 py-0.5 rounded-[6px] bg-warn-bg/80 border border-warn-dot/35 font-mono text-[11px] font-semibold text-warn-fg tabular-nums">
+                          {formatRingelmannShort(activePreview.ringelmannLevel, lang)}
+                        </span>
+                      )}
+                      {activePreview.durationMinutes !== undefined && (
+                        <span className="px-2 py-0.5 rounded-[6px] bg-muted border border-subtle font-mono text-[11px] font-semibold text-ink-secondary tabular-nums">
+                          FIDOL: {formatDurationMinutes(activePreview.durationMinutes, lang)}
+                        </span>
+                      )}
+                      {activePreview.receptorType && (
+                        <span className="px-2 py-0.5 rounded-[6px] bg-accent-soft border border-accent/25 text-[11px] font-semibold text-on-accent-soft">
+                          {t(`receptor_${activePreview.receptorType}`)}
+                        </span>
+                      )}
+                    </div>
+                  )}
 
                   <div className="rounded-[10px] bg-accent-soft/55 border border-accent/25 px-3 py-2.5 text-[12px] text-on-accent-soft flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-semibold">

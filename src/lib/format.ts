@@ -19,6 +19,34 @@ export function formatDateShort(iso: string, lang: Language): string {
   }).format(date);
 }
 
+/** วันที่ฉบับเต็มตามขนบงานสารบรรณไทย เช่น "8 ธันวาคม 2569" */
+export function formatDateFull(iso: string, lang: Language): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  if (lang === 'th') {
+    const monthsTh = [
+      'มกราคม',
+      'กุมภาพันธ์',
+      'มีนาคม',
+      'เมษายน',
+      'พฤษภาคม',
+      'มิถุนายน',
+      'กรกฎาคม',
+      'สิงหาคม',
+      'กันยายน',
+      'ตุลาคม',
+      'พฤศจิกายน',
+      'ธันวาคม',
+    ];
+    return `${date.getDate()} ${monthsTh[date.getMonth()]} ${date.getFullYear() + 543}`;
+  }
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(date);
+}
+
 export function formatTimeShort(iso: string, lang: Language): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';

@@ -9,6 +9,8 @@ import {
   FileText,
   Landmark,
   HeartPulse,
+  BookOpen,
+  Scale,
   Smartphone,
   Settings,
   WifiOff,
@@ -141,6 +143,8 @@ export function AppShell({
     symptoms: t('pageTitleSymptoms'),
     report: t('pageTitleReport'),
     agencies: t('pageTitleAgencies'),
+    glossary: t('pageTitleGlossary'),
+    legal: t('pageTitleLegal'),
     download: t('pageTitleDownload'),
   };
 
@@ -151,6 +155,8 @@ export function AppShell({
     symptoms: t('navSymptoms'),
     report: t('navReport'),
     agencies: t('navAgencies'),
+    glossary: t('navGlossary'),
+    legal: t('navLegal'),
     download: t('navDownload'),
   };
 
@@ -171,6 +177,8 @@ export function AppShell({
     { id: 'symptoms', label: t('navSymptoms'), icon: HeartPulse },
     { id: 'agencies', label: t('navAgencies'), icon: Landmark },
     { id: 'report', label: t('navReport'), icon: FileText },
+    { id: 'glossary', label: t('navGlossary'), icon: BookOpen },
+    { id: 'legal', label: t('navLegal'), icon: Scale },
   ];
 
   if (!native) {
@@ -669,6 +677,48 @@ export function AppShell({
                   >
                     {privacyVeil ? (lang === 'th' ? 'เปิด' : 'ON') : lang === 'th' ? 'ปิด' : 'OFF'}
                   </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeMobileMenu();
+                    handleNav('glossary');
+                  }}
+                  className={`w-full min-h-[44px] px-3 py-2 rounded-[12px] active:scale-[0.98] flex items-center justify-between gap-2 text-left ${
+                    activeTab === 'glossary' ? 'bg-accent-soft/70' : 'hover:bg-muted'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <span className="w-8 h-8 rounded-[9px] bg-canvas border border-subtle text-ink-secondary flex items-center justify-center shrink-0">
+                      <BookOpen className="w-4 h-4" strokeWidth={1.85} />
+                    </span>
+                    <span className="text-[13.5px] font-semibold text-ink truncate">
+                      {t('navGlossary')}
+                    </span>
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-ink-muted shrink-0" strokeWidth={1.8} />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeMobileMenu();
+                    handleNav('legal');
+                  }}
+                  className={`w-full min-h-[44px] px-3 py-2 rounded-[12px] active:scale-[0.98] flex items-center justify-between gap-2 text-left ${
+                    activeTab === 'legal' ? 'bg-accent-soft/70' : 'hover:bg-muted'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <span className="w-8 h-8 rounded-[9px] bg-canvas border border-subtle text-ink-secondary flex items-center justify-center shrink-0">
+                      <Scale className="w-4 h-4" strokeWidth={1.85} />
+                    </span>
+                    <span className="text-[13.5px] font-semibold text-ink truncate">
+                      {t('navLegal')}
+                    </span>
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-ink-muted shrink-0" strokeWidth={1.8} />
                 </button>
 
                 {!native && (

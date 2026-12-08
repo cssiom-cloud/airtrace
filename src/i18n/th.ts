@@ -15,6 +15,8 @@ export const th = {
   navReport: 'เอกสาร PDF',
   navAgencies: 'หน่วยงานรับเรื่อง',
   navSymptoms: 'อาการและดูแลตัว',
+  navGlossary: 'คลังคำศัพท์',
+  navLegal: 'กฎหมายที่เกี่ยวข้อง',
   navDownload: 'ดาวน์โหลดแอป',
   navSettings: 'ตั้งค่า',
 
@@ -33,6 +35,8 @@ export const th = {
   pageTitleSymptoms: 'อาการจากฝุ่นควันและวิธีดูแลตัวเอง',
   pageTitleReport: 'สร้างเอกสารร้องเรียน PDF',
   pageTitleAgencies: 'หน่วยงานที่รับเรื่อง & ติดตามผล',
+  pageTitleGlossary: 'คลังคำศัพท์เฉพาะทางและคำทับศัพท์',
+  pageTitleLegal: 'คลังกฎหมายไทยที่เกี่ยวข้อง',
   pageTitleDownload: 'ดาวน์โหลดแอป AIRTRACE ลงมือถือ',
 
   // ปุ่มหลัก
@@ -312,6 +316,28 @@ export const th = {
   save: 'บันทึก',
   meterUnit: 'ม.',
   kmhUnit: 'กม./ชม.',
+
+  // มาตรฐานวิทยาศาสตร์ (Donut Geomasking, FIDOL, Ringelmann, Upwind Pattern, EPA QAPP)
+  fidolSectionTitle: 'ข้อมูลเสริมตามมาตรฐานกลิ่น FIDOL (ไม่บังคับ)',
+  fidolSectionHint: 'ช่วยเพิ่มน้ำหนักทางวิทยาศาสตร์ในเอกสารร้องเรียนโดยไม่ต้องกรอกยาว',
+  fidolDurationLabel: 'ระยะเวลาที่ได้รับผลกระทบ (Duration)',
+  fidolReceptorLabel: 'ความเปราะบางของพื้นที่ (Location / Receptor)',
+  receptor_residential: 'บ้านพักอาศัย',
+  receptor_school: 'โรงเรียน / ศูนย์เด็ก',
+  receptor_hospital: 'สถานพยาบาล',
+  receptor_vulnerable_home: 'บ้านมีเด็ก/ผู้สูงอายุ/หอบหืด',
+  ringelmannTitle: 'ระดับความทึบควัน (Ringelmann Scale 0–5)',
+  ringelmannNote: 'เบอร์ 1 (≥20%) ขึ้นไปเข้าข่ายควันทึบที่ควรบันทึกซ้ำต่อเนื่อง (US EPA Visible Emissions)',
+  ringelmannClear: 'ล้างค่า',
+  donutMaskLabel: 'Donut Geomasking',
+  donutMaskHint: 'สุ่มเลื่อนศูนย์กลางวงเบลอในวงแหวนเพื่อไม่ให้ตรงกับบ้านจริง (Hampton et al., 2010)',
+  evidencePatternTitle: 'รูปแบบการเกิดมลพิษ (Evidence Pattern)',
+  evidencePatternSub: 'วิเคราะห์ความเชื่อมโยงทิศลมต้นทาง ช่วงเวลา และอาการร่วมในเครื่อง (Smell Pittsburgh Method)',
+  evidencePatternUpwindLabel: 'ทิศลมต้นทางพบบ่อยสุด',
+  evidencePatternTimeLabel: 'ช่วงเวลาที่เกิดซ้ำมากสุด',
+  evidencePatternSymptomLabel: 'อาการที่เกิดร่วมมากสุด',
+  evidencePatternRecurrenceLabel: 'ความถี่การเกิดซ้ำ (Frequency)',
+  qaMethodologyTitle: 'มาตรฐานการจัดเก็บและตรวจสอบหลักฐาน (QA Methodology)',
 } as const;
 
 export type TranslationKey = keyof typeof th;

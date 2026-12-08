@@ -56,11 +56,14 @@ jobs:
             }
             fs.writeFileSync(manifestPath, xml, "utf8");
 
-            // อัปเดต versionCode / versionName ใน build.gradle ให้ตรงกับแท็กเวอร์ชัน
+            // อัปเดต versionCode / versionName ใน build.gradle ให้ตรงกับ package.json อัตโนมัติ
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const parts = String(pkg.version || "2.1.0").split(".").map((n) => Number(n) || 0);
+            const versionCode = parts[0] * 100 + parts[1] * 10 + parts[2];
             const gradlePath = "android/app/build.gradle";
             let gradle = fs.readFileSync(gradlePath, "utf8");
-            gradle = gradle.replace(/versionCode\s+\d+/, "versionCode 200");
-            gradle = gradle.replace(/versionName\s+"[^"]+"/, "versionName \"2.0.0\"");
+            gradle = gradle.replace(/versionCode\s+\d+/, "versionCode " + versionCode);
+            gradle = gradle.replace(/versionName\s+"[^"]+"/, "versionName \"" + pkg.version + "\"");
             fs.writeFileSync(gradlePath, gradle, "utf8");
           '
           npx cap sync android
@@ -116,9 +119,9 @@ jobs:
           body: |
             ไฟล์ติดตั้ง AIRTRACE สำหรับ Android (.apk)
 
-            - เก็บข้อมูลและรูปหลักฐานไว้ในเครื่อง 100% ลบพิกัด GPS ในรูปอัตโนมัติ พร้อมประทับลายน้ำหลักฐานและรหัส SHA-256
-            - กราฟ PM2.5 ย้อนหลัง 7 วัน + พยากรณ์ 24 ชม. และจุดความร้อนไฟป่าจากดาวเทียม NASA FIRMS บนแผนที่
-            - รวมข้อมูลจุดเกิดเหตุจากไฟล์ชุมชน (ส่งผ่าน LINE โดยไม่มีรูปหรือข้อมูลส่วนตัว)
-            - หนังสือร้องเรียนราชการ PDF พร้อมเครื่องมือตรวจยืนยันความแท้ของภาพถ่าย
-            - โปรไฟล์ความเสี่ยงสุขภาพ 3 กลุ่ม แจ้งเตือนเมื่อฝุ่นเกินเกณฑ์ ปรับขนาดตัวอักษร 3 ระดับ โหมดพรางหน้าจอ และแชร์ไฟล์รูปเข้า LINE ตรงจากแอป
+            - เก็บข้อมูลและรูปหลักฐานไว้ในเครื่อง 100% (Local-First) ลบพิกัด EXIF อัตโนมัติ พร้อมประทับลายน้ำหลักฐานและรหัส SHA-256 ครบ 64 หลัก
+            - อัปเกรดมาตรฐานวิทยาศาสตร์พลเมือง: Donut Geomasking (Hampton et al., 2010), กรอบประเมินกลิ่น FIDOL, ตารางเทียบความทึบควัน Ringelmann 0–5, วิเคราะห์ทิศลมต้นทาง 8 ทิศคู่กับอาการสุขภาพ และบล็อกระเบียบวิธี EPA QAPP
+            - หนังสือร้องเรียนภาคประชาชน A4 PDF รูปแบบ Hybrid 2 ส่วน ฟอนต์ Sarabun ใช้งานออฟไลน์ 100% ถูกต้องตามกฎหมายไทย (ไม่มีตราครุฑและเลขหนังสือราชการตาม พ.ร.บ.เครื่องหมายครุฑพ่าห์ พ.ศ. 2534 ม.13)
+            - เพิ่มหน้ายืนยันเงื่อนไขทางกฎหมายก่อนเข้าใช้งาน (Legal Consent Gate), คลังคำศัพท์เฉพาะทาง 2 ระดับ (11 คำศัพท์) และคลังกฎหมายไทยที่เกี่ยวข้อง (9 บทบัญญัติ)
+            - กราฟ PM2.5 ย้อนหลัง 7 วัน + พยากรณ์ 24 ชม., จุดความร้อนไฟป่า NASA FIRMS, รวมไฟล์ชุมชน (.json) ผ่าน LINE, ติดตามเลขรับเรื่อง 7 วัน และตรวจพิสูจน์ภาพถ่าย SHA-256
           files: airtrace-android.apk

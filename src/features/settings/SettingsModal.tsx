@@ -12,6 +12,9 @@ import {
   Bell,
   Stamp,
   RotateCcw,
+  BookOpen,
+  Scale,
+  ShieldCheck,
 } from 'lucide-react';
 import type {
   AppSettings,
@@ -32,6 +35,7 @@ import { hashPinCode } from '../../lib/media';
 import { clearAlertCooldown } from '../../lib/alerts';
 import { requestAlertNotificationPermission } from '../../platform';
 import { playSuccessSound, playTapSound, playToggleSound, setSoundEnabled } from '../../lib/sound';
+import { formatDateShort, formatTimeShort } from '../../lib/format';
 import { useI18n } from '../../i18n';
 
 interface SettingsModalProps {
@@ -44,6 +48,9 @@ interface SettingsModalProps {
   onDetectLocation: () => void;
   onPickLocationOnMap: () => void;
   onReplayOnboarding: () => void;
+  onReviewConsent: () => void;
+  onOpenGlossary: () => void;
+  onOpenLegal: () => void;
   onResetComplete: () => void;
   onToast: (msg: string, tone?: 'success' | 'error' | 'info') => void;
 }
@@ -62,6 +69,9 @@ export function SettingsModal({
   onDetectLocation,
   onPickLocationOnMap,
   onReplayOnboarding,
+  onReviewConsent,
+  onOpenGlossary,
+  onOpenLegal,
   onResetComplete,
   onToast,
 }: SettingsModalProps) {
@@ -695,6 +705,68 @@ export function SettingsModal({
               <RotateCcw className="w-3.5 h-3.5" strokeWidth={2} />
               <span>{lang === 'th' ? 'เปิดอีกครั้ง' : 'Open'}</span>
             </button>
+          </div>
+
+          {/* 7.6. Legal Consent Review + Glossary & Thai Legal Reference */}
+          <div className="pt-3 border-t border-subtle flex flex-col gap-2">
+            <div>
+              <div className="text-[14px] font-semibold text-ink">
+                {lang === 'th' ? 'เงื่อนไขความยินยอม & เอกสารอ้างอิง' : 'Legal Consent & References'}
+              </div>
+              <div className="text-[12px] text-ink-secondary">
+                {settings.consent
+                  ? lang === 'th'
+                    ? `ยอมรับเงื่อนไข v${settings.consent.consentVersion} เมื่อ ${formatDateShort(settings.consent.acceptedAt, lang)} ${formatTimeShort(settings.consent.acceptedAt, lang)}`
+                    : `Accepted v${settings.consent.consentVersion} on ${formatDateShort(settings.consent.acceptedAt, lang)} ${formatTimeShort(settings.consent.acceptedAt, lang)}`
+                  : lang === 'th'
+                    ? 'ยังไม่ได้บันทึกความยินยอม'
+                    : 'Not yet accepted'}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  playTapSound();
+                  onReviewConsent();
+                }}
+                className="w-full min-h-[38px] px-3 py-1.5 rounded-[8px] bg-card border border-subtle hover:bg-muted text-[12.5px] font-semibold text-ink inline-flex items-center justify-between gap-2"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-on-accent-soft" strokeWidth={2} />
+                  <span>{lang === 'th' ? 'ทบทวนข้อตกลงและเงื่อนไขการใช้งาน' : 'Review Legal Consent'}</span>
+                </span>
+                <span className="font-mono text-[11px] text-ink-muted">
+                  {settings.consent ? `v${settings.consent.consentVersion}` : '–'}
+                </span>
+              </button>
+
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playTapSound();
+                    onOpenGlossary();
+                  }}
+                  className="min-h-[38px] px-2.5 py-1.5 rounded-[8px] bg-card border border-subtle hover:bg-muted text-[12px] font-semibold text-ink inline-flex items-center justify-center gap-1.5"
+                >
+                  <BookOpen className="w-3.5 h-3.5 text-on-accent-soft shrink-0" strokeWidth={2} />
+                  <span>{t('navGlossary')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playTapSound();
+                    onOpenLegal();
+                  }}
+                  className="min-h-[38px] px-2.5 py-1.5 rounded-[8px] bg-card border border-subtle hover:bg-muted text-[12px] font-semibold text-ink inline-flex items-center justify-center gap-1.5"
+                >
+                  <Scale className="w-3.5 h-3.5 text-on-accent-soft shrink-0" strokeWidth={2} />
+                  <span>{t('navLegal')}</span>
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* 8. Clear All */}

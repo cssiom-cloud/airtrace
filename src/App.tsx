@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import type {
-  AirStation,
-  AppSettings,
-  FireHotspot,
-  IncidentRecord,
-  NavTab,
-  PollutionCategory,
-  ThemeMode,
-  WindData,
+import {
+  CURRENT_CONSENT_VERSION,
+  type AirStation,
+  type AppSettings,
+  type FireHotspot,
+  type IncidentRecord,
+  type NavTab,
+  type PollutionCategory,
+  type ThemeMode,
+  type WindData,
 } from './types/incident';
 import { DEFAULT_SETTINGS, db, loadSettings, saveSettings } from './db/database';
 import { createDemoIncidents, FALLBACK_STATIONS } from './db/demoData';
@@ -36,12 +37,15 @@ import { PrivacyMapView } from './features/map/PrivacyMapView';
 import { SymptomsGuideView } from './features/symptoms/SymptomsGuideView';
 import { ReportView } from './features/report/ReportView';
 import { AgenciesView } from './features/agencies/AgenciesView';
+import { GlossaryView } from './features/glossary/GlossaryView';
+import { LegalReferenceView } from './features/legal/LegalReferenceView';
 import { DownloadView } from './features/download/DownloadView';
 import { LogIncidentModal } from './features/logger/LogIncidentModal';
 import { QuickCaptureModal } from './features/logger/QuickCaptureModal';
 import { SettingsModal } from './features/settings/SettingsModal';
 import { PinLockScreen } from './features/settings/PinLockScreen';
 import { OnboardingModal } from './features/onboarding/OnboardingModal';
+import { LegalConsentGate } from './features/onboarding/LegalConsentGate';
 
 const VALID_TABS: NavTab[] = [
   'home',
@@ -50,6 +54,8 @@ const VALID_TABS: NavTab[] = [
   'symptoms',
   'agencies',
   'report',
+  'glossary',
+  'legal',
   'download',
 ];
 
@@ -75,6 +81,8 @@ export default function App() {
   const [logModalOpen, setLogModalOpen] = useState(false);
   const [quickModalOpen, setQuickModalOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [consentReviewOpen, setConsentReviewOpen] = useState(false);
+  const [glossaryQuery, setGlossaryQuery] = useState('');
   const [editingIncident, setEditingIncident] = useState<IncidentRecord | null>(null);
   const [preselectedSymptom, setPreselectedSymptom] = useState<string | null>(null);
   const [inspectingIncident, setInspectingIncident] = useState<IncidentRecord | null>(null);
@@ -144,6 +152,17 @@ export default function App() {
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
+
+  const openGlossary = useCallback(
+    (term?: string) => {
+      setGlossaryQuery(term || '');
+      navigateTab('glossary');
+    },
+    [navigateTab]
+  );
+
+  const needsConsent =
+    !settings.consent || settings.consent.consentVersion !== CURRENT_CONSENT_VERSION;
 
   const loadAirData = useCallback(async () => {
     setAirLoading(true);
@@ -292,7 +311,8 @@ export default function App() {
       ...DEFAULT_SETTINGS,
       theme: settings.theme,
       lang: settings.lang,
-      onboardingDone: true,
+      onboardingDone: false,
+      consent: null,
     };
     setSettings(clean);
     saveSettings(clean);
@@ -396,6 +416,7 @@ export default function App() {
               setLogModalOpen(true);
             }}
             onGoToReport={() => navigateTab('report')}
+            onOpenGlossary={openGlossary}
           />
         )}
 
@@ -452,6 +473,8 @@ export default function App() {
             airSnapshot={currentAirSnapshot}
             blurRadiusM={settings.blurRadiusM}
             onOpenLog={() => openNewLog()}
+            onOpenGlossary={openGlossary}
+            onOpenLegal={() => navigateTab('legal')}
             onToast={(msg) => addToast(msg)}
           />
         )}
@@ -460,11 +483,32 @@ export default function App() {
           <AgenciesView logs={displayLogs} onToast={(msg) => addToast(msg)} />
         )}
 
+        {activeTab === 'glossary' && <GlossaryView initialQuery={glossaryQuery} />}
+
+        {activeTab === 'legal' && <LegalReferenceView />}
+
         {activeTab === 'download' && <DownloadView onToast={(msg) => addToast(msg)} />}
       </AppShell>
 
+      <LegalConsentGate
+        open={needsConsent || consentReviewOpen}
+        reviewMode={!needsConsent && consentReviewOpen}
+        existingConsent={settings.consent}
+        onAccept={(consent) => {
+          updateSettings({ consent });
+          setConsentReviewOpen(false);
+          addToast(
+            settings.lang === 'th'
+              ? 'บันทึกการยอมรับเงื่อนไขไว้ในเครื่องเรียบร้อยแล้ว'
+              : 'Legal consent recorded locally on this device'
+          );
+        }}
+        onCloseReview={() => setConsentReviewOpen(false)}
+        onChangeLang={(lang) => updateSettings({ lang })}
+      />
+
       <OnboardingModal
-        open={!settings.onboardingDone && mapPickTarget === 'none'}
+        open={!needsConsent && !settings.onboardingDone && mapPickTarget === 'none'}
         userLocation={settings.userLocation}
         selectedStation={selectedStation}
         locatingUser={locatingUser}
@@ -560,6 +604,18 @@ export default function App() {
         onReplayOnboarding={() => {
           setSettingsOpen(false);
           updateSettings({ onboardingDone: false });
+        }}
+        onReviewConsent={() => {
+          setSettingsOpen(false);
+          setConsentReviewOpen(true);
+        }}
+        onOpenGlossary={() => {
+          setSettingsOpen(false);
+          openGlossary();
+        }}
+        onOpenLegal={() => {
+          setSettingsOpen(false);
+          navigateTab('legal');
         }}
         onResetComplete={handleResetComplete}
         onToast={addToast}

@@ -4,6 +4,9 @@ export interface AgencyInfo {
   id: string;
   nameTh: string;
   nameEn: string;
+  /** ตำแหน่งผู้รับหนังสือตามขนบงานสารบรรณไทยสำหรับหัวข้อ "เรียน" */
+  recipientTitleTh: string;
+  recipientTitleEn: string;
   logoUrl: string;
   hotline: string;
   url: string;
@@ -23,6 +26,8 @@ export const THAI_AGENCIES: AgencyInfo[] = [
     id: 'pcd-1650',
     nameTh: 'กรมควบคุมมลพิษ (คพ.)',
     nameEn: 'Pollution Control Department (PCD)',
+    recipientTitleTh: 'อธิบดีกรมควบคุมมลพิษ',
+    recipientTitleEn: 'Director-General, Pollution Control Department (PCD)',
     logoUrl: './agency-logos/pcd-logo.png',
     hotline: '1650',
     url: 'https://www.pcd.go.th',
@@ -48,6 +53,8 @@ export const THAI_AGENCIES: AgencyInfo[] = [
     id: 'damrongdhama-1567',
     nameTh: 'ศูนย์ดำรงธรรม (กระทรวงมหาดไทย)',
     nameEn: 'Damrongdhama Center (Ministry of Interior)',
+    recipientTitleTh: 'ผู้ว่าราชการจังหวัด / ผู้อำนวยการศูนย์ดำรงธรรมจังหวัด',
+    recipientTitleEn: 'Provincial Governor / Director of Provincial Damrongdhama Center',
     logoUrl: './agency-logos/damrongdhama-logo.png',
     hotline: '1567',
     url: 'https://www.damrongdhama.moi.go.th',
@@ -73,6 +80,8 @@ export const THAI_AGENCIES: AgencyInfo[] = [
     id: 'traffy-fondue',
     nameTh: 'Traffy Fondue (แจ้งเหตุผ่าน LINE)',
     nameEn: 'Traffy Fondue (LINE Reporting)',
+    recipientTitleTh: 'หัวหน้าหน่วยงานผู้รับผิดชอบพื้นที่ (ผ่านระบบ Traffy Fondue)',
+    recipientTitleEn: 'Responsible Local Authority (via Traffy Fondue)',
     logoUrl: './agency-logos/traffy-fondue-logo.jpg',
     hotline: '',
     url: 'https://landing.traffy.in.th',
@@ -98,6 +107,8 @@ export const THAI_AGENCIES: AgencyInfo[] = [
     id: 'diw-1564',
     nameTh: 'กรมโรงงานอุตสาหกรรม',
     nameEn: 'Department of Industrial Works (DIW)',
+    recipientTitleTh: 'อธิบดีกรมโรงงานอุตสาหกรรม',
+    recipientTitleEn: 'Director-General, Department of Industrial Works (DIW)',
     logoUrl: './agency-logos/diw-logo.png',
     hotline: '1564',
     url: 'https://www.diw.go.th',
@@ -120,9 +131,36 @@ export const THAI_AGENCIES: AgencyInfo[] = [
     bestFor: ['factory', 'odor'],
   },
   {
+    id: 'reo-env',
+    nameTh: 'สำนักงานสิ่งแวดล้อมและควบคุมมลพิษ (สคพ.)',
+    nameEn: 'Regional Environment & Pollution Control Office (EPO)',
+    recipientTitleTh: 'ผู้อำนวยการสำนักงานสิ่งแวดล้อมและควบคุมมลพิษ',
+    recipientTitleEn: 'Director, Regional Environment and Pollution Control Office',
+    logoUrl: './agency-logos/pcd-logo.png',
+    hotline: '1650',
+    url: 'https://www.pcd.go.th',
+    channelLabelTh: 'สำนักงานสิ่งแวดล้อมฯ ภาค / สายด่วน 1650',
+    channelLabelEn: 'Regional EPO / Hotline 1650',
+    descTh: 'หน่วยงานตรวจวัดคุณภาพอากาศและตรวจสอบแหล่งกำเนิดมลพิษระดับภูมิภาคในพื้นที่จังหวัด',
+    descEn: 'Regional environmental monitoring and pollution source inspection authority.',
+    prepareTh: [
+      'หนังสือร้องเรียนพร้อมเอกสารแนบท้ายหลักฐานและทิศทางลมต้นทาง',
+      'ระบุช่วงเวลาที่เกิดเหตุซ้ำเพื่อให้เจ้าหน้าที่เข้าตรวจวัดตรงเวลา',
+    ],
+    prepareEn: [
+      'Complaint letter with attached evidence dossier and upwind direction',
+      'Specify peak recurrence hours for targeted field inspection',
+    ],
+    responseTimeTh: 'ประสานงานตรวจวัดและเก็บตัวอย่างในพื้นที่ 3–7 วันทำการ',
+    responseTimeEn: 'Coordinates regional air sampling within 3–7 business days',
+    bestFor: ['factory', 'odor', 'pm25', 'burn'],
+  },
+  {
     id: 'local-admin',
     nameTh: 'อบต. / เทศบาลในพื้นที่ (หรือ กทม. 1555)',
     nameEn: 'Local Municipality / SAO (BKK: 1555)',
+    recipientTitleTh: 'นายกเทศมนตรี / นายกองค์การบริหารส่วนตำบล',
+    recipientTitleEn: 'Mayor / Chief Executive of Subdistrict Administrative Organization',
     logoUrl: './agency-logos/dla-logo.png',
     hotline: '1555',
     url: 'https://www.dla.go.th',
@@ -146,6 +184,8 @@ export const THAI_AGENCIES: AgencyInfo[] = [
     id: 'forest-fire-1362',
     nameTh: 'สายด่วนไฟป่าและการเผาในที่โล่ง (กรมอุทยานฯ)',
     nameEn: 'Wildfire & Open Burning Hotline (DNP)',
+    recipientTitleTh: 'อธิบดีกรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช',
+    recipientTitleEn: 'Director-General, Department of National Parks, Wildlife and Plant Conservation',
     logoUrl: './agency-logos/dnp-forest-badge.jpg',
     hotline: '1362',
     url: 'https://portal.dnp.go.th',
