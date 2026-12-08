@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-08T02:43:52.184Z",
+  "fetchedAt": "2026-12-08T13:51:48.786Z",
   "source": "github-json",
   "provider": "open-meteo-fallback",
   "count": 41,
@@ -12,14 +12,14 @@
       "areaEn": "Mueang Ratchaburi",
       "lat": 13.5367,
       "lng": 99.8171,
-      "pm25": 13,
-      "pm10": 14,
-      "aqi": 58,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 23,
+      "pm10": 24,
+      "aqi": 134,
+      "aqiLevel": 2,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 6,
-        "directionDeg": 328
+        "speedKmh": 9,
+        "directionDeg": 149
       }
     },
     {
@@ -30,14 +30,14 @@
       "areaEn": "Thon Buri, Bangkok",
       "lat": 13.7328,
       "lng": 100.4877,
-      "pm25": 13,
-      "pm10": 15,
-      "aqi": 58,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 23,
+      "pm10": 25,
+      "aqi": 102,
+      "aqiLevel": 2,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 1,
-        "directionDeg": 270
+        "speedKmh": 3,
+        "directionDeg": 180
       }
     },
     {
@@ -48,14 +48,14 @@
       "areaEn": "Bang Khun Thian, Bangkok",
       "lat": 13.6365,
       "lng": 100.4143,
-      "pm25": 13,
-      "pm10": 15,
-      "aqi": 58,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 23,
+      "pm10": 25,
+      "aqi": 102,
+      "aqiLevel": 2,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 1,
-        "directionDeg": 230
+        "speedKmh": 4,
+        "directionDeg": 173
       }
     },
     {
@@ -66,14 +66,14 @@
       "areaEn": "Bang Na, Bangkok",
       "lat": 13.6661,
       "lng": 100.6057,
-      "pm25": 14,
-      "pm10": 17,
-      "aqi": 63,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 27,
+      "pm10": 29,
+      "aqi": 156,
+      "aqiLevel": 3,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
         "speedKmh": 2,
-        "directionDeg": 210
+        "directionDeg": 163
       }
     },
     {
@@ -84,14 +84,14 @@
       "areaEn": "Bang Kapi, Bangkok",
       "lat": 13.7798,
       "lng": 100.646,
-      "pm25": 14,
-      "pm10": 17,
-      "aqi": 63,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 27,
+      "pm10": 29,
+      "aqi": 156,
+      "aqiLevel": 3,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 0,
-        "directionDeg": 333
+        "speedKmh": 4,
+        "directionDeg": 157
       }
     },
     {
@@ -102,14 +102,14 @@
       "areaEn": "Din Daeng, Bangkok",
       "lat": 13.7755,
       "lng": 100.5692,
-      "pm25": 13,
-      "pm10": 15,
-      "aqi": 58,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 23,
+      "pm10": 25,
+      "aqi": 102,
+      "aqiLevel": 2,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 0,
-        "directionDeg": 315
+        "speedKmh": 4,
+        "directionDeg": 164
       }
     },
     {
@@ -120,14 +120,14 @@
       "areaEn": "Pathum Wan, Bangkok",
       "lat": 13.7324,
       "lng": 100.5372,
-      "pm25": 13,
-      "pm10": 15,
-      "aqi": 58,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 23,
+      "pm10": 25,
+      "aqi": 102,
+      "aqiLevel": 2,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 0,
-        "directionDeg": 315
+        "speedKmh": 4,
+        "directionDeg": 164
       }
     },
     {
@@ -138,14 +138,14 @@
       "areaEn": "Wang Thonglang, Bangkok",
       "lat": 13.7831,
       "lng": 100.6083,
-      "pm25": 14,
-      "pm10": 17,
-      "aqi": 63,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 27,
+      "pm10": 29,
+      "aqi": 156,
+      "aqiLevel": 3,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 0,
-        "directionDeg": 360
+        "speedKmh": 3,
+        "directionDeg": 161
       }
     },
     {
@@ -156,14 +156,14 @@
       "areaEn": "Bang Kruai, Nonthaburi",
       "lat": 13.8065,
       "lng": 100.5063,
-      "pm25": 24,
-      "pm10": 25,
-      "aqi": 91,
-      "aqiLevel": 2,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 57,
+      "pm10": 58,
+      "aqi": 203,
+      "aqiLevel": 4,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 1,
-        "directionDeg": 270
+        "speedKmh": 4,
+        "directionDeg": 165
       }
     },
     {
@@ -174,14 +174,14 @@
       "areaEn": "Pak Kret, Nonthaburi",
       "lat": 13.9073,
       "lng": 100.5313,
-      "pm25": 24,
-      "pm10": 25,
-      "aqi": 91,
-      "aqiLevel": 2,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 57,
+      "pm10": 58,
+      "aqi": 203,
+      "aqiLevel": 4,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 1,
-        "directionDeg": 162
+        "speedKmh": 5,
+        "directionDeg": 164
       }
     },
     {
@@ -192,14 +192,14 @@
       "areaEn": "Samut Prakan",
       "lat": 13.5702,
       "lng": 100.7869,
-      "pm25": 14,
-      "pm10": 17,
-      "aqi": 63,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 27,
+      "pm10": 29,
+      "aqi": 156,
+      "aqiLevel": 3,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 2,
-        "directionDeg": 214
+        "speedKmh": 4,
+        "directionDeg": 189
       }
     },
     {
@@ -210,14 +210,14 @@
       "areaEn": "Mueang Samut Prakan",
       "lat": 13.5991,
       "lng": 100.5968,
-      "pm25": 13,
-      "pm10": 15,
-      "aqi": 58,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 23,
+      "pm10": 25,
+      "aqi": 102,
+      "aqiLevel": 2,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
         "speedKmh": 4,
-        "directionDeg": 215
+        "directionDeg": 156
       }
     },
     {
@@ -228,14 +228,14 @@
       "areaEn": "Samut Sakhon",
       "lat": 13.7047,
       "lng": 100.3156,
-      "pm25": 13,
-      "pm10": 15,
-      "aqi": 58,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 23,
+      "pm10": 25,
+      "aqi": 102,
+      "aqiLevel": 2,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 2,
-        "directionDeg": 197
+        "speedKmh": 5,
+        "directionDeg": 149
       }
     },
     {
@@ -246,14 +246,14 @@
       "areaEn": "Mueang Samut Sakhon",
       "lat": 13.5504,
       "lng": 100.2642,
-      "pm25": 13,
-      "pm10": 15,
-      "aqi": 58,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 23,
+      "pm10": 25,
+      "aqi": 102,
+      "aqiLevel": 2,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 2,
-        "directionDeg": 265
+        "speedKmh": 5,
+        "directionDeg": 138
       }
     },
     {
@@ -264,14 +264,14 @@
       "areaEn": "Pathum Thani",
       "lat": 14.0398,
       "lng": 100.6143,
-      "pm25": 25,
-      "pm10": 26,
-      "aqi": 97,
-      "aqiLevel": 2,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 41,
+      "pm10": 42,
+      "aqi": 210,
+      "aqiLevel": 4,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 1,
-        "directionDeg": 34
+        "speedKmh": 5,
+        "directionDeg": 164
       }
     },
     {
@@ -282,14 +282,14 @@
       "areaEn": "Mueang Nakhon Pathom",
       "lat": 13.8199,
       "lng": 100.0621,
-      "pm25": 16,
-      "pm10": 16,
-      "aqi": 64,
-      "aqiLevel": 2,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 39,
+      "pm10": 40,
+      "aqi": 117,
+      "aqiLevel": 4,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 2,
-        "directionDeg": 302
+        "speedKmh": 7,
+        "directionDeg": 143
       }
     },
     {
@@ -300,14 +300,14 @@
       "areaEn": "Ayutthaya",
       "lat": 14.3522,
       "lng": 100.5653,
-      "pm25": 21,
-      "pm10": 22,
-      "aqi": 91,
-      "aqiLevel": 2,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 51,
+      "pm10": 51,
+      "aqi": 165,
+      "aqiLevel": 4,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 1,
-        "directionDeg": 90
+        "speedKmh": 6,
+        "directionDeg": 199
       }
     },
     {
@@ -318,14 +318,14 @@
       "areaEn": "Mueang Saraburi",
       "lat": 14.5289,
       "lng": 100.9108,
-      "pm25": 37,
-      "pm10": 37,
-      "aqi": 117,
-      "aqiLevel": 3,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 50,
+      "pm10": 50,
+      "aqi": 206,
+      "aqiLevel": 4,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 1,
-        "directionDeg": 217
+        "speedKmh": 3,
+        "directionDeg": 45
       }
     },
     {
@@ -336,14 +336,14 @@
       "areaEn": "Chaloem Phra Kiat, Saraburi",
       "lat": 14.6858,
       "lng": 100.8717,
-      "pm25": 36,
-      "pm10": 37,
-      "aqi": 105,
+      "pm25": 35,
+      "pm10": 36,
+      "aqi": 158,
       "aqiLevel": 3,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 2,
-        "directionDeg": 176
+        "speedKmh": 4,
+        "directionDeg": 93
       }
     },
     {
@@ -354,14 +354,14 @@
       "areaEn": "Mueang Kanchanaburi",
       "lat": 14.0228,
       "lng": 99.5328,
-      "pm25": 13,
-      "pm10": 13,
-      "aqi": 56,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 22,
+      "pm10": 22,
+      "aqi": 81,
+      "aqiLevel": 2,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 5,
-        "directionDeg": 286
+        "speedKmh": 4,
+        "directionDeg": 129
       }
     },
     {
@@ -372,14 +372,14 @@
       "areaEn": "Mueang Suphan Buri",
       "lat": 14.4745,
       "lng": 100.1177,
-      "pm25": 16,
-      "pm10": 16,
-      "aqi": 64,
-      "aqiLevel": 2,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 31,
+      "pm10": 32,
+      "aqi": 76,
+      "aqiLevel": 3,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 1,
-        "directionDeg": 117
+        "speedKmh": 4,
+        "directionDeg": 150
       }
     },
     {
@@ -390,14 +390,14 @@
       "areaEn": "Mueang Lop Buri",
       "lat": 14.7995,
       "lng": 100.6534,
-      "pm25": 36,
-      "pm10": 37,
-      "aqi": 105,
+      "pm25": 35,
+      "pm10": 36,
+      "aqi": 158,
       "aqiLevel": 3,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 2,
-        "directionDeg": 193
+        "speedKmh": 3,
+        "directionDeg": 51
       }
     },
     {
@@ -408,14 +408,14 @@
       "areaEn": "Si Racha, Chon Buri",
       "lat": 13.0912,
       "lng": 100.9082,
-      "pm25": 9,
-      "pm10": 12,
-      "aqi": 51,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 17,
+      "pm10": 21,
+      "aqi": 65,
+      "aqiLevel": 2,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 3,
-        "directionDeg": 208
+        "speedKmh": 4,
+        "directionDeg": 151
       }
     },
     {
@@ -426,14 +426,14 @@
       "areaEn": "Mueang Chon Buri",
       "lat": 13.3611,
       "lng": 100.9847,
-      "pm25": 9,
-      "pm10": 12,
-      "aqi": 51,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 17,
+      "pm10": 21,
+      "aqi": 65,
+      "aqiLevel": 2,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 1,
-        "directionDeg": 252
+        "speedKmh": 2,
+        "directionDeg": 157
       }
     },
     {
@@ -444,14 +444,14 @@
       "areaEn": "Mueang Rayong",
       "lat": 12.7128,
       "lng": 101.1472,
-      "pm25": 12,
-      "pm10": 16,
-      "aqi": 56,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 17,
+      "pm10": 19,
+      "aqi": 104,
+      "aqiLevel": 2,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 5,
-        "directionDeg": 163
+        "speedKmh": 2,
+        "directionDeg": 274
       }
     },
     {
@@ -462,14 +462,14 @@
       "areaEn": "Pluak Daeng, Rayong",
       "lat": 12.9769,
       "lng": 101.2131,
-      "pm25": 12,
-      "pm10": 16,
-      "aqi": 56,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 17,
+      "pm10": 19,
+      "aqi": 104,
+      "aqiLevel": 2,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 3,
-        "directionDeg": 149
+        "speedKmh": 2,
+        "directionDeg": 336
       }
     },
     {
@@ -480,14 +480,14 @@
       "areaEn": "Chachoengsao",
       "lat": 13.5912,
       "lng": 101.2856,
-      "pm25": 14,
-      "pm10": 17,
-      "aqi": 65,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 24,
+      "pm10": 25,
+      "aqi": 165,
+      "aqiLevel": 2,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 1,
-        "directionDeg": 360
+        "speedKmh": 7,
+        "directionDeg": 204
       }
     },
     {
@@ -498,14 +498,14 @@
       "areaEn": "Prachin Buri",
       "lat": 13.9227,
       "lng": 101.5318,
-      "pm25": 23,
-      "pm10": 24,
-      "aqi": 84,
-      "aqiLevel": 2,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 28,
+      "pm10": 29,
+      "aqi": 154,
+      "aqiLevel": 3,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 1,
-        "directionDeg": 301
+        "speedKmh": 9,
+        "directionDeg": 218
       }
     },
     {
@@ -516,14 +516,14 @@
       "areaEn": "Mueang Chiang Mai",
       "lat": 18.8406,
       "lng": 98.9697,
-      "pm25": 18,
-      "pm10": 19,
-      "aqi": 63,
+      "pm25": 23,
+      "pm10": 24,
+      "aqi": 67,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 1,
-        "directionDeg": 130
+        "speedKmh": 2,
+        "directionDeg": 304
       }
     },
     {
@@ -534,14 +534,14 @@
       "areaEn": "Central Chiang Mai",
       "lat": 18.7909,
       "lng": 98.9881,
-      "pm25": 18,
-      "pm10": 19,
-      "aqi": 63,
+      "pm25": 23,
+      "pm10": 24,
+      "aqi": 67,
       "aqiLevel": 2,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 1,
-        "directionDeg": 130
+        "speedKmh": 2,
+        "directionDeg": 304
       }
     },
     {
@@ -552,14 +552,14 @@
       "areaEn": "Mueang Chiang Rai",
       "lat": 19.9092,
       "lng": 99.8234,
-      "pm25": 14,
-      "pm10": 14,
-      "aqi": 58,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 17,
+      "pm10": 17,
+      "aqi": 59,
+      "aqiLevel": 2,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
         "speedKmh": 3,
-        "directionDeg": 28
+        "directionDeg": 302
       }
     },
     {
@@ -570,14 +570,14 @@
       "areaEn": "Mueang Lampang",
       "lat": 18.2782,
       "lng": 99.5064,
-      "pm25": 12,
-      "pm10": 12,
-      "aqi": 56,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 25,
+      "pm10": 25,
+      "aqi": 120,
+      "aqiLevel": 2,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 1,
-        "directionDeg": 247
+        "speedKmh": 3,
+        "directionDeg": 65
       }
     },
     {
@@ -588,14 +588,14 @@
       "areaEn": "Mueang Mae Hong Son",
       "lat": 19.3046,
       "lng": 97.9717,
-      "pm25": 6,
-      "pm10": 6,
-      "aqi": 33,
+      "pm25": 10,
+      "pm10": 10,
+      "aqi": 40,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
         "speedKmh": 1,
-        "directionDeg": 40
+        "directionDeg": 198
       }
     },
     {
@@ -606,14 +606,14 @@
       "areaEn": "Mueang Nan",
       "lat": 18.7889,
       "lng": 100.7764,
-      "pm25": 6,
-      "pm10": 6,
-      "aqi": 50,
+      "pm25": 14,
+      "pm10": 14,
+      "aqi": 57,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
         "speedKmh": 1,
-        "directionDeg": 270
+        "directionDeg": 351
       }
     },
     {
@@ -624,14 +624,14 @@
       "areaEn": "Mueang Phitsanulok",
       "lat": 16.8211,
       "lng": 100.2659,
-      "pm25": 14,
-      "pm10": 15,
+      "pm25": 23,
+      "pm10": 24,
       "aqi": 64,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "aqiLevel": 2,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 5,
-        "directionDeg": 354
+        "speedKmh": 0,
+        "directionDeg": 27
       }
     },
     {
@@ -642,14 +642,14 @@
       "areaEn": "Mueang Khon Kaen",
       "lat": 16.4453,
       "lng": 102.8352,
-      "pm25": 14,
-      "pm10": 14,
-      "aqi": 72,
-      "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 19,
+      "pm10": 19,
+      "aqi": 85,
+      "aqiLevel": 2,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 3,
-        "directionDeg": 21
+        "speedKmh": 6,
+        "directionDeg": 54
       }
     },
     {
@@ -660,14 +660,14 @@
       "areaEn": "Mueang Nakhon Ratchasima",
       "lat": 14.9799,
       "lng": 102.0978,
-      "pm25": 28,
-      "pm10": 29,
-      "aqi": 72,
+      "pm25": 26,
+      "pm10": 27,
+      "aqi": 78,
       "aqiLevel": 3,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 3,
-        "directionDeg": 346
+        "speedKmh": 9,
+        "directionDeg": 249
       }
     },
     {
@@ -678,14 +678,14 @@
       "areaEn": "Mueang Udon Thani",
       "lat": 17.4156,
       "lng": 102.7872,
-      "pm25": 9,
-      "pm10": 9,
-      "aqi": 52,
+      "pm25": 12,
+      "pm10": 13,
+      "aqi": 59,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 4,
-        "directionDeg": 332
+        "speedKmh": 0,
+        "directionDeg": 360
       }
     },
     {
@@ -696,14 +696,14 @@
       "areaEn": "Mueang Ubon Ratchathani",
       "lat": 15.2287,
       "lng": 104.8564,
-      "pm25": 21,
-      "pm10": 21,
-      "aqi": 76,
-      "aqiLevel": 2,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "pm25": 28,
+      "pm10": 29,
+      "aqi": 79,
+      "aqiLevel": 3,
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 3,
-        "directionDeg": 243
+        "speedKmh": 1,
+        "directionDeg": 360
       }
     },
     {
@@ -714,14 +714,14 @@
       "areaEn": "Hat Yai, Songkhla",
       "lat": 7.0086,
       "lng": 100.4747,
-      "pm25": 7,
+      "pm25": 8,
       "pm10": 11,
-      "aqi": 39,
+      "aqi": 44,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
         "speedKmh": 7,
-        "directionDeg": 55
+        "directionDeg": 76
       }
     },
     {
@@ -732,14 +732,14 @@
       "areaEn": "Mueang Phuket",
       "lat": 7.8845,
       "lng": 98.3916,
-      "pm25": 8,
-      "pm10": 10,
-      "aqi": 40,
+      "pm25": 6,
+      "pm10": 7,
+      "aqi": 87,
       "aqiLevel": 1,
-      "updatedAt": "2026-12-08T02:43:52.184Z",
+      "updatedAt": "2026-12-08T13:51:48.786Z",
       "wind": {
-        "speedKmh": 9,
-        "directionDeg": 73
+        "speedKmh": 3,
+        "directionDeg": 56
       }
     }
   ]
